@@ -7,6 +7,7 @@
   <a href="#a-morning-in-lucknow">Meet the family</a>　·　
   <a href="#try-it-locally">Run the demo</a>　·　
   <a href="docs/INSTALL.md">Install Aangan</a>　·　
+  <a href="docs/API.md">API guide</a>　·　
   <a href="#how-a-handoff-works">Explore the code</a>　·　
   <a href="docs/ROADMAP.md">Roadmap</a>
 </p>
@@ -73,11 +74,18 @@ For the installable version, build the production preview and follow the [home-s
 
 The [task rules](src/family.ts) are separate from the [React views](src/main.tsx). The [test suite](tests/family.spec.ts) checks transfers, local persistence, task filters, Hindi call requests and layouts from 320 to 1440 pixels wide.
 
+### See it from Ma’s side
+
+Run `npm run demo:api` to watch Anaya and Kabir share one call request over a local HTTP server. After each step, the demo asks the server who Ma sees as responsible. No account or database is needed.
+
+The [API guide](docs/API.md) covers household membership, invitations, task ownership, handoffs and check-ins. Run `npm run api` for manual requests. The local server trusts fictional identities and clears its data on exit. The browser preview remains independent until Phase 13.
+
 <details>
 <summary><strong>Build and run the checks</strong></summary>
 
 ```sh
 npm run lint
+npm run test:api
 npm run build
 npx playwright install chromium
 npm test

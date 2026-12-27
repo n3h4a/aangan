@@ -7,13 +7,13 @@ export const family = {
 export type Person = keyof typeof family;
 export type Helper = Exclude<Person, "Ma">;
 export const helpers: Helper[] = ["Anaya", "Kabir", "Riya"];
-export type Task = {
+export type Task<Member extends string = Helper> = {
   id: string;
   title: string;
   hindi?: string;
   time: string;
-  owner: Helper | null;
-  offer?: { to: Helper; expires: number };
+  owner: Member | null;
+  offer?: { to: Member; expires: number };
   done?: boolean;
   call?: boolean;
 };
@@ -88,16 +88,17 @@ export function pretty(time: string) {
 }
 export type Action =
   "accept" | "decline" | "cancel" | "complete" | "reopen" | "claim" | "offer";
-export function change(
-  task: Task,
+export function change<Member extends string>(
+  task: Task<Member>,
   action: Action,
-  actor: Helper,
-  to?: Helper,
-): [Task, string] {
+  actor: NoInfer<Member>,
+  to?: NoInfer<Member>,
+  now = Date.now(),
+): [Task<Member>, string] {
   const t = { ...task };
   const owner = t.owner === actor;
-  const invited = t.offer?.to === actor && t.offer.expires > Date.now();
-  if (t.done && action === "reopen" && owner) {
+  const invited = t.offer?.to === actor && t.offer.expires > now;
+  if (t.done && action === "reopen" && owner && !t.call) {
     t.done = false;
     return [t, "reopened"];
   }
@@ -107,7 +108,7 @@ export function change(
       return [t, "claimed"];
     }
     if (action === "offer" && owner && to && to !== actor && !t.offer) {
-      t.offer = { to, expires: Date.now() + 3600000 };
+      t.offer = { to, expires: now + 3600000 };
       return [t, "asked " + to + " to take over"];
     }
     if (

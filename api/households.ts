@@ -1,0 +1,279 @@
+import { change, type Task, type Action } from "../src/family.ts";
+import {
+  type Body,
+  fields,
+  memberId,
+  text,
+  requireThat,
+  Problem,
+  reply,
+} from "./contract.ts";
+
+type Role = "helper" | "parent";
+type Invite = {
+  id: string;
+  householdId: string;
+  recipient: string;
+  role: Role;
+  expires: number;
+};
+type CheckIn = {
+  id: string;
+  kind: "okay" | "note" | "call";
+  at: number;
+  actor: string;
+  note?: string;
+  taskId?: string;
+};
+type Item = Task<string> & { transferId?: string; requestedBy?: string };
+type Home = {
+  id: string;
+  name: string;
+  admin: string;
+  members: Map<string, Role>;
+  tasks: Map<string, Item>;
+  checkIns: CheckIn[];
+};
+function uuid() {
+  return crypto.randomUUID();
+}
+function clearExpired(home: Home, now: number) {
+  for (const item of home.tasks.values()) {
+    if (item.offer && item.offer.expires <= now) {
+      delete item.offer;
+      delete item.transferId;
+    }
+  }
+}
+function snapshot(home: Home) {
+  return {
+    id: home.id,
+    name: home.name,
+    admin: home.admin,
+    members: Object.fromEntries(home.members),
+    tasks: [...home.tasks.values()],
+    checkIns: home.checkIns,
+  };
+}
+function checkIn(home: Home, actor: string, body: Body, now: number) {
+  const kind = body.kind;
+  requireThat(
+    kind === "okay" || kind === "note" || kind === "call",
+    400,
+    "invalid_kind",
+  );
+  fields(body, "kind", ...(kind === "note" ? ["note"] : []));
+  const entry: CheckIn = { id: uuid(), kind, actor, at: now };
+  if (kind === "note") entry.note = text(body.note, 140);
+  if (kind === "call") {
+    const existing = [...home.tasks.values()].some(
+      (t) => t.requestedBy === actor && t.call && !t.done,
+    );
+    requireThat(!existing, 409, "call_pending");
+    const time = new Date(now).toLocaleTimeString("en-GB", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const task: Item = {
+      id: uuid(),
+      time,
+      owner: null,
+      title: "Call " + actor,
+      requestedBy: actor,
+      call: true,
+    };
+    home.tasks.set(task.id, task);
+    entry.taskId = task.id;
+  }
+  home.checkIns.unshift(entry);
+  return reply(entry, 201);
+}
+function createTask(home: Home, body: Body) {
+  fields(body, "title", "time", "owner");
+  const title = text(body.title, 80);
+  const time = body.time;
+  requireThat(
+    typeof time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(time),
+    400,
+    "invalid_time",
+  );
+  const owner = body.owner == null ? null : memberId(body.owner);
+  requireThat(
+    owner === null || home.members.get(owner) === "helper",
+    400,
+    "invalid_owner",
+  );
+  const task: Item = { id: uuid(), title, time, owner };
+  home.tasks.set(task.id, task);
+  return reply(task, 201);
+}
+function transition(
+  home: Home,
+  task: Item,
+  actor: string,
+  action: Action,
+  now: number,
+  to?: string,
+) {
+  if (action === "accept" || action === "decline") {
+    requireThat(task.offer?.to === actor, 403, "recipient_only");
+  } else if (action !== "claim") {
+    requireThat(task.owner === actor, 403, "owner_only");
+  }
+  let updated: Item;
+  try {
+    [updated] = change(task, action, actor, to, now);
+  } catch {
+    throw new Problem(409, "task_conflict");
+  }
+  if (action === "offer") updated.transferId = uuid();
+  if (!updated.offer) delete updated.transferId;
+  home.tasks.set(task.id, updated);
+  return reply(updated, action === "offer" ? 201 : 200);
+}
+
+// One store per server or test. A request mutates state synchronously after JSON parsing.
+export function createStore() {
+  const homes = new Map<string, Home>();
+  const invites = new Map<string, Invite>();
+  function dispatch(
+    actor: string,
+    method: string,
+    path: string,
+    body: Body,
+    now: number,
+  ) {
+    const post = method === "POST";
+    const parts = path.split("/");
+    const [root, id, resource, taskId, operation, transferId] = parts;
+    const count = parts.length;
+    if (
+      root === "invitations" &&
+      count === 3 &&
+      resource === "accept" &&
+      post
+    ) {
+      fields(body);
+      const invite = invites.get(id);
+      requireThat(invite && invite.recipient === actor, 404, "not_found");
+      invites.delete(id);
+      requireThat(now < invite.expires, 410, "invite_expired");
+      const home = homes.get(invite.householdId)!;
+      requireThat(!home.members.has(actor), 409, "already_joined");
+      home.members.set(actor, invite.role);
+      clearExpired(home, now);
+      return reply(snapshot(home));
+    }
+    requireThat(root === "households", 404, "not_found");
+    if (count === 1) {
+      if (method === "GET")
+        return reply(
+          [...homes.values()]
+            .filter((h) => h.members.has(actor))
+            .map(({ id, name }) => ({ id, name })),
+        );
+      requireThat(post, 405, "method_not_allowed");
+      fields(body, "name");
+      const home: Home = {
+        id: uuid(),
+        name: text(body.name, 60),
+        admin: actor,
+        members: new Map([[actor, "helper"]]),
+        tasks: new Map(),
+        checkIns: [],
+      };
+      homes.set(home.id, home);
+      return reply(snapshot(home), 201);
+    }
+    const home = homes.get(id);
+    requireThat(home && home.members.has(actor), 404, "not_found");
+    clearExpired(home, now);
+    if (count === 2 && method === "GET") return reply(snapshot(home));
+    if (count === 3 && resource === "tasks" && method === "GET")
+      return reply([...home.tasks.values()]);
+    if (count === 3 && resource === "check-ins" && method === "GET")
+      return reply(home.checkIns);
+    if (count === 3 && resource === "invitations" && post) {
+      requireThat(home.admin === actor, 403, "admin_only");
+      fields(body, "recipient", "role");
+      const recipient = memberId(body.recipient),
+        role = body.role;
+      requireThat(role === "helper" || role === "parent", 400, "invalid_role");
+      requireThat(!home.members.has(recipient), 409, "already_joined");
+      for (const existing of invites.values()) {
+        if (existing.householdId === id && existing.recipient === recipient)
+          invites.delete(existing.id);
+      }
+      const invite: Invite = {
+        id: uuid(),
+        householdId: id,
+        recipient,
+        role,
+        expires: now + 86400000,
+      };
+      invites.set(invite.id, invite);
+      return reply(invite, 201);
+    }
+    if (count === 3 && resource === "check-ins" && post) {
+      requireThat(home.members.get(actor) === "parent", 403, "parent_only");
+      return checkIn(home, actor, body, now);
+    }
+    requireThat(resource === "tasks", 404, "not_found");
+    const helper = home.members.get(actor) === "helper";
+    if (count === 3 && post) {
+      requireThat(helper, 403, "helper_only");
+      return createTask(home, body);
+    }
+    const task = home.tasks.get(taskId);
+    requireThat(task, 404, "not_found");
+    if (count === 4 && method === "GET") return reply(task);
+    if (count === 4 && method === "DELETE") {
+      requireThat(
+        task.call && task.requestedBy === actor,
+        403,
+        "requester_only",
+      );
+      requireThat(!task.done, 409, "task_conflict");
+      home.tasks.delete(task.id);
+      return reply({ cancelled: task.id });
+    }
+    requireThat(post, 405, "method_not_allowed");
+    requireThat(helper, 403, "helper_only");
+    if (count === 5 && operation === "actions") {
+      fields(body, "action");
+      const action = body.action;
+      requireThat(
+        action === "claim" || action === "complete" || action === "reopen",
+        400,
+        "invalid_action",
+      );
+      return transition(home, task, actor, action, now);
+    }
+    if (operation === "transfers") {
+      if (count === 5) {
+        fields(body, "to");
+        const to = memberId(body.to);
+        requireThat(
+          to !== actor && home.members.get(to) === "helper",
+          400,
+          "invalid_recipient",
+        );
+        return transition(home, task, actor, "offer", now, to);
+      }
+      if (count === 6) {
+        fields(body, "action");
+        const action = body.action;
+        requireThat(
+          action === "accept" || action === "decline" || action === "cancel",
+          400,
+          "invalid_action",
+        );
+        requireThat(task.transferId === transferId, 409, "transfer_closed");
+        return transition(home, task, actor, action, now);
+      }
+    }
+    throw new Problem(404, "not_found");
+  }
+  return dispatch;
+}
