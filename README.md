@@ -1,74 +1,93 @@
-![Aangan — One courtyard, wherever you live.](docs/courtyard.svg)
+<h1 align="center"><img src="docs/cover.jpg" alt="Aangan · आँगन — One courtyard, many cities." width="100%"></h1>
 
-# Aangan
+<p align="center">
+  <strong>A family journal for sharing the work of caring for ageing parents.</strong>
+</p>
+<p align="center">
+  <a href="#a-morning-in-lucknow">Meet the family</a>　·　
+  <a href="#try-it-locally">Run the demo</a>　·　
+  <a href="#how-a-handoff-works">Explore the code</a>　·　
+  <a href="docs/ROADMAP.md">Roadmap</a>
+</p>
 
-**A shared place for families to plan care for ageing parents across cities.**
+## A morning in Lucknow
 
-[20-phase roadmap](docs/ROADMAP.md) · [First release](#first-release) · [Engineering plan](#engineering-plan) · [Launch budget](#launch-budget)
+> Had my chai on the terrace. The jasmine is blooming again!<br>
+> — Ma, 8:45 am
 
-> **Phase 01 of 20 · Planning**
->
-> This repository contains the product brief and build plan. The website and installable app are still to come.
+Anaya reads the note in Pune. Riya has already dropped off flowers. Kabir is booking a cab for Ma’s eye appointment. And there’s one thing nobody has picked up yet. The weekly groceries are still up for grabs.
 
-## Who’s taking Ma to her appointment?
+**Aangan** means courtyard. In this one, Ma gets to start the conversation. Her family can see what needs doing and who has promised to do it.
 
-Anaya in Pune arranged the ride. Her meeting runs late, so she asks Kabir in Lucknow to take over. Kabir is driving and hasn’t seen the message. Who’s still responsible?
+![Anaya’s dashboard with the day’s plan, a handwritten postcard from Ma, and family updates](docs/today.jpg)
 
-In Aangan, **Anaya keeps the task until Kabir accepts.** Ma can see who is coming without reading a family chat. If Kabir declines or the request expires, Anaya still owns the ride.
+## Two ways into the same day
 
-| Anaya sees | Kabir sees | Ma sees |
-| --- | --- | --- |
-| Waiting for Kabir. You’re still responsible. | Can you arrange the ride at 4 pm? | Anaya is arranging your ride. |
-| Kabir accepted at 2:15 pm. | You’re arranging the ride. | Kabir is arranging your ride. |
+<p align="center">
+  <img src="docs/ma.png" width="38%" alt="Ma’s Hindi view with large buttons to check in, request a call or write a note">
+  &nbsp;
+  <img src="docs/phone.png" width="38%" alt="Anaya’s phone showing the family task list and owners">
+</p>
 
-## First release
+**For Ma** · She can write a note, ask someone to call or simply say *मैं ठीक हूँ*. English and Hindi controls are a tap apart. Messages stay in the language she writes them in.
 
-| For parents | For the family |
-| --- | --- |
-| Choose English or Hindi and a comfortable text size. | Invite relatives into a private household. |
-| Tap **I’m okay** or **Please call me**. | Acknowledge a call request and show who will call. |
-| See today’s plans and the person responsible. | Claim, hand off and complete tasks with a shared history. |
-| Choose what to share and leave at any time. | See when updates were last synced and retry failed changes. |
+**For the family** · Pick up an open task, ask someone to take over or send a little love back to Ma. The journal keeps a record of what changed.
 
-Aangan means courtyard. The design takes its cue from a place where people can gather, ask for help and share the work.
+<sub>Artwork inspired by Indian linocut prints and the striped edges of airmail envelopes. Set in Fraunces, DM Sans and Kalam.</sub>
 
-### Boundaries
+## Try it locally
 
-Check-ins are voluntary. Silence does not tell us whether someone is safe. Aangan will not provide medical advice, monitor emergencies or store medical records in the first release. Early demos will use fictional families.
+The frontend uses a fictional household in one browser. You can play every part without an account. Use **Node.js 24** and npm.
 
-## Engineering plan
-
-One responsive website will also be an [installable progressive web app](https://web.dev/learn/pwa/installation/). Families can open a link on a laptop or add Aangan to a supported phone’s home screen.
-
-```mermaid
-flowchart LR
-  A[Website] --> C[React + TypeScript]
-  B[Installed PWA] --> C
-  C --> D[Pages Functions API]
-  C --> E[Supabase Auth]
-  D -->|User session| F[(PostgreSQL)]
-  E -.->|Identity| D
+```sh
+git clone https://github.com/n3h4a/aangan.git
+cd aangan
+npm ci
+npm run dev
 ```
 
-The frontend starts with fictional data. The API will implement the same behaviour in memory before we add persistent storage. The database will enforce household isolation and handle competing updates in a single transaction.
+Open the local address Vite prints. Try this short walkthrough.
 
-**The test that matters most** — If Anaya completes a task at the same moment Kabir accepts it, only one change can win. Both devices must show the same result after syncing.
+1. As **Anaya**, open *Pick up the prescriptions*. Choose **Hand off → Ask Kabir**.
+2. Open the portrait menu and switch to **Kabir**. Accept the request and mark the task done.
+3. Switch to **Ma**, tap **हिन्दी** and choose **मुझे फ़ोन करें**.
+4. Switch to **Riya** and take the call request. Return to Ma’s view to see who will call.
 
-## Launch budget
+**Reset demo** restores the sample day. Refreshing keeps local changes and returns to Anaya’s profile.
 
-Target **₹0 for a small pilot** using a provider subdomain and free tiers.
+> This is a frontend preview. Profiles simulate family members on a single device. There are no real calls, push notifications, accounts or shared database yet. Use fictional information only. Aangan does not monitor emergencies.
 
-| Component | Proposed choice | Limit to watch |
-| --- | --- | --- |
-| Website and API | [Cloudflare Pages and Functions](https://developers.cloudflare.com/pages/functions/pricing/) | Static assets are free. Dynamic requests share the Workers Free quota. |
-| Accounts and data | [Supabase Free](https://supabase.com/pricing) | Database size, inactivity pauses, authentication and bandwidth limits |
-| Phone app | Browser installation | Installation steps and capabilities vary by device. |
-| Updates | In-app inbox | No paid SMS, WhatsApp API or guaranteed delivery. |
+## How a handoff works
 
-We’ll recheck quotas before launch. A custom domain and native store distribution are outside this budget. The first pilot will use an invite link and a free sign-in option, with no paid messaging dependency.
+**The original owner keeps the task until the recipient accepts.** Someone asking for help can still finish the job while they wait.
 
-[Follow the build from first interview to launch →](docs/ROADMAP.md)
+| What happens | Who owns the task afterwards? |
+| --- | --- |
+| Anaya asks Kabir | Anaya |
+| Kabir accepts within one hour | Kabir |
+| Kabir declines, Anaya cancels or the hour passes | Anaya |
+| Anaya finishes before Kabir answers | Anaya, with the task marked complete |
 
----
+The [task rules](src/family.ts) are separate from the [React views](src/main.tsx). The [test suite](tests/family.spec.ts) checks transfers, local persistence, task filters, Hindi call requests and layouts from 320 to 1440 pixels wide.
 
-Built by [Neha](https://github.com/n3h4a)
+<details>
+<summary><strong>Build and run the checks</strong></summary>
+
+```sh
+npm run lint
+npm run build
+npx playwright install chromium
+npm test
+```
+
+The build runs TypeScript checks and writes the site to `dist/`. Playwright runs against the production preview. Set `EDGE=1` to use an installed Microsoft Edge browser instead of the bundled Chromium build.
+
+</details>
+
+## Beyond the demo
+
+The next product test is simple. After a handoff, ask two relatives and the parent separately who is arranging the ride. Do all three give the same answer?
+
+The [20-phase roadmap](docs/ROADMAP.md) covers interviews, accessibility testing, installation on phones, authentication, private households and a family pilot. The proposed hosting budget is **₹0 for the pilot**, subject to [Cloudflare](https://developers.cloudflare.com/pages/functions/pricing/) and [Supabase](https://supabase.com/pricing) free-tier limits.
+
+<p align="center"><img src="public/sun.svg" width="42" alt=""><br>Built by <a href="https://github.com/n3h4a">Neha</a></p>

@@ -2,6 +2,8 @@
 
 [← Project overview](../README.md)
 
+**Frontend preview** · The two views, profile switcher and local handoff prototype are ready to try. The family interviews, accessibility review and device installation tests are still ahead. All profiles share one browser’s sample data.
+
 **Release goal** — A parent and two relatives in different cities can coordinate a call and transfer a task using a website or its installed phone app.
 
 **Delivery order** — Product brief → frontend → backend → database → pilot → public release. Each phase ends with something we can demonstrate. Check a box only when its test passes.
@@ -18,7 +20,7 @@
 - [ ] **05 · Build accessible components.** Create buttons, forms, status messages, navigation and language controls. Verify keyboard use, screen-reader labels, high contrast, large touch targets and 200% zoom at narrow widths.
 - [ ] **06 · Build the parent view.** Show today’s plans, the responsible relative and two large check-in actions in Hindi and English. Test that a parent can ask for a call and undo a mistaken request using fictional data.
 - [ ] **07 · Build the family dashboard.** Show unclaimed work, my tasks, incoming requests and recent activity. Add creation, claiming, completion and filtering. Demonstrate empty, loading, failure and retry states.
-- [ ] **08 · Prototype the handoff.** Use a mock data adapter to play both relatives. Show pending, accepted, declined, cancelled and expired requests. Confirm the owner changes only on acceptance.
+- [x] **08 · Prototype the handoff.** Use a mock data adapter to play both relatives. Show pending, accepted, declined, cancelled and expired requests. Confirm the owner changes only on acceptance.
 - [ ] **09 · Make the website installable.** Add the web manifest, icons, standalone layout, service worker and installation guide. Cache only public interface assets. Verify browser and home-screen launches on Android and iPhone. Offline actions must never claim success.
 
 ## 10–13 · Backend with temporary storage
