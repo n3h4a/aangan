@@ -1,22 +1,37 @@
 import { once } from "node:events";
 import assert from "node:assert/strict";
 import { localServer } from "./server.ts";
+import { testAccounts } from "./identity.ts";
 
 // An isolated walkthrough with three clients and real HTTP requests.
-const server = localServer().listen(0, "127.0.0.1");
+const accounts = testAccounts();
+const server = localServer(accounts).listen(0, "127.0.0.1");
 try {
   await once(server, "listening");
   const address = server.address();
   assert.ok(address && typeof address !== "string");
   const base = "http://127.0.0.1:" + address.port + "/api/v1/";
+  const tokens = new Map<string, string>();
+  for (const [user, code] of accounts) {
+    const login = await fetch(base + "session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+    assert.equal(login.status, 201);
+    tokens.set(user, (await login.json()).token);
+  }
   async function send(
     user: string,
     path: string,
-    body?: Record<string, string>,
+    body?: Record<string, string | boolean>,
   ) {
     const res = await fetch(base + path, {
       method: body ? "POST" : "GET",
-      headers: { "x-demo-user": user, "Content-Type": "application/json" },
+      headers: {
+        authorization: "Bearer " + tokens.get(user),
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify(body),
     });
     const data = await res.json();
@@ -34,7 +49,9 @@ try {
       recipient,
       role,
     });
-    await send(recipient, "invitations/" + invite.id + "/accept", {});
+    await send(recipient, "invitations/" + invite.id + "/accept", {
+      consent: true,
+    });
   }
   const call = await send("ma", home + "/check-ins", { kind: "call" });
   const task = home + "/tasks/" + call.taskId;

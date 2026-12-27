@@ -78,7 +78,11 @@ The [task rules](src/family.ts) are separate from the [React views](src/main.tsx
 
 Run `npm run demo:api` to watch Anaya and Kabir share one call request over a local HTTP server. After each step, the demo asks the server who Ma sees as responsible. No account or database is needed.
 
-The [API guide](docs/API.md) covers household membership, invitations, task ownership, handoffs and check-ins. Run `npm run api` for manual requests. The local server trusts fictional identities and clears its data on exit. The browser preview remains independent until Phase 13.
+### Invite someone into the courtyard
+
+Run `npm run api` and open [Household access](http://127.0.0.1:4191/join/). Use Anaya’s temporary terminal code to create a household. Invite Ma, then open her link in a second tab with her own code. She can review what the family will share and accept or decline.
+
+The [invitation walkthrough](docs/API.md#try-an-invitation) also covers removing access and leaving a household. This local portal uses test accounts. Sessions expire after an hour and restarting the server clears all data. The main dashboard remains independent until Phase 13.
 
 <details>
 <summary><strong>Build and run the checks</strong></summary>

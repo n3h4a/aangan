@@ -1,10 +1,18 @@
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { createApi } from "./index.ts";
+import { testAccounts, type Credentials } from "./identity.ts";
+import { readFileSync } from "node:fs";
 
-// Only this local adapter trusts a demo header. Do not expose it to a network.
-export function localServer() {
-  const handle = createApi((request) => request.headers.get("x-demo-user"));
+const pages = new Map([
+  ["/join/", ["./join.html", "text/html; charset=utf-8"]],
+  ["/join/app.js", ["./join.js", "text/javascript; charset=utf-8"]],
+  ["/join/style.css", ["./join.css", "text/css"]],
+  ["/join/sun.svg", ["../public/sun.svg", "image/svg+xml"]],
+  ["/join/terrace.webp", ["../public/terrace.webp", "image/webp"]],
+]);
+export function localServer(accounts: Credentials) {
+  const handle = createApi(accounts);
   return createServer(async (req, res) => {
     const address = req.socket.localPort;
     const host = "127.0.0.1:" + address;
@@ -16,10 +24,26 @@ export function localServer() {
       return;
     }
     try {
+      const page = pages.get(req.url ?? "");
+      if (page && req.method === "GET") {
+        const content = readFileSync(new URL(page[0], import.meta.url));
+        res.writeHead(200, {
+          "Content-Type": page[1],
+          "Cache-Control": "no-store",
+          "Referrer-Policy": "no-referrer",
+          "Content-Security-Policy":
+            "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+        });
+        res.end(content);
+        return;
+      }
       const init: RequestInit & { duplex?: "half" } = {
         method: req.method,
         headers: {
-          "x-demo-user": String(req.headers["x-demo-user"] ?? ""),
+          ...(req.headers["x-demo-user"] !== undefined
+            ? { "x-demo-user": "unsupported" }
+            : {}),
+          authorization: req.headers.authorization ?? "",
           "content-type": req.headers["content-type"] ?? "",
         },
       };
@@ -44,9 +68,13 @@ export function localServer() {
 }
 if (import.meta.main) {
   const port = Number(process.env.PORT || 4191);
-  localServer().listen(port, "127.0.0.1", () =>
+  const accounts = testAccounts();
+  localServer(accounts).listen(port, "127.0.0.1", () => {
     console.log(
-      "Aangan demo API · http://127.0.0.1:" + port + "/api/v1/health",
-    ),
-  );
+      "Aangan · http://127.0.0.1:" +
+        port +
+        "/join/\nTemporary test codes for this run only. Keep these local.",
+    );
+    for (const [name, code] of accounts) console.log(name, code);
+  });
 }

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aangan · Household access</title>
+    <link rel="icon" href="sun.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong><img src="sun.svg" alt="" />Aangan</strong
+        ><button id="logout" hidden>Sign out</button>
+      </header>
+      <div class="art"></div>
+      <section>
+        <small id="who">HOUSEHOLD ACCESS</small>
+        <div id="content"></div>
+        <p id="status" role="status"></p>
+      </section>
+      <footer>Local test accounts · Use fictional information only</footer>
+    </main>
+    <template id="signin">
+      <h1>Welcome home.</h1>
+      <p id="intro">Sign in to create a household or manage family access.</p>
+      <form id="login">
+        <label
+          >Test code<input
+            name="code"
+            type="password"
+            autocomplete="off"
+            required
+        /></label>
+        <p class="hint">
+          Use the code next to your name in the local API terminal.
+        </p>
+        <button class="primary">Sign in</button>
+      </form>
+    </template>
+    <template id="review">
+      <small>FAMILY INVITATION</small>
+      <h1 id="name"></h1>
+      <p id="summary"></p>
+      <p>
+        Members can see the household roster, tasks, check-ins and notes,
+        including earlier entries. Shared history stays in the household after
+        you leave.
+      </p>
+      <form id="consent">
+        <label class="check"
+          ><input type="checkbox" required />I agree to join and share my
+          activity with this household.</label
+        >
+        <div class="row">
+          <button class="primary">Accept invitation</button
+          ><button type="button" id="decline">Decline</button>
+        </div>
+      </form>
+    </template>
+    <template id="homes">
+      <h1>Your households</h1>
+      <div id="list"></div>
+      <form id="create">
+        <label
+          >New household name<input
+            name="name"
+            placeholder="The courtyard"
+            maxlength="60"
+            required
+        /></label>
+        <button class="primary">Create household</button>
+      </form>
+    </template>
+    <template id="house">
+      <button id="back">← Households</button>
+      <h1 id="name"></h1>
+      <div id="members"></div>
+      <form id="invite">
+        <h2>Invite someone</h2>
+        <label>Test account<select name="recipient"></select></label>
+        <label
+          >Role<select name="role">
+            <option value="helper">Helper</option>
+            <option value="parent">Parent</option>
+          </select></label
+        >
+        <button class="primary">Create invitation</button>
+      </form>
+      <div id="links"></div>
+      <form id="leave">
+        <h2>Leave this household</h2>
+        <p class="hint" id="consequence"></p>
+        <label id="next"
+          >Next administrator<select name="successor"></select
+        ></label>
+        <button class="danger">Leave household</button>
+      </form>
+    </template>
+  </body>
+</html>

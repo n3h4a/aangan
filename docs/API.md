@@ -16,15 +16,32 @@ Run `npm run demo:api` from the repository with Node.js 24. The walkthrough star
 
 For manual requests, run `npm run api`. The base is `http://127.0.0.1:4191/api/v1`. Set `PORT` before starting to change the port. Run `npm run test:api` for isolated cases with controlled time.
 
-**Local simulation only.** The local adapter trusts a caller-selected `X-Demo-User` header. Anyone using this adapter can select any profile. Never publish it or enter real family information. It sends no invitations, notifications or calls outside the process. Restarting clears all data. The PWA still runs its own separate sample household.
+**Local simulation only.** The server issues temporary codes for five fictional accounts. Anyone with access to the terminal can use them. Keep codes private and use fictional information. No invitation, notification or call is delivered externally. Restarting clears all data, codes and sessions. The PWA still runs its own separate sample household.
+
+## Try an invitation
+
+<p align="center">
+  <img src="signin.png" width="37%" alt="Aangan local sign-in for a family invitation">
+  &nbsp;
+  <img src="consent.png" width="37%" alt="The recipient reviews the role, shared information and invitation expiry before consenting">
+</p>
+
+1. Run `npm run api`. Open [Household access](http://127.0.0.1:4191/join/) and paste the code printed next to `anaya`.
+2. Create a household. Select `ma`, choose **Parent**, create the invitation and copy its link.
+3. Open that link in a new tab on the same computer. Use Ma’s code. The link opens a preview. The recipient can decline or tick the consent box and accept.
+4. In Anaya’s tab, return to **Households** and select **Manage** to see the updated list. Remove Ma, then return to Ma’s household list. The household disappears.
+
+The portal keeps the session token in page memory. Reloading requires signing in again. The invitation ID is read from the URL fragment and cleared from the address bar. Reopen the original link to resume an unfinished invitation.
 
 ## First request
 
-Start the API in one terminal. In a second terminal, use PowerShell to create a household and add a task.
+Start the API in one terminal. In a second terminal, use PowerShell 7.1 or later to create a household and add a task.
 
 ```powershell
 $base = 'http://127.0.0.1:4191/api/v1'
-$headers = @{ 'X-Demo-User' = 'anaya' }
+$code = Read-Host 'Enter the local code for anaya' -MaskInput
+$session = Invoke-RestMethod -Uri "$base/session" -Method Post -ContentType 'application/json' -Body (@{code=$code} | ConvertTo-Json)
+$headers = @{ Authorization = "Bearer $($session.token)" }
 $home = Invoke-RestMethod -Uri "$base/households" -Method Post -Headers $headers -ContentType 'application/json' -Body '{"name":"The courtyard"}'
 $tasks = "$base/households/$($home.id)/tasks"
 Invoke-RestMethod -Uri $tasks -Method Post -Headers $headers -ContentType 'application/json' -Body '{"title":"Book a cab","time":"14:30","owner":"anaya"}'
@@ -33,7 +50,17 @@ Invoke-RestMethod -Uri $tasks -Headers $headers
 
 ## Contract
 
-Paths below are relative to the base. Replace `{h}`, `{i}`, `{t}` and `{x}` with the returned household, invitation, task and transfer IDs. All POSTs require a JSON object and `Content-Type: application/json`. The maximum body is 8,192 bytes. Extra fields are rejected. Send the demo identity in the header, never as an actor in the body.
+Paths below are relative to the base. Replace `{h}`, `{i}`, `{t}` and `{x}` with the returned household, invitation, task and transfer IDs. All POSTs require a JSON object and `Content-Type: application/json`. The maximum body is 8,192 bytes. Extra fields are rejected. The old `X-Demo-User` header is rejected.
+
+### Sessions
+
+Only the health check and sign-in are public API calls. All other requests require `Authorization: Bearer <token>`. The test codes are reusable for the current server run. A session expires after one hour. Sign-out revokes just the presented token. Removing a member denies access to that household across all their sessions at the next request.
+
+| Method and path | Body | Response |
+| --- | --- | --- |
+| POST `/session` | `{"code":"<local test code>"}` | 201 · user, token, expires |
+| GET `/session` | — | 200 · user, expires |
+| DELETE `/session` | — | 200 · `{"signedOut":true}` |
 
 Member IDs start with a lowercase ASCII letter, followed by up to 31 lowercase letters, digits, underscores or hyphens. Names, notes and titles are trimmed, nonempty and measured in UTF-16 code units. Expiry and check-in timestamps use Unix milliseconds. Task times are local to India, in 24-hour `HH:mm` format.
 
@@ -45,10 +72,18 @@ Member IDs start with a lowercase ASCII letter, followed by up to 31 lowercase l
 | GET `/households` | Demo user | — | 200 · Array of own household IDs and names |
 | POST `/households` | Demo user | `{"name":"The courtyard"}` up to 60 characters | 201 · Snapshot. Creator is administrator and helper |
 | GET `/households/{h}` | Member | — | 200 · Snapshot |
-| POST `/households/{h}/invitations` | Administrator | `{"recipient":"ma","role":"parent"}` or role `helper` | 201 · Invitation with id, householdId, recipient, role, expires |
-| POST `/invitations/{i}/accept` | Named recipient | `{}` | 200 · Snapshot |
+| POST `/households/{h}/invitations` | Administrator | `{"recipient":"ma","role":"parent"}` or role `helper` | 201 · Invitation with id, householdId, recipient, role, expires and relative link |
+| GET `/households/{h}/invitations` | Administrator | — | 200 · Pending invitations |
+| DELETE `/households/{h}/invitations/{i}` | Administrator | — | 200 · Revoked invitation ID |
+| GET `/invitations/{i}` | Named recipient | — | 200 · Household name, admin, role and expiry only |
+| POST `/invitations/{i}/accept` | Named recipient | `{"consent":true}` | 200 · Snapshot |
+| POST `/invitations/{i}/decline` | Named recipient | `{}` | 200 · Declined invitation ID |
+| DELETE `/households/{h}/members/{memberId}` | Administrator | — | 200 · Removed member ID |
+| POST `/households/{h}/leave` | Member | `{}` or `{"successor":"kabir"}` for a departing admin with other members | 200 · Household ID |
 
 A snapshot includes `id`, `name`, `admin`, a `members` map keyed by member ID, `tasks` and `checkIns`. Accepting adds the recipient. An invitation expires after 24 hours. Issuing another for the same recipient and household invalidates the previous one. A successful acceptance consumes the invitation.
+
+Declining and revoking also invalidate the link. Leaving or removal unassigns open work, closes handoffs involving the departing member and removes their outstanding call requests. Completed tasks and check-in history remain. A departing administrator must pass control to another current member if one exists. This closes pending invitations. The final member leaving removes the household.
 
 ### Tasks and handoffs
 
@@ -99,7 +134,7 @@ The API returns JSON such as `{"error":"transfer_closed"}` and sets `Cache-Contr
 | Status | Meaning |
 | --- | --- |
 | 400 | Malformed JSON, invalid fields, time, role or member ID |
-| 401 | Missing test identity |
+| 401 | Missing, invalid, expired or signed-out session, or incorrect test code |
 | 403 | Wrong role, owner, recipient or requester |
 | 404 | Missing resource, unrelated household or unavailable invitation |
 | 405 | Method not supported |
@@ -110,4 +145,4 @@ The API returns JSON such as `{"error":"transfer_closed"}` and sets `Cache-Contr
 
 ## Implementation boundaries
 
-[The HTTP adapter](../api/server.ts) supplies a test identity to a [Fetch handler](../api/index.ts). The [household store](../api/households.ts) checks membership and invokes the same [task transitions](../src/family.ts) as the frontend. Requests run against one process. Verified sessions, membership removal, retry keys, task versions, database transactions and live UI updates belong to later phases.
+[The local server](../api/server.ts) hosts the access portal and delegates session checks to the [test identity provider](../api/identity.ts). The [household store](../api/households.ts) checks membership and invokes the same [task transitions](../src/family.ts) as the frontend. Production authentication, retry keys, task versions, database transactions and live UI updates belong to later phases.

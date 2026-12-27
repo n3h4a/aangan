@@ -4,13 +4,30 @@ import { once } from "node:events";
 import { createApi } from "./index.ts";
 import { localServer } from "./server.ts";
 
+import { testAccounts } from "./identity.ts";
 const root = "http://localhost/api/v1/";
 async function setup() {
   let time = Date.parse("2026-12-27T04:30Z");
-  const handle = createApi(
-    (r) => r.headers.get("user"),
-    () => time,
-  );
+  const accounts = testAccounts();
+  const handle = createApi(accounts, () => time);
+  const headers: Record<string, string> = {};
+  async function signIn(user: string) {
+    const res = await handle(
+      new Request(root + "session", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code: accounts.get(user) }),
+      }),
+    );
+    assert.equal(res.status, 201);
+    return "Bearer " + (await res.json()).token;
+  }
+  function auth(user: string) {
+    return {
+      authorization: headers[user] ?? "",
+      "content-type": "application/json",
+    };
+  }
   async function send(
     user: string,
     path: string,
@@ -18,10 +35,12 @@ async function setup() {
     body?: unknown,
     method = body === undefined ? "GET" : "POST",
   ) {
+    if (user && !Object.hasOwn(headers, user))
+      headers[user] = await signIn(user);
     const res = await handle(
       new Request(root + path, {
         method,
-        headers: { user, "content-type": "application/json" },
+        headers: auth(user),
         body: JSON.stringify(body),
       }),
     );
@@ -44,7 +63,7 @@ async function setup() {
     return "invitations/" + invitation.id + "/accept";
   }
   async function join(id: string, role = "helper") {
-    await send(id, await invite(id, role), 200, {});
+    await send(id, await invite(id, role), 200, { consent: true });
   }
   const tasks = home + "/tasks";
   return {
@@ -54,6 +73,12 @@ async function setup() {
     invite,
     join,
     handle,
+    auth,
+    signIn,
+    accounts,
+    renew: async (user: string) => {
+      headers[user] = await signIn(user);
+    },
     advance: (ms: number) => {
       time += ms;
     },
@@ -61,7 +86,8 @@ async function setup() {
 }
 
 test("the local adapter serves JSON over HTTP, refuses foreign origins and shares state between requests", async (t) => {
-  const server = localServer().listen(0, "127.0.0.1");
+  const accounts = testAccounts();
+  const server = localServer(accounts).listen(0, "127.0.0.1");
   t.after(() => server.close());
   await once(server, "listening");
   const address = server.address();
@@ -77,7 +103,19 @@ test("the local adapter serves JSON over HTTP, refuses foreign origins and share
     ).status,
     403,
   );
-  const headers = { "x-demo-user": "neha", "content-type": "application/json" };
+  const legacy = await fetch(url + "households", {
+    headers: { "x-demo-user": "neha" },
+  });
+  assert.equal(legacy.status, 400);
+  const auth = await fetch(url + "session", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ code: accounts.get("neha") }),
+  });
+  const headers = {
+    authorization: "Bearer " + (await auth.json()).token,
+    "content-type": "application/json",
+  };
   const response = await fetch(url + "households", {
     method: "POST",
     headers,
@@ -118,7 +156,10 @@ test("invites are single use, addressed, replaceable and expire after one day", 
   const fresh = await invite("ma", "parent");
   await send("ma", old, 404, {});
   await send("riya", fresh, 404, {});
-  assert.equal((await send("ma", fresh, 200, {})).members.ma, "parent");
+  assert.equal(
+    (await send("ma", fresh, 200, { consent: true })).members.ma,
+    "parent",
+  );
   await send("ma", fresh, 404, {});
   const expired = await invite("kabir");
   advance(86400000);
@@ -163,7 +204,7 @@ test("one owner until acceptance, completion closes the offer, late decisions fa
 });
 
 test("cancelled, declined and expired handoffs leave the first helper in charge", async () => {
-  const { tasks, send, join, advance } = await setup();
+  const { tasks, send, join, advance, renew } = await setup();
   await join("kabir");
   const item = await send("anaya", tasks, 201, {
     title: "Tea",
@@ -180,6 +221,8 @@ test("cancelled, declined and expired handoffs leave the first helper in charge"
   await send("kabir", second, 200, { action: "decline" });
   const last = await offer();
   advance(3600000);
+  await renew("kabir");
+  await renew("anaya");
   await send("kabir", last, 409, { action: "accept" });
   const current = await send("kabir", tasks + "/" + item.id, 200);
   assert.equal(current.owner, "anaya");
@@ -213,7 +256,7 @@ test("parents can check in, request a call or cancel it, but cannot manage helpe
 });
 
 test("reject malformed, oversized or invalid data before changing state", async () => {
-  const { send, tasks, handle } = await setup();
+  const { send, tasks, handle, auth } = await setup();
   for (const [body, type, status] of [
     ["{", "application/json", 400],
     ["{}", "text/plain", 415],
@@ -222,7 +265,7 @@ test("reject malformed, oversized or invalid data before changing state", async 
     const res = await handle(
       new Request(root + tasks, {
         method: "POST",
-        headers: { user: "anaya", "content-type": type },
+        headers: { ...auth("anaya"), "content-type": type },
         body,
       }),
     );
@@ -237,4 +280,113 @@ test("reject malformed, oversized or invalid data before changing state", async 
   ])
     await send("anaya", tasks, 400, body);
   assert.deepEqual(await send("anaya", tasks, 200), []);
+});
+test("sessions expire, reject fabricated identities and revoke only the signed-out token", async () => {
+  const { send, handle, signIn, auth, advance, home, accounts } = await setup();
+  await send("", "session", 401, { code: "anaya" });
+  await send("", "session", 400, { code: accounts.get("anaya"), actor: "ma" });
+  async function get(headers: HeadersInit) {
+    return (await handle(new Request(root + home, { headers }))).status;
+  }
+  assert.equal(await get({ authorization: "Bearer made-up" }), 401);
+  assert.equal(await get({ ...auth("anaya"), "x-demo-user": "ma" }), 400);
+  const other = await signIn("anaya");
+  assert.equal((await send("anaya", "session", 200)).user, "anaya");
+  await send("anaya", "session", 200, undefined, "DELETE");
+  await send("anaya", home, 401);
+  assert.equal(await get({ authorization: other }), 200);
+  advance(3600000);
+  assert.equal(await get({ authorization: other }), 401);
+});
+
+test("preview is private and cannot add members without explicit consent", async () => {
+  const { invite, send, home } = await setup();
+  const accept = await invite("ma", "parent");
+  const preview = accept.replace("/accept", "");
+  await send("kabir", preview, 404);
+  const data = await send("ma", preview, 200);
+  assert.deepEqual(Object.keys(data).sort(), [
+    "admin",
+    "expires",
+    "name",
+    "role",
+  ]);
+  for (const body of [
+    {},
+    { consent: false },
+    { consent: "true" },
+    { consent: true, role: "helper" },
+  ])
+    await send("ma", accept, 400, body);
+  await send("ma", home, 404);
+  await send("ma", preview + "/decline", 200, {});
+  await send("ma", accept, 404, { consent: true });
+  const next = await invite("ma", "parent");
+  const [link] = await send("anaya", home + "/invitations", 200);
+  assert.equal(link.link, "/join/#" + link.id);
+  await send(
+    "anaya",
+    home + "/invitations/" + link.id,
+    200,
+    undefined,
+    "DELETE",
+  );
+  await send("ma", next, 404, { consent: true });
+});
+
+test("removal takes effect on all sessions and clears open handoffs only in this household", async () => {
+  const { send, home, tasks, join, signIn, handle } = await setup();
+  await join("kabir");
+  await join("riya");
+  const second = await signIn("kabir");
+  const other = await send("kabir", "households", 201, { name: "Second home" });
+  for (const [owner, to] of [
+    ["kabir", "riya"],
+    ["riya", "kabir"],
+  ]) {
+    const item = await send("anaya", tasks, 201, {
+      title: "Ride",
+      time: "16:00",
+      owner,
+    });
+    await send(owner, tasks + "/" + item.id + "/transfers", 201, { to });
+  }
+  await send("riya", home + "/members/kabir", 403, undefined, "DELETE");
+  await send("anaya", home + "/members/anaya", 409, undefined, "DELETE");
+  await send("anaya", home + "/members/kabir", 200, undefined, "DELETE");
+  await send("kabir", home, 404);
+  await send("kabir", tasks, 404, { title: "Ride", time: "16:00" });
+  assert.equal(
+    (
+      await handle(
+        new Request(root + home, { headers: { authorization: second } }),
+      )
+    ).status,
+    404,
+  );
+  const [a, b] = await send("riya", tasks, 200);
+  assert.equal(a.owner, null);
+  assert.equal(b.owner, "riya");
+  assert.equal(a.offer, undefined);
+  assert.equal(b.transferId, undefined);
+  await send("kabir", "households/" + other.id, 200);
+});
+
+test("parent exit drops open call requests and admin succession closes outstanding invites", async () => {
+  const { send, home, join, invite, tasks } = await setup();
+  await join("ma", "parent");
+  await join("kabir");
+  await send("ma", home + "/check-ins", 201, { kind: "call" });
+  await send("ma", home + "/leave", 200, {});
+  await send("ma", home, 404);
+  assert.deepEqual(await send("kabir", tasks, 200), []);
+  const pending = await invite("riya");
+  await send("anaya", home + "/leave", 400, {});
+  await send("anaya", home + "/leave", 400, { successor: "riya" });
+  await send("anaya", home + "/leave", 200, { successor: "kabir" });
+  await send("riya", pending, 404, { consent: true });
+  await send("anaya", home, 404);
+  assert.equal((await send("kabir", home, 200)).admin, "kabir");
+  await send("kabir", home + "/leave", 200, {});
+  await send("kabir", home, 404);
 });
