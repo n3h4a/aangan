@@ -1,0 +1,93 @@
+import { test, expect, type Page } from "@playwright/test";
+import { change, initial, expire } from "../src/family";
+const switchTo = async (page: Page, name: string) => {
+  await page.getByLabel("Switch demo profile").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: new RegExp("^" + name) })
+    .click();
+};
+test("handoff must be accepted by the intended person", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Pick up the prescriptions", { exact: true }).click();
+  await page.getByText("Hand off", { exact: true }).click();
+  await page.getByText("Ask Kabir", { exact: true }).click();
+  await expect(
+    page.getByLabel("Complete Pick up the prescriptions"),
+  ).toBeVisible();
+  await switchTo(page, "Kabir");
+  await page.getByText("Pick up the prescriptions", { exact: true }).click();
+  await page.getByText("Accept", { exact: true }).click();
+  await page.getByLabel("Complete Pick up the prescriptions").click();
+  await page.reload();
+  await expect(
+    page
+      .getByText("Pick up the prescriptions", { exact: true })
+      .locator("..")
+      .locator(".."),
+  ).toContainText("Kabir");
+  await expect(
+    page.locator(".done").filter({ hasText: "Pick up the prescriptions" }),
+  ).toHaveCount(1);
+});
+test("decline, cancellation, expiry and completion preserve the owner", () => {
+  const [pending] = change(initial.tasks[1], "offer", "Anaya", "Riya");
+  expect(() => change(pending, "accept", "Kabir")).toThrow();
+  for (const [action, by] of [
+    ["decline", "Riya"],
+    ["cancel", "Anaya"],
+    ["complete", "Anaya"],
+  ] as const) {
+    const [next] = change(pending, action, by);
+    expect(next.owner).toBe("Anaya");
+    expect(next.offer).toBeUndefined();
+    expect(() => change(next, "accept", "Riya")).toThrow();
+  }
+  pending.offer!.expires = 0;
+  expect(() => change(pending, "accept", "Riya")).toThrow();
+  const expired = expire({ ...initial, tasks: [pending] });
+  expect(expired.tasks[0].owner).toBe("Anaya");
+  expect(expired.tasks[0].offer).toBeUndefined();
+});
+test("add, filter, claim and reopen a task", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Add task").click();
+  await page.getByLabel("What needs doing?").fill("Bring tea");
+  await page.getByLabel("Responsible person").selectOption("");
+  await page.getByText("Save task").click();
+  await page.getByRole("button", { name: /^Unassigned/ }).click();
+  await page.getByText("Bring tea", { exact: true }).click();
+  await page.getByText("I’ll do it").click();
+  await page.getByRole("button", { name: /^Mine/ }).click();
+  await page.getByLabel("Complete Bring tea").click();
+  await page.getByRole("button", { name: /^Done/ }).click();
+  await page.getByLabel("Reopen Bring tea").click();
+  await expect(page.getByText("Bring tea", { exact: true })).toHaveCount(0);
+});
+test("Hindi check-in, undo, and call acknowledgement on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  await switchTo(page, "Ma");
+  await page.getByText("हिन्दी").click();
+  await page.getByText("मैं ठीक हूँ", { exact: true }).click();
+  await page.getByText("मुझे फ़ोन करें").click();
+  await page.getByText("अनुरोध रद्द करें").click();
+  await page.getByText("मुझे फ़ोन करें").click();
+  await page.getByText("English").click();
+  await switchTo(page, "Riya");
+  await page.getByRole("button", { name: "Ma asked for a call" }).click();
+  await page.getByText("I’ll do it").click();
+  await switchTo(page, "Ma");
+  await expect(page.getByText("Riya will call you.")).toBeVisible();
+});
+test("layouts fit from narrow phones to desktop", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [320, 390, 620, 621, 820, 840, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+});
