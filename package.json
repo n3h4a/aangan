@@ -11,6 +11,7 @@
     "test:api": "node --test api/contract.test.ts api/ownership.test.ts",
     "test:db": "node --test supabase/checks/schema.test.ts",
     "test:auth": "node --test supabase/checks/integration.test.ts",
+    "demo:auth": "node supabase/checks/fixture.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

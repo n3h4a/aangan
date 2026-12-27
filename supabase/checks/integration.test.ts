@@ -1,12 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { fixture } from "./fixture.ts";
 import { setTimeout as delay } from "node:timers/promises";
-import { createClient } from "@supabase/supabase-js";
-import postgres from "postgres";
 import { chromium } from "@playwright/test";
-import { createServer } from "vite";
 import { signIn, type ChangeRequest } from "../../src/supabase.ts";
 
 // Never accept hosted URLs or real user credentials in this test.
@@ -14,44 +10,8 @@ test(
   "local Supabase · Auth, browser, PostgREST, concurrent writers and revocation",
   { timeout: 120000 },
   async (t) => {
-    const local = JSON.parse(
-      execFileSync("supabase", ["status", "-o", "json"], { encoding: "utf8" }),
-    );
-    const url = "http://127.0.0.1:54321";
-    assert.equal(local.API_URL, url);
-    const key = local.PUBLISHABLE_KEY;
-    assert.ok(
-      key?.startsWith("sb_publishable_"),
-      "Expected a local publishable key",
-    );
-    const db = postgres({
-      host: "127.0.0.1",
-      port: 54322,
-      database: "postgres",
-      username: "postgres",
-      password: "postgres",
-      max: 3,
-    });
+    const { db, vite, url, key, password } = await fixture();
     t.after(() => db.end({ timeout: 2 }));
-    const [empty] =
-      await db`select count(*)::int as count from aangan.households`;
-    assert.equal(empty.count, 0, "Use a fresh disposable Supabase stack");
-    const password = crypto.randomUUID() + "Aa1!";
-    for (const name of ["anaya", "ma", "kabir", "mira", "appa", "riya"]) {
-      const setup = createClient(url, key, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
-      const { data, error } = await setup.auth.signUp({
-        email: name + "@aangan.test",
-        password,
-      });
-      assert.ifError(error);
-      assert.ok(data.session);
-      await setup.auth.signOut({ scope: "local" });
-    }
-    await db.unsafe(
-      await readFile(new URL("../seed.sql", import.meta.url), "utf8"),
-    );
     const login = (name: string) =>
       signIn(url, key, name + "@aangan.test", password);
     const [anaya, kabir, ma, mira] = await Promise.all(
@@ -80,13 +40,6 @@ test(
       await assert.rejects(person.change(change), { code: "42501" });
 
     // Exercise a browser against the real local provider without printing its credentials.
-    const vite = await createServer({
-      server: { host: "127.0.0.1", port: 5173, strictPort: true },
-      define: {
-        "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(url),
-        "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(key),
-      },
-    });
     t.after(() => vite.close());
     await vite.listen();
     const browser = await chromium.launch();

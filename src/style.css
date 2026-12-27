@@ -119,8 +119,8 @@ nav,
   margin: 22px 0;
   border-radius: 20px;
   background:
-    linear-gradient(90deg, #fff4df 20%, transparent 85%),
-    url("/terrace.webp") center right / cover;
+    linear-gradient(90deg, #fff4df 25%, transparent 73%),
+    url("/terrace.webp") 66% center / cover;
 }
 .courtyard-title h1 {
   width: 55%;
@@ -130,6 +130,10 @@ nav,
 .private-plan form {
   max-width: 420px;
   margin: 32px auto;
+}
+.private-plan form .primary {
+  width: 100%;
+  font-size: 16px;
 }
 .private-plan p,
 .private-plan time {

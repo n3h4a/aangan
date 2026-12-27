@@ -121,7 +121,7 @@ If a response gets lost, resend the **same** method, path, JSON fields, version 
 
 If two different actions target version 3, the first successful change advances the task to version 4. The other receives 412. Fetch the latest task and show who is responsible before asking whether to try again. Never silently substitute the new version. If the task was deleted, expect 404 instead.
 
-The server keeps up to 1,024 successful requests per member per household for 24 hours. The record survives sign-out but is discarded on membership removal, household deletion or restart. After expiry or restart, reconcile the state before resubmitting a create request. The in-memory check and write run synchronously in one server process. Cross-process guarantees require database transactions in Phase 15.
+The server keeps up to 1,024 successful requests per member per household for 24 hours. The record survives sign-out but is discarded on membership removal, household deletion or restart. After expiry or restart, reconcile the state before resubmitting a create request. The in-memory check and write run synchronously in one server process. The separate [Supabase handoff screen](DATABASE.md#signed-in-handoffs) uses PostgreSQL transactions across connections.
 
 ### Tasks and handoffs
 
@@ -187,4 +187,4 @@ The API returns JSON such as `{"error":"transfer_closed"}` and sets `Cache-Contr
 
 ## Implementation boundaries
 
-[The local server](../api/server.ts) hosts the access portal and shared dashboard and delegates session checks to the [test identity provider](../api/identity.ts). The [household store](../api/households.ts) checks membership before [retry handling](../api/retries.ts) and uses the same [task transitions](../src/family.ts) as the frontend. The [HTTP tests](../api/ownership.test.ts) exercise competing requests on a loopback server. Production authentication and database transactions belong to later phases.
+[The local server](../api/server.ts) hosts the access portal and shared dashboard and delegates session checks to the [test identity provider](../api/identity.ts). The [household store](../api/households.ts) checks membership before [retry handling](../api/retries.ts) and uses the same [task transitions](../src/family.ts) as the frontend. The [HTTP tests](../api/ownership.test.ts) exercise competing requests on a loopback server. Connecting these routes to persistent storage is planned for Phase 16.

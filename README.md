@@ -105,7 +105,20 @@ The [three-session test](tests/sync.spec.ts) also cuts the connection after the 
 
 Run `npm run test:db` to build two fresh PostgreSQL databases in succession. Each starts with two fictional households. The checks try to assign Anaya’s task to a helper from Mango House, give Ma a second open call and change ownership during a handoff. PostgreSQL rejects all three.
 
-The [database guide](docs/DATABASE.md) includes the schema diagram and a query to see who will call Ma. The dashboard still uses temporary server memory while the database access rules are under development.
+The [database guide](docs/DATABASE.md) includes the schema diagram and a query to see who will call Ma.
+
+### Try a handoff with Supabase Auth
+
+With Docker and the Supabase CLI installed, start a **fresh, disposable local project** from this checkout.
+
+```sh
+supabase start
+npm run demo:auth
+```
+
+Open [Family handoffs](http://127.0.0.1:5173/handoffs) in two tabs. Use the local accounts and temporary password printed in the terminal. Sign in as Ma and Kabir, then have Kabir accept the call. Sign in as Mira in a third tab to see just Mango House.
+
+This separate screen uses Supabase Auth and PostgreSQL. The full dashboard started by `npm start` still uses temporary storage until Phase 16. See the [access guide](docs/DATABASE.md#signed-in-handoffs) for the test setup and what happens when two people act at once.
 
 <details>
 <summary><strong>Build and run the checks</strong></summary>
