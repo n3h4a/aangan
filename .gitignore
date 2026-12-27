@@ -6,3 +6,5 @@ test-results/
 *.local
 .DS_Store
 .vite/
+supabase/.temp/
+supabase/.branches/

@@ -8,6 +8,7 @@
   <a href="#try-it-locally">Run the demo</a>　·　
   <a href="docs/INSTALL.md">Install Aangan</a>　·　
   <a href="docs/API.md">API guide</a>　·　
+  <a href="docs/DATABASE.md">Database</a>　·　
   <a href="#how-a-handoff-works">Explore the code</a>　·　
   <a href="docs/ROADMAP.md">Roadmap</a>
 </p>
@@ -100,12 +101,19 @@ From Anaya’s dashboard, choose **Manage household** and invite Kabir as a help
 
 The [three-session test](tests/sync.spec.ts) also cuts the connection after the server saves Ma’s note. Anaya gets one inbox entry when the browser retries. See the [invitation walkthrough](docs/API.md#try-an-invitation) for how to remove a member’s access.
 
+### Can two families share a database?
+
+Run `npm run test:db` to build two fresh PostgreSQL databases in succession. Each starts with two fictional households. The checks try to assign Anaya’s task to a helper from Mango House, give Ma a second open call and change ownership during a handoff. PostgreSQL rejects all three.
+
+The [database guide](docs/DATABASE.md) includes the schema diagram and a query to see who will call Ma. The dashboard still uses temporary server memory while the database access rules are under development.
+
 <details>
 <summary><strong>Build and run the checks</strong></summary>
 
 ```sh
 npm run lint
 npm run test:api
+npm run test:db
 npm run build
 npx playwright install chromium
 npm test

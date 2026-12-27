@@ -2,7 +2,7 @@
 
 [← Project overview](../README.md)
 
-**Phase 13 · Shared dashboards** · [Try the local household](../README.md#try-it-locally) in separate tabs. The [three-session test](../tests/sync.spec.ts) covers call handoffs, inbox reads, lost responses, reconnection and access removal. Storage is still temporary. Physical Android and iPhone launches, family interviews and accessibility review are pending. See the [installation guide and device checklist](INSTALL.md).
+**Phase 14 · PostgreSQL schema** · The [database checks](DATABASE.md) rebuild the schema from scratch and verify two fictional households. The [local dashboard](../README.md#try-it-locally) still uses temporary storage. Authentication, database policies and persistent API storage follow in Phases 15 and 16. Physical Android and iPhone launches, family interviews and accessibility review are pending. See the [installation guide and device checklist](INSTALL.md).
 
 **Release goal** — A parent and two relatives in different cities can coordinate a call and transfer a task using a website or its installed phone app.
 
@@ -32,7 +32,7 @@
 
 ## 14–16 · Database and integration
 
-- [ ] **14 · Create the PostgreSQL schema.** Write migrations for households, memberships, invites, tasks, transfers, check-ins and events. Add constraints and indexes. Rebuild from an empty database and seed fictional families without hand edits.
+- [x] **14 · Create the PostgreSQL schema.** Write migrations for households, memberships, invites, tasks, transfers, check-ins and events. Add constraints and indexes. Rebuild from an empty database and seed fictional families without hand edits.
 - [ ] **15 · Enforce access and atomic changes.** Integrate Supabase Auth, enable row-level security and execute transfers in transactions. Verify isolation with two households, a removed member and simultaneous requests from separate database connections.
 - [ ] **16 · Connect persistent storage.** Replace the in-memory repository, keep privileged keys off devices and test session expiry. Confirm a restart preserves accepted handoffs. Test export, deletion, retention and recovery using synthetic records.
 

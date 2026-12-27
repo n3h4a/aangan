@@ -3,6 +3,28 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      database:
+        image: postgres:17
+        # This disposable service publishes no ports. psql runs inside it.
+        env:
+          POSTGRES_DB: aangan_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aangan_test"
+          --health-interval 3s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and check a fresh PostgreSQL database
+        env:
+          DATABASE_CONTAINER: ${{ job.services.database.id }}
+        run: |
+          for file in supabase/migrations/*.sql supabase/seed.sql supabase/checks/schema.sql; do
+            echo "Applying $file"
+            docker exec -i "$DATABASE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d aangan_test < "$file"
+          done
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -14,6 +36,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run test:api
+      - run: npm run test:db
       - run: npm run demo:api
       - run: npm run build
       - run: npx playwright install --with-deps chromium
