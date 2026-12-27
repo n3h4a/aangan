@@ -243,7 +243,7 @@ document.addEventListener("submit", (e) => {
       await homes();
       if (invitation && /^[0-9a-f-]{36}$/.test(invitation)) await review();
     } else if (form.id === "create") {
-      const home = await api("households", "POST", values);
+      const home = await api("households", "POST", mode==="supabase"?values:{name:values.name});
       await house(home.id);
     } else if (form.id === "consent") {
       const home = await api("invitations/" + invitation + "/accept", "POST", {

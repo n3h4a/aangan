@@ -68,7 +68,12 @@ export async function embedded(accounts:Credentials, path:string, clock=Date.now
           if(!/^aangan_[a-z_]+$/.test(name)||keys.some(k=>!/^\w+$/.test(k)))throw Error("Invalid RPC");
           const params=keys.map((k,i)=>k+" => $"+(i+1)).join(",");
           const result=await tx.query<{result:unknown}>("select public."+name+"("+params+") as result",keys.map(k=>args[k]));
-          return result.rows[0].result;
+          const value=result.rows[0].result;
+          if(name==="aangan_manage" && args.op==="invitations" && Array.isArray(value)){
+            const names=new Map([...users].map(([name,id])=>[id,name]));
+            return value.map(invite=>({...invite,recipient:names.get(invite.recipient)??invite.recipient}));
+          }
+          return value;
         });
         return {user:session.user,call,signOut:async()=>{signOut();}};
       },

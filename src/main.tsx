@@ -70,9 +70,15 @@ type Popup =
   | null;
 
 function Face({ name }: { name: Person }) {
-  return Object.hasOwn(family,name)?<span className={"face " + name} aria-hidden="true" />:<span className="face initials" aria-hidden="true">{Array.from(name)[0]}</span>;
+  return Object.hasOwn(family, name) ? (
+    <span className={"face " + name} aria-hidden="true" />
+  ) : (
+    <span className="face initials" aria-hidden="true">
+      {Array.from(name)[0]}
+    </span>
+  );
 }
-const hindiName=(name:string)=>family[name]?.hi??name;
+const hindiName = (name: string) => family[name]?.hi ?? name;
 function Modal({
   blocked,
   title,
@@ -148,7 +154,7 @@ function Postcard({
         <div>
           <h3>From {author}</h3>
           <small>
-            {family[author]?.place??"Family"} · {pretty(day.stamp)}
+            {family[author]?.place ?? "Family"} · {pretty(day.stamp)}
           </small>
         </div>
       </div>

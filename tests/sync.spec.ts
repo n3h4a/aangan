@@ -141,8 +141,7 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await expect(parent.getByText(/waiting for someone/)).toBeVisible();
     await expect(parent.evaluate(() => localStorage.length)).resolves.toBe(0);
   } finally {
-    await parent.close();
-    await sibling.close();
+    await Promise.allSettled([parent.close(),sibling.close()]);
     server.close();
     await storage.close();
   }

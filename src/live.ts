@@ -14,7 +14,7 @@ type Visit = {
   hearts?: string[];
 };
 type Snapshot = {
-  names?: Record<string,string>;
+  names?: Record<string, string>;
   name: string;
   viewer: string;
   members: Record<string, "parent" | "helper">;
@@ -52,19 +52,22 @@ const time = (at: number) =>
     minute: "2-digit",
   });
 function project(s: Snapshot) {
-  const names = new Map<string,string>();
-  const identifiers = new Map<string,string>();
-  for(const id of Object.keys(s.names ?? s.members).sort()){
-    const label=s.names?.[id] ?? id[0].toUpperCase()+id.slice(1);
-    let name=label;
-    for(let suffix=2;identifiers.has(name);suffix++)name=label+" ("+suffix+")";
-    names.set(id,name);
-    identifiers.set(name,id);
+  const names = new Map<string, string>();
+  const identifiers = new Map<string, string>();
+  for (const id of Object.keys(s.names ?? s.members).sort()) {
+    const label = s.names?.[id] ?? id[0].toUpperCase() + id.slice(1);
+    let name = label;
+    for (let suffix = 2; identifiers.has(name); suffix++)
+      name = label + " (" + suffix + ")";
+    names.set(id, name);
+    identifiers.set(name, id);
   }
-  const display=(id:string)=>names.get(id) ?? "Former member";
+  const display = (id: string) => names.get(id) ?? "Former member";
   const parent = s.members[s.viewer] === "parent";
   const roster = Object.keys(s.members).map(display);
-  const helpers = Object.keys(s.members).filter(id=>s.members[id]==="helper").map(display);
+  const helpers = Object.keys(s.members)
+    .filter((id) => s.members[id] === "helper")
+    .map(display);
   const note = s.checkIns.find(
     (c) => c.kind !== "call" && (!parent || c.actor === s.viewer),
   );
@@ -88,7 +91,7 @@ function project(s: Snapshot) {
   };
   return {
     day,
-    idOf:(name:string)=>identifiers.get(name),
+    idOf: (name: string) => identifiers.get(name),
     parent,
     roster,
     helpers,

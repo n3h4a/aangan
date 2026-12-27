@@ -1,4 +1,4 @@
-export const family: Record<string,{place:string;hi:string}> = {
+export const family: Record<string, { place: string; hi: string }> = {
   Anaya: { place: "Pune", hi: "अनाया" },
   Kabir: { place: "Lucknow", hi: "कबीर" },
   Riya: { place: "Delhi", hi: "रिया" },
