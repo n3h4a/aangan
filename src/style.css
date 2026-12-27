@@ -809,3 +809,51 @@ textarea {
     padding-inline: 10px;
   }
 }
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+button:disabled:not(.love),
+.love:disabled:not(:has([fill="currentColor"])) {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.offline,
+.appBadge,
+.guide li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.offline {
+  padding: 14px 18px;
+  background: #ffecd6;
+  color: #702e0a;
+  border-radius: 12px;
+  margin: 14px 0;
+  font-weight: 600;
+}
+.appBadge {
+  margin: 20px 0;
+}
+.appBadge img {
+  border-radius: 17px;
+}
+.guide li {
+  border-top: 1px solid var(--line);
+  padding: 17px 0;
+  align-items: flex-start;
+}
+.guide svg {
+  color: var(--blue);
+}
+@media (display-mode: standalone) {
+  header {
+    padding-top: env(safe-area-inset-top);
+  }
+  footer {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+}

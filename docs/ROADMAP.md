@@ -2,7 +2,7 @@
 
 [← Project overview](../README.md)
 
-**Frontend preview** · The two views, profile switcher and local handoff prototype are ready to try. The family interviews, accessibility review and device installation tests are still ahead. All profiles share one browser’s sample data.
+**Phase 09 · Installable preview** · The production build includes a manifest, home-screen icons and a read-only offline view. See the [installation guide and device checklist](INSTALL.md). Physical Android and iPhone launches, family interviews and accessibility review are still pending.
 
 **Release goal** — A parent and two relatives in different cities can coordinate a call and transfer a task using a website or its installed phone app.
 

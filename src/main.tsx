@@ -33,6 +33,8 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource/kalam/latin-400.css";
 import "./style.css";
+import { InstallGuide, OfflineNotice, useInstallation } from "./install";
+import { Download } from "lucide-react";
 import {
   change,
   clock,
@@ -56,6 +58,7 @@ const icons = [House, UsersRound, BookOpen];
 const faces = [...helpers, "Ma"] as const;
 const views = ["All", "Mine", "Unassigned", "Done"] as const;
 type Popup =
+  | "install"
   | "profile"
   | "new"
   | "task"
@@ -69,10 +72,12 @@ function Face({ name }: { name: Person }) {
   return <span className={"face " + name} aria-hidden="true" />;
 }
 function Modal({
+  blocked,
   title,
   onClose,
   children,
 }: {
+  blocked?: ReactNode;
   title: string;
   onClose: () => void;
   children: ReactNode;
@@ -99,7 +104,8 @@ function Modal({
             <X />
           </button>
         </div>
-        {children}
+        {blocked}
+        <fieldset disabled={!!blocked}>{children}</fieldset>
       </section>
     </dialog>
   );
@@ -120,10 +126,12 @@ function Updates({ items }: { items: Entry[] }) {
   );
 }
 function Postcard({
+  offline,
   day,
   actor,
   love,
 }: {
+  offline: boolean;
   day: Day;
   actor: Helper;
   love: () => void;
@@ -143,7 +151,7 @@ function Postcard({
         <span>भारत</span>
       </div>
       <p>{day.note}</p>
-      <button className="love" onClick={love} disabled={sent}>
+      <button className="love" onClick={love} disabled={sent || offline}>
         <Heart size={18} fill={sent ? "currentColor" : "none"} />
         {sent ? "Love sent" : "Send love"}
       </button>
@@ -164,6 +172,15 @@ function App() {
   const parent = person === "Ma";
   const hi = parent && hindi;
   const L = (en: string, h: string) => (hi ? h : en);
+  const app = useInstallation();
+  const offline = app.offline;
+  const blocked = offline && <OfflineNotice L={L} />;
+  const installButton = app.canInstall && (
+    <button className="link" onClick={() => setPopup("install")}>
+      <Download size={17} />
+      {L("Install Aangan", "आँगन इंस्टॉल करें")}
+    </button>
+  );
   const tasks = [...day.tasks].sort((a, b) => a.time.localeCompare(b.time));
   const mine = tasks.filter((t) => t.owner === person && !t.done);
   const waiting = tasks.filter((t) => t.offer?.to === person);
@@ -215,6 +232,7 @@ function App() {
     window.scrollTo(0, 0);
   }
   function log(patch: Partial<Day>, text: string, feedback: string) {
+    if (!navigator.onLine) return;
     const entry = { who: person, text, time: clock() };
     setDay({ ...day, ...patch, entries: [entry, ...day.entries].slice(0, 80) });
     setMessage(feedback);
@@ -308,6 +326,7 @@ function App() {
         {own ? (
           <button
             className="tick"
+            disabled={offline}
             aria-label={(t.done ? "Reopen " : "Complete ") + t.title}
             onClick={() => act(t, t.done ? "reopen" : "complete")}
           >
@@ -421,6 +440,7 @@ function App() {
         </div>
       </header>
       <main className="wrap">
+        {blocked}
         {warn && (
           <p role="alert">
             Storage unavailable. Changes will be lost on reload.
@@ -461,7 +481,7 @@ function App() {
             </section>
             {person === "Ma" ? (
               <section className="parent">
-                <div className="row">
+                <fieldset className="row" disabled={offline}>
                   <button
                     className="primary"
                     onClick={() =>
@@ -481,7 +501,7 @@ function App() {
                     <PenLine />
                     {L("Write a note", "संदेश लिखें")}
                   </button>
-                </div>
+                </fieldset>
                 {request && (
                   <p>
                     {request.owner
@@ -532,7 +552,11 @@ function App() {
                 <section>
                   <div className="row spread">
                     <h2>Today’s plan</h2>
-                    <button className="primary" onClick={() => setPopup("new")}>
+                    <button
+                      disabled={offline}
+                      className="primary"
+                      onClick={() => setPopup("new")}
+                    >
                       <Plus size={19} />
                       Add task
                     </button>
@@ -577,6 +601,7 @@ function App() {
                 </section>
                 <aside>
                   <Postcard
+                    offline={offline}
                     day={day}
                     actor={person}
                     love={() =>
@@ -631,12 +656,22 @@ function App() {
               "डेमो परिवार · सिर्फ़ इस ब्राउज़र में · भारतीय समय",
             )}
           </span>
-          <button className="link" onClick={() => setPopup("reset")}>
+          {installButton}
+          <button
+            disabled={offline}
+            className="link"
+            onClick={() => setPopup("reset")}
+          >
             <RotateCcw size={15} />
             {L("Reset demo", "डेमो रीसेट करें")}
           </button>
         </footer>
       </main>
+      {popup === "install" && (
+        <Modal title={L("Install Aangan", "आँगन इंस्टॉल करें")} onClose={close}>
+          <InstallGuide L={L} app={app} />
+        </Modal>
+      )}
       {popup === "profile" && (
         <Modal title={L("Switch profile", "प्रोफ़ाइल बदलें")} onClose={close}>
           <p>
@@ -646,10 +681,15 @@ function App() {
             )}
           </p>
           {members}
+          {installButton}
         </Modal>
       )}
       {popup === "reset" && (
-        <Modal title={L("Reset demo?", "डेमो रीसेट करें?")} onClose={close}>
+        <Modal
+          blocked={blocked}
+          title={L("Reset demo?", "डेमो रीसेट करें?")}
+          onClose={close}
+        >
           <p>{L("Your local changes will be lost.", "आपके बदलाव मिट जाएँगे।")}</p>
           <button
             className="primary"
@@ -664,7 +704,11 @@ function App() {
         </Modal>
       )}
       {popup === "note" && (
-        <Modal title={L("Note to family", "परिवार को संदेश")} onClose={close}>
+        <Modal
+          blocked={blocked}
+          title={L("Note to family", "परिवार को संदेश")}
+          onClose={close}
+        >
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -703,7 +747,7 @@ function App() {
         </Modal>
       )}
       {popup === "new" && (
-        <Modal title="Add a task" onClose={close}>
+        <Modal blocked={blocked} title="Add a task" onClose={close}>
           <form onSubmit={add}>
             <label>
               What needs doing?
@@ -734,7 +778,7 @@ function App() {
         </Modal>
       )}
       {popup === "task" && chosen && (
-        <Modal title={chosen.title} onClose={close}>
+        <Modal blocked={blocked} title={chosen.title} onClose={close}>
           <p>
             Today · {pretty(chosen.time)} IST · {chosen.owner || "Unassigned"}{" "}
             {chosen.done ? "· Done" : ""}
@@ -805,7 +849,7 @@ function App() {
         </Modal>
       )}
       {popup === "transfer" && chosen && (
-        <Modal title="Hand off a task" onClose={close}>
+        <Modal blocked={blocked} title="Hand off a task" onClose={close}>
           <p>
             You’ll keep “{chosen.title}” until they accept. The request expires
             in an hour.

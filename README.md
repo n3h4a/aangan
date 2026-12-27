@@ -6,6 +6,7 @@
 <p align="center">
   <a href="#a-morning-in-lucknow">Meet the family</a>　·　
   <a href="#try-it-locally">Run the demo</a>　·　
+  <a href="docs/INSTALL.md">Install Aangan</a>　·　
   <a href="#how-a-handoff-works">Explore the code</a>　·　
   <a href="docs/ROADMAP.md">Roadmap</a>
 </p>
@@ -54,6 +55,8 @@ Open the local address Vite prints. Try this short walkthrough.
 4. Switch to **Riya** and take the call request. Return to Ma’s view to see who will call.
 
 **Reset demo** restores the sample day. Refreshing keeps local changes and returns to Anaya’s profile.
+
+For the installable version, build the production preview and follow the [home-screen guide](docs/INSTALL.md). You can read the saved plan offline. Changes stay disabled until the browser reconnects.
 
 > This is a frontend preview. Profiles simulate family members on a single device. There are no real calls, push notifications, accounts or shared database yet. Use fictional information only. Aangan does not monitor emergencies.
 
