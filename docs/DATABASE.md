@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [API](API.md) · [Roadmap](ROADMAP.md)
 
-The [migrations](../supabase/migrations) define a private `aangan` schema. Signed-in handoffs use PostgreSQL. The full dashboard’s local API still uses its in-memory store. Use fictional information only.
+The [migrations](../supabase/migrations) define a private `aangan` schema. The dashboard and signed-in handoffs use PostgreSQL. Use fictional information only.
 
 ## Rebuild from an empty database
 
@@ -100,4 +100,24 @@ The [access migration](../supabase/migrations/20261227000400_access.sql) enables
 
 The [task transaction](../supabase/migrations/20261227000500_handoffs.sql) locks the acting membership and then the task. It checks the version after acquiring the task lock. Success records one new version, one event, the actor’s acknowledgement and a receipt together. An expired pending offer closes and advances the version without applying the attempted action. Review the refreshed plan before retrying.
 
-The integration test holds a task lock until PostgreSQL reports two waiting connections. It races Kabir’s acceptance against Anaya’s completion, checks one winner and one stale response, then replays the winner. It removes Kabir while his browser remains signed in and checks the next read and write. The test uses a privileged local fixture for removal. Household administration through the full API belongs to Phase 16.
+The integration test holds a task lock until PostgreSQL reports two waiting connections. It races Kabir’s acceptance against Anaya’s completion, checks one winner and one stale response, then replays the winner. It removes Kabir while his browser remains signed in and checks the next read and write. Removal goes through the dashboard API using Anaya’s authenticated session. The test also creates and deletes another household through that API.
+
+## Dashboard storage
+
+The [HTTP adapter](../api/persistent.ts) serves the household portal and dashboard. Both modes use the same migrations and authenticated SQL procedures. The original in-memory adapter is retained for isolated contract tests and the command-line walkthrough.
+
+| Mode | Identity and data |
+| --- | --- |
+| Embedded PostgreSQL | PGlite uses a directory outside the checkout. `AANGAN_DATA` overrides the default under Local AppData on Windows or the user’s home elsewhere. The server prints the directory. A single process owns it. Local identities are fictional. Restarting invalidates the codes and sessions, while the memberships and plans remain. |
+| Supabase | Apply the migrations in order, provision Auth accounts and set server environment variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Use the project origin without a trailing slash. The server accepts HTTPS or the local Supabase test endpoint. Configuring just one setting fails startup. |
+
+For Supabase, sign in at `/join/` with an existing account. Share your account ID with the inviting administrator. The invitation is bound to that account. Each person supplies a display name when creating or joining a household. The dashboard uses membership IDs for updates. A new membership after rejoining has its own ID.
+
+The server forwards the user's access token to the Supabase Data API. It needs no service key or database password. The local Auth substitute is for disposable tests and the fictional embedded demo only. Do not apply it to Supabase. Use a private environment and synthetic data for integration checks.
+
+### Data lifecycle
+
+- **Export.** Administrators can download household JSON in Manage household. It includes names, tasks, handoffs, check-ins, reactions, recent events and the administrator’s own read status. It omits credentials, account IDs, invitation links, other members’ read flags and retry bodies. Treat downloads as private.
+- **Retention.** The inbox keeps 100 events per household. The dashboard reads up to 100 check-ins. Stored check-ins, tasks and handoff history remain until household deletion. Receipts are replayable for 24 hours. Expired receipts are collected on the member’s next eligible write. Removing a member discards their receipts and ends access while preserving shared history.
+- **Deletion.** Administrators must type the household name to delete it. The last member leaving also deletes the household. This cascades through the household tables. Other households, Auth accounts, previous exports and separate backups are unaffected.
+- **Recovery.** The JSON export is for people. For a database recovery drill, `npm run test:storage` creates a compressed PGlite backup from synthetic records, deletes the test household and restores into a new directory. It verifies the accepted handoff and journal. The backup stays in memory during the drill. This test does not schedule hosted backups. Recover into an isolated environment and reconcile deletions before making any restored data available.

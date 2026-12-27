@@ -117,39 +117,75 @@ test(
 
     // Keep Kabir signed in throughout removal, including in the browser.
     const removed = task.offer!.to;
-    const handle=persistentApi(supabase(url,key));
-    async function session(email:string) {
-      const response=await handle(new Request("http://localhost/api/v1/session",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password})}));
-      assert.equal(response.status,201);
-      const {token,user}=await response.json();
-      const request=async(path:string,method="GET",body?:object,status=200)=>{
-        const r=await handle(new Request("http://localhost/api/v1/"+path,{
-          method, headers:{authorization:"Bearer "+token,"content-type":"application/json","idempotency-key":crypto.randomUUID()},
-          body:JSON.stringify(body)
-        }));
-        const result=await r.json();
-        assert.equal(r.status,status,path+" "+(result.error??""));
+    const handle = persistentApi(supabase(url, key));
+    async function session(email: string) {
+      const response = await handle(
+        new Request("http://localhost/api/v1/session", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        }),
+      );
+      assert.equal(response.status, 201);
+      const { token, user } = await response.json();
+      const request = async (
+        path: string,
+        method = "GET",
+        body?: object,
+        status = 200,
+      ) => {
+        const r = await handle(
+          new Request("http://localhost/api/v1/" + path, {
+            method,
+            headers: {
+              authorization: "Bearer " + token,
+              "content-type": "application/json",
+              "idempotency-key": crypto.randomUUID(),
+            },
+            body: JSON.stringify(body),
+          }),
+        );
+        const result = await r.json();
+        assert.equal(r.status, status, path + " " + (result.error ?? ""));
         return result;
       };
-      return {request,user};
+      return { request, user };
     }
-    const admin=await session("anaya@aangan.test");
-    const helper=await session("kabir@aangan.test");
-    const home="households/"+plan.id;
-    assert.equal((await admin.request(home)).viewer,plan.viewer);
-    assert.equal((await admin.request(home+"/export")).transfers.length,2);
-    await helper.request(home+"/export","GET",undefined,403);
-    await admin.request(home+"/members/"+removed,"DELETE");
-    await helper.request(home,"GET",undefined,404);
-    const extra=await admin.request("households","POST",{name:"Temporary garden",display:"Anaya"},201);
-    const second="households/"+extra.id;
-    const invite=await admin.request(second+"/invitations","POST",{role:"parent",recipient:helper.user},201);
-    await helper.request("invitations/"+invite.id+"/accept","POST",{display:"K",consent:true});
-    await helper.request(second+"/check-ins","POST",{kind:"note",note:"Morning"},201);
-    assert.equal((await admin.request(second)).checkIns[0].note,"Morning");
-    await admin.request(second+"/delete","POST",{confirm:extra.name});
-    await helper.request("session","DELETE");
-    await admin.request("session","DELETE");
+    const admin = await session("anaya@aangan.test");
+    const helper = await session("kabir@aangan.test");
+    const home = "households/" + plan.id;
+    assert.equal((await admin.request(home)).viewer, plan.viewer);
+    assert.equal((await admin.request(home + "/export")).transfers.length, 2);
+    await helper.request(home + "/export", "GET", undefined, 403);
+    await admin.request(home + "/members/" + removed, "DELETE");
+    await helper.request(home, "GET", undefined, 404);
+    const extra = await admin.request(
+      "households",
+      "POST",
+      { name: "Temporary garden", display: "Anaya" },
+      201,
+    );
+    const second = "households/" + extra.id;
+    const invite = await admin.request(
+      second + "/invitations",
+      "POST",
+      { role: "parent", recipient: helper.user },
+      201,
+    );
+    await helper.request("invitations/" + invite.id + "/accept", "POST", {
+      display: "K",
+      consent: true,
+    });
+    await helper.request(
+      second + "/check-ins",
+      "POST",
+      { kind: "note", note: "Morning" },
+      201,
+    );
+    assert.equal((await admin.request(second)).checkIns[0].note, "Morning");
+    await admin.request(second + "/delete", "POST", { confirm: extra.name });
+    await helper.request("session", "DELETE");
+    await admin.request("session", "DELETE");
     assert.deepEqual(await kabir.plans(), []);
     await assert.rejects(kabir.change(change), { code: "42501" });
     await page

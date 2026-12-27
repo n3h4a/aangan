@@ -16,7 +16,7 @@ Run `npm run demo:api` from the repository with Node.js 24. The walkthrough star
 
 For manual requests, run `npm run api`. The base is `http://127.0.0.1:4191/api/v1`. Set `PORT` before starting to change the port. Run `npm run test:api` for isolated cases with controlled time.
 
-**Local simulation only.** The server issues temporary codes for five fictional accounts. Anyone with access to the terminal can use them. Keep codes private and use fictional information. No invitation, notification or call is delivered externally. Restarting clears all data, codes and sessions. Run `npm start` to build and serve the shared dashboard alongside the API. The standalone Vite preview uses a separate sample household.
+**Embedded mode.** The embedded server issues temporary codes for five fictional accounts. Anyone with access to the terminal can use them. Keep codes private and use fictional information. No invitation, notification or call is delivered externally. Restarting replaces local codes and sessions. PostgreSQL retains the household. Run `npm start` to build and serve the shared dashboard alongside the API. The standalone Vite preview uses a separate sample household.
 
 ## Try an invitation
 
@@ -51,7 +51,7 @@ $headers = @{ Authorization = "Bearer $($session.token)" }
 $home = Invoke-RestMethod -Uri "$base/households" -Method Post -Headers $headers -ContentType 'application/json' -Body '{"name":"The courtyard"}'
 $tasks = "$base/households/$($home.id)/tasks"
 $create = $headers + @{ 'Idempotency-Key' = [guid]::NewGuid().ToString() }
-$task = Invoke-RestMethod -Uri $tasks -Method Post -Headers $create -ContentType 'application/json' -Body '{"title":"Book a cab","time":"14:30","owner":"anaya"}'
+$task = Invoke-RestMethod -Uri $tasks -Method Post -Headers $create -ContentType 'application/json' -Body (@{title='Book a cab';time='14:30';owner=$home.viewer} | ConvertTo-Json)
 $finish = $headers + @{ 'Idempotency-Key' = [guid]::NewGuid().ToString(); 'If-Match' = '"{0}"' -f $task.version }
 Invoke-RestMethod -Uri "$tasks/$($task.id)/actions" -Method Post -Headers $finish -ContentType 'application/json' -Body '{"action":"complete"}'
 Invoke-RestMethod -Uri $tasks -Headers $headers
@@ -59,34 +59,38 @@ Invoke-RestMethod -Uri $tasks -Headers $headers
 
 ## Contract
 
-Paths below are relative to the base. Replace `{h}`, `{i}`, `{t}` and `{x}` with the returned household, invitation, task and transfer IDs. All POSTs require a JSON object and `Content-Type: application/json`. The maximum body is 8,192 bytes. Extra fields are rejected. The old `X-Demo-User` header is rejected.
+Paths below are relative to the base. Replace `{h}`, `{i}`, `{t}` and `{x}` with the returned household, invitation, task and transfer IDs. All POSTs require a JSON object and `Content-Type: application/json`. The maximum body is 8,192 bytes. The old `X-Demo-User` header is rejected.
 
 ### Sessions
 
-Only the health check and sign-in are public API calls. All other requests require `Authorization: Bearer <token>`. The test codes are reusable for the current server run. A session expires after one hour. Sign-out revokes just the presented token. Removing a member denies access to that household across all their sessions at the next request.
+See [dashboard storage](DATABASE.md#dashboard-storage) for Supabase configuration. In that mode sign in with email and password, add `display` when creating or joining a household and invite by recipient Auth account UUID. The provider sets the expiry.
+
+Only the health check and sign-in are public API calls. All other requests require `Authorization: Bearer <token>`. In embedded mode the test codes are reusable for the current server run. A session expires after one hour. Sign-out revokes just the presented token. Removing a member denies access to that household across all their sessions at the next request.
 
 | Method and path | Body | Response |
 | --- | --- | --- |
 | POST `/session` | `{"code":"<local test code>"}` | 201 · user, token, expires |
-| GET `/session` | — | 200 · user, expires |
+| GET `/session` | — | 200 · user |
 | DELETE `/session` | — | 200 · `{"signedOut":true}` |
 
-Member IDs start with a lowercase ASCII letter, followed by up to 31 lowercase letters, digits, underscores or hyphens. Names, notes and titles are trimmed, nonempty and measured in UTF-16 code units. Expiry and check-in timestamps use Unix milliseconds. Task times are local to India, in 24-hour `HH:mm` format.
+Use membership UUIDs from the snapshot for owners, recipients of handoffs and administrator succession. Local test aliases are used only for invitations. Names, notes and titles are trimmed, nonempty and measured in UTF-16 code units. Expiry and check-in timestamps use Unix milliseconds. Task times are local to India, in 24-hour `HH:mm` format.
 
 ### Households and invitations
 
 | Method and path | Who | JSON body | Success |
 | --- | --- | --- | --- |
-| GET `/health` | Anyone | — | 200 · `{"status":"ok","storage":"memory"}` |
-| GET `/households` | Demo user | — | 200 · Array of own household IDs and names |
-| POST `/households` | Demo user | `{"name":"The courtyard"}` up to 60 characters | 201 · Snapshot. Creator is administrator and helper |
+| GET `/health` | Anyone | — | 200 · `{"status":"ok","storage":"postgres","mode":"local"}` |
+| GET `/households` | Signed-in user | — | 200 · Array of own household IDs and names |
+| POST `/households` | Signed-in user | `{"name":"The courtyard"}` up to 60 characters | 201 · Snapshot. Creator is administrator and helper |
 | GET `/households/{h}` | Member | — | 200 · Snapshot |
-| POST `/households/{h}/invitations` | Administrator | `{"recipient":"ma","role":"parent"}` or role `helper` | 201 · Invitation with id, householdId, recipient, role, expires and relative link |
+| GET `/households/{h}/export` | Administrator | — | 200 · Household JSON download |
+| POST `/households/{h}/delete` | Administrator | `{"confirm":"The courtyard"}` matching the full name | 200 · Deleted household ID |
+| POST `/households/{h}/invitations` | Administrator | `{"recipient":"ma","role":"parent"}` or role `helper` | 201 · Invitation with id, recipient, role, expires and relative link |
 | GET `/households/{h}/invitations` | Administrator | — | 200 · Pending invitations |
 | DELETE `/households/{h}/invitations/{i}` | Administrator | — | 200 · Revoked invitation ID |
 | GET `/invitations/{i}` | Named recipient | — | 200 · Household name, admin, role and expiry only |
 | POST `/invitations/{i}/accept` | Named recipient | `{"consent":true}` | 200 · Snapshot |
-| POST `/invitations/{i}/decline` | Named recipient | `{}` | 200 · Declined invitation ID |
+| POST `/invitations/{i}/decline` | Named recipient | `{}` | 200 · Decline confirmed |
 | DELETE `/households/{h}/members/{memberId}` | Administrator | — | 200 · Removed member ID |
 | POST `/households/{h}/leave` | Member | `{}` or `{"successor":"kabir"}` for a departing admin with other members | 200 · Household ID |
 
@@ -117,11 +121,11 @@ Every task starts at version 1. A successful change increments it once. Expiry o
 
 Set `If-Match` to the quoted version the user saw, for example `"3"`. Generate a fresh key once per user action and share it between duplicate taps and network retries. Keys are 1–128 characters using ASCII letters, digits, dots, underscores, colons or hyphens. A random UUID is a good default.
 
-If a response gets lost, resend the **same** method, path, JSON fields, version and key. An exact retry returns the original successful status and body with `Idempotency-Replayed: true`. Its body is a historical result. Read the task again for the current state. A different payload, path, method or version under a successful key returns 409. Failed requests do not reserve keys.
+If a response gets lost, resend the **same** method, path, JSON fields, version and key. An exact retry returns the original successful status and body. Its body is a historical result. Read the task again for the current state. A different payload, path, method or version under a successful key returns 409. Failed requests do not reserve keys.
 
 If two different actions target version 3, the first successful change advances the task to version 4. The other receives 412. Fetch the latest task and show who is responsible before asking whether to try again. Never silently substitute the new version. If the task was deleted, expect 404 instead.
 
-The server keeps up to 1,024 successful requests per member per household for 24 hours. The record survives sign-out but is discarded on membership removal, household deletion or restart. After expiry or restart, reconcile the state before resubmitting a create request. The in-memory check and write run synchronously in one server process. The separate [Supabase handoff screen](DATABASE.md#signed-in-handoffs) uses PostgreSQL transactions across connections.
+The server keeps up to 1,024 successful requests per membership for 24 hours. Sign-out and restart preserve receipts. Membership removal and household deletion discard them. Reconcile the state before submitting a create request again after expiry.
 
 ### Tasks and handoffs
 
@@ -130,7 +134,7 @@ Use the prefix `/households/{h}/tasks` for the following table. A dash in the pa
 | Method and suffix | Who | JSON body | Success |
 | --- | --- | --- | --- |
 | GET — | Member | — | 200 · Task array |
-| POST — | Helper | `{"title":"Book a cab","time":"14:30","owner":"anaya"}` | 201 · Task |
+| POST — | Helper | `{"title":"Book a cab","time":"14:30","owner":"<member UUID>"}` | 201 · Task |
 | GET `/{t}` | Member | — | 200 · Task |
 | POST `/{t}/actions` | Helper | `{"action":"claim"}` | 200 · Updated task |
 | POST `/{t}/actions` | Current owner | `{"action":"complete"}` or `{"action":"reopen"}` | 200 · Updated task |
@@ -187,4 +191,4 @@ The API returns JSON such as `{"error":"transfer_closed"}` and sets `Cache-Contr
 
 ## Implementation boundaries
 
-[The local server](../api/server.ts) hosts the access portal and shared dashboard and delegates session checks to the [test identity provider](../api/identity.ts). The [household store](../api/households.ts) checks membership before [retry handling](../api/retries.ts) and uses the same [task transitions](../src/family.ts) as the frontend. The [HTTP tests](../api/ownership.test.ts) exercise competing requests on a loopback server. Connecting these routes to persistent storage is planned for Phase 16.
+The [dashboard API](../api/persistent.ts) uses the [storage adapter](../api/storage.ts) for embedded PostgreSQL or Supabase. The isolated memory adapter is available to contract tests and the scripted walkthrough only.

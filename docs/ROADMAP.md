@@ -2,7 +2,7 @@
 
 [← Project overview](../README.md)
 
-**Phase 15 · Household access and handoffs** · The [signed-in handoff screen](DATABASE.md#signed-in-handoffs) uses Supabase Auth, row-level policies and PostgreSQL transactions. The [full dashboard](../README.md#try-it-locally) still uses temporary storage until Phase 16. Physical Android and iPhone launches, family interviews and accessibility review are pending. See the [installation guide and device checklist](INSTALL.md).
+**Phase 16 · Persistent households** · The [full dashboard](DATABASE.md#dashboard-storage) uses PostgreSQL. The [recovery test](../api/storage.test.ts) covers restart, session expiry, export, retention, deletion and a restore into a separate database. Family interviews, accessibility review and physical phone checks still need people and devices. See the [installation checklist](INSTALL.md).
 
 **Release goal** — A parent and two relatives in different cities can coordinate a call and transfer a task using a website or its installed phone app.
 
@@ -34,7 +34,7 @@
 
 - [x] **14 · Create the PostgreSQL schema.** Write migrations for households, memberships, invites, tasks, transfers, check-ins and events. Add constraints and indexes. Rebuild from an empty database and seed fictional families without hand edits.
 - [x] **15 · Enforce access and atomic changes.** Integrate Supabase Auth, enable row-level security and execute transfers in transactions. Verify isolation with two households, a removed member and simultaneous requests from separate database connections.
-- [ ] **16 · Connect persistent storage.** Replace the in-memory repository, keep privileged keys off devices and test session expiry. Confirm a restart preserves accepted handoffs. Test export, deletion, retention and recovery using synthetic records.
+- [x] **16 · Connect persistent storage.** Replace the in-memory repository, keep privileged keys off devices and test session expiry. Confirm a restart preserves accepted handoffs. Test export, deletion, retention and recovery using synthetic records.
 
 ## 17–20 · Verify, publish and ship
 

@@ -13,7 +13,10 @@ test("three signed-in dashboards converge after offline use and a lost write res
 }) => {
   test.setTimeout(90000);
   const accounts = testAccounts();
-  const {storage}=await embedded(accounts,await mkdtemp(join(tmpdir(),"aangan-web-")));
+  const { storage } = await embedded(
+    accounts,
+    await mkdtemp(join(tmpdir(), "aangan-web-")),
+  );
   const server = databaseServer(storage).listen(0, "127.0.0.1");
   const parent = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -141,7 +144,7 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await expect(parent.getByText(/waiting for someone/)).toBeVisible();
     await expect(parent.evaluate(() => localStorage.length)).resolves.toBe(0);
   } finally {
-    await Promise.allSettled([parent.close(),sibling.close()]);
+    await Promise.allSettled([parent.close(), sibling.close()]);
     server.close();
     await storage.close();
   }

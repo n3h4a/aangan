@@ -38,6 +38,10 @@ Anaya reads the note in Pune. Riya has already dropped off flowers. Kabir is boo
 
 <sub>Artwork inspired by Indian linocut prints and the striped edges of airmail envelopes. Set in Fraunces, DM Sans and Kalam.</sub>
 
+## Check the cloud build
+
+[GitHub Actions](https://github.com/n3h4a/aangan/actions) runs the app checks in disposable environments, including a real Supabase stack. The [storage test](api/storage.test.ts) accepts a handoff, closes PostgreSQL, opens it again and checks who owns the task. It also restores a backup into a separate database.
+
 ## Try it locally
 
 Use **Node.js 24** and npm. Open two tabs on the same computer to see a call request from both sides.
@@ -56,7 +60,7 @@ npm start
 
 The dashboards check for changes every two seconds. If one tab loses its connection, it shows the last synced plan and disables edits until it reconnects.
 
-> Keep the terminal codes private and use fictional information only. Sessions expire after an hour. Restarting the local server clears the household. Aangan sends no external notifications, places no calls and does not monitor emergencies.
+> Keep the terminal codes private and use fictional information only. Sessions expire after an hour. Restarting the local server changes the codes and clears sessions. Household data survives in the PostgreSQL directory printed on startup. Aangan sends no external notifications, places no calls and does not monitor emergencies.
 
 ### Explore the sample day on one screen
 
@@ -118,7 +122,7 @@ npm run demo:auth
 
 Open [Family handoffs](http://127.0.0.1:5173/handoffs) in two tabs. Use the local accounts and temporary password printed in the terminal. Sign in as Ma and Kabir, then have Kabir accept the call. Sign in as Mira in a third tab to see just Mango House.
 
-This separate screen uses Supabase Auth and PostgreSQL. The full dashboard started by `npm start` still uses temporary storage until Phase 16. See the [access guide](docs/DATABASE.md#signed-in-handoffs) for the test setup and what happens when two people act at once.
+This separate screen uses Supabase Auth and PostgreSQL. The full dashboard uses embedded PostgreSQL by default and can connect to [Supabase](docs/DATABASE.md#dashboard-storage) with a publishable key. See the [access guide](docs/DATABASE.md#signed-in-handoffs) for the test setup and what happens when two people act at once.
 
 <details>
 <summary><strong>Build and run the checks</strong></summary>
@@ -127,6 +131,7 @@ This separate screen uses Supabase Auth and PostgreSQL. The full dashboard start
 npm run lint
 npm run test:api
 npm run test:db
+npm run test:storage
 npm run build
 npx playwright install chromium
 npm test
