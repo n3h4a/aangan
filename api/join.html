@@ -39,6 +39,15 @@
         <button class="primary">Sign in</button>
       </form>
     </template>
+    <template id="account">
+      <h1>Welcome home.</h1>
+      <p id="intro">Sign in with your existing household account.</p>
+      <form id="login">
+        <label>Email<input name="email" type="email" autocomplete="username" required /></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="primary">Sign in</button>
+      </form>
+    </template>
     <template id="review">
       <small>FAMILY INVITATION</small>
       <h1 id="name"></h1>
@@ -49,6 +58,7 @@
         you leave.
       </p>
       <form id="consent">
+        <label class="account-name">Your name in this household<input name="display" maxlength="60" /></label>
         <label class="check"
           ><input type="checkbox" required />I agree to join and share my
           activity with this household.</label
@@ -61,8 +71,10 @@
     </template>
     <template id="homes">
       <h1>Your households</h1>
+      <p id="address" class="hint"></p>
       <div id="list"></div>
       <form id="create">
+        <label class="account-name">Your name in this household<input name="display" maxlength="60" /></label>
         <label
           >New household name<input
             name="name"
@@ -90,6 +102,12 @@
         <button class="primary">Create invitation</button>
       </form>
       <div id="links"></div>
+      <section id="data" hidden>
+        <h2>Household data</h2>
+        <p class="hint">The download includes shared tasks, notes, handoffs and recent updates. Keep your copy private.</p>
+        <button id="export">Download household JSON</button>
+        <button class="danger" id="delete">Delete household</button>
+      </section>
       <form id="leave">
         <h2>Leave this household</h2>
         <p class="hint" id="consequence"></p>

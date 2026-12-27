@@ -1,6 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
 import { once } from "node:events";
-import { localServer } from "../api/server.ts";
+import { databaseServer } from "../api/server.ts";
+import { embedded } from "../api/storage.ts";
+import { mkdtemp } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { testAccounts } from "../api/identity.ts";
 
 test("three signed-in dashboards converge after offline use and a lost write response", async ({
@@ -9,7 +13,8 @@ test("three signed-in dashboards converge after offline use and a lost write res
 }) => {
   test.setTimeout(90000);
   const accounts = testAccounts();
-  const server = localServer(accounts).listen(0, "127.0.0.1");
+  const {storage}=await embedded(accounts,await mkdtemp(join(tmpdir(),"aangan-web-")));
+  const server = databaseServer(storage).listen(0, "127.0.0.1");
   const parent = await browser.newPage({
     viewport: { width: 390, height: 844 },
   });
@@ -127,7 +132,7 @@ test("three signed-in dashboards converge after offline use and a lost write res
     page.once("dialog", (d) => d.accept());
     await page
       .locator("#members .line")
-      .filter({ hasText: "kabir" })
+      .filter({ hasText: "Kabir" })
       .getByText("Remove")
       .click();
     await expect(sibling.getByLabel("Test code")).toBeVisible({
@@ -139,5 +144,6 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await parent.close();
     await sibling.close();
     server.close();
+    await storage.close();
   }
 });

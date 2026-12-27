@@ -1,11 +1,11 @@
-export const family = {
+export const family: Record<string,{place:string;hi:string}> = {
   Anaya: { place: "Pune", hi: "अनाया" },
   Kabir: { place: "Lucknow", hi: "कबीर" },
   Riya: { place: "Delhi", hi: "रिया" },
   Ma: { place: "Lucknow", hi: "माँ" },
   Neha: { place: "Family", hi: "नेहा" },
 };
-export type Person = keyof typeof family;
+export type Person = string;
 // In shared households roles come from the server, independently of names.
 export type Helper = Person;
 export const helpers: Helper[] = ["Anaya", "Kabir", "Riya"];

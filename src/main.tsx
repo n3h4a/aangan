@@ -70,8 +70,9 @@ type Popup =
   | null;
 
 function Face({ name }: { name: Person }) {
-  return <span className={"face " + name} aria-hidden="true" />;
+  return Object.hasOwn(family,name)?<span className={"face " + name} aria-hidden="true" />:<span className="face initials" aria-hidden="true">{Array.from(name)[0]}</span>;
 }
+const hindiName=(name:string)=>family[name]?.hi??name;
 function Modal({
   blocked,
   title,
@@ -147,7 +148,7 @@ function Postcard({
         <div>
           <h3>From {author}</h3>
           <small>
-            {family[author].place} · {pretty(day.stamp)}
+            {family[author]?.place??"Family"} · {pretty(day.stamp)}
           </small>
         </div>
       </div>
@@ -288,7 +289,7 @@ function App({ live }: { live?: Live }) {
     if (live) {
       const base = "tasks/" + t.id;
       if (action === "offer")
-        live.save(base + "/transfers", { to: to?.toLowerCase() }, t.version);
+        live.save(base + "/transfers", { to: to && home?.idOf(to) }, t.version);
       else if (
         action === "accept" ||
         action === "decline" ||
@@ -330,7 +331,7 @@ function App({ live }: { live?: Live }) {
       live.save("tasks", {
         title,
         time: task.time,
-        owner: task.owner?.toLowerCase() ?? null,
+        owner: task.owner ? home?.idOf(task.owner) : null,
       });
       close();
       return;
@@ -388,7 +389,7 @@ function App({ live }: { live?: Live }) {
     ? home.roster.map((who) => (
         <div key={who} className="member">
           <Face name={who} />
-          <b>{hi ? family[who].hi : who}</b>
+          <b>{hi ? hindiName(who) : who}</b>
           <small>
             {available.includes(who)
               ? L("Helper", "सहायक")
@@ -530,7 +531,7 @@ function App({ live }: { live?: Live }) {
               onClick={() => setPopup("profile")}
             >
               <Face name={person} />
-              <b>{hi ? family[person].hi : person}</b>
+              <b>{hi ? hindiName(person) : person}</b>
               <ChevronDown size={16} />
             </button>
           </div>
@@ -569,7 +570,7 @@ function App({ live }: { live?: Live }) {
                 </div>
                 <h1>
                   {L("Namaste, ", "नमस्ते, ")}
-                  <i>{hi ? family[person].hi : person}</i>
+                  <i>{hi ? hindiName(person) : person}</i>
                   <span>.</span>
                 </h1>
                 {parent ? (
@@ -622,7 +623,7 @@ function App({ live }: { live?: Live }) {
                     {request.owner
                       ? L(
                           request.owner + " will call you.",
-                          family[request.owner].hi + " आपको फ़ोन करेंगे।",
+                          hindiName(request.owner) + " आपको फ़ोन करेंगे।",
                         )
                       : L(
                           "Your call request is waiting for someone to take it.",
@@ -645,7 +646,7 @@ function App({ live }: { live?: Live }) {
                   <p>
                     ♥{" "}
                     {day.hearts
-                      .map((who) => (hi ? family[who].hi : who))
+                      .map((who) => (hi ? hindiName(who) : who))
                       .join(", ")}{" "}
                     {L("sent love", "ने प्यार भेजा")}
                   </p>
@@ -658,7 +659,7 @@ function App({ live }: { live?: Live }) {
                     <span>
                       {t.owner
                         ? hi
-                          ? family[t.owner].hi
+                          ? hindiName(t.owner)
                           : t.owner
                         : L("Unassigned", "तय नहीं")}
                       {t.done ? " ✓" : ""}

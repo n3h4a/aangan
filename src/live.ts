@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { family, type Person, type Task, type Day } from "./family";
+import { type Task, type Day } from "./family";
 
 type Login = {
   id: string;
@@ -14,6 +14,7 @@ type Visit = {
   hearts?: string[];
 };
 type Snapshot = {
+  names?: Record<string,string>;
   name: string;
   viewer: string;
   members: Record<string, "parent" | "helper">;
@@ -44,11 +45,6 @@ function login(): Login | null {
 }
 const credentials = login();
 
-const display = (id: string) => {
-  const name = (id[0].toUpperCase() + id.slice(1)) as Person;
-  if (!Object.hasOwn(family, name)) throw Error("Unknown test account");
-  return name;
-};
 const time = (at: number) =>
   new Date(at).toLocaleTimeString("en-GB", {
     timeZone: "Asia/Kolkata",
@@ -56,9 +52,19 @@ const time = (at: number) =>
     minute: "2-digit",
   });
 function project(s: Snapshot) {
+  const names = new Map<string,string>();
+  const identifiers = new Map<string,string>();
+  for(const id of Object.keys(s.names ?? s.members).sort()){
+    const label=s.names?.[id] ?? id[0].toUpperCase()+id.slice(1);
+    let name=label;
+    for(let suffix=2;identifiers.has(name);suffix++)name=label+" ("+suffix+")";
+    names.set(id,name);
+    identifiers.set(name,id);
+  }
+  const display=(id:string)=>names.get(id) ?? "Former member";
   const parent = s.members[s.viewer] === "parent";
   const roster = Object.keys(s.members).map(display);
-  const helpers = roster.filter((p) => s.members[p.toLowerCase()] === "helper");
+  const helpers = Object.keys(s.members).filter(id=>s.members[id]==="helper").map(display);
   const note = s.checkIns.find(
     (c) => c.kind !== "call" && (!parent || c.actor === s.viewer),
   );
@@ -82,6 +88,7 @@ function project(s: Snapshot) {
   };
   return {
     day,
+    idOf:(name:string)=>identifiers.get(name),
     parent,
     roster,
     helpers,

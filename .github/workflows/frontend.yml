@@ -53,9 +53,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Review formatting patch
+        run: |
+          npx prettier --write src tests api supabase/checks/*.ts *.ts
+          git diff --no-color -U0
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db
+      - run: npm run test:storage
       - run: npm run demo:api
       - run: npm run build
       - run: npx playwright install --with-deps chromium

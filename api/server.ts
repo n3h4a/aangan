@@ -1,6 +1,8 @@
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { createApi } from "./index.ts";
+import { persistentApi } from "./persistent.ts";
+import { directory, embedded, supabase, type Storage } from "./storage.ts";
 import { testAccounts, type Credentials } from "./identity.ts";
 import { readFileSync, existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -48,7 +50,12 @@ async function dashboard(url: string, res: import("node:http").ServerResponse) {
   }
 }
 export function localServer(accounts: Credentials) {
-  const handle = createApi(accounts);
+  return httpServer(createApi(accounts));
+}
+export function databaseServer(storage:Storage){
+  return httpServer(persistentApi(storage));
+}
+function httpServer(handle: ReturnType<typeof createApi>) {
   return createServer(async (req, res) => {
     const address = req.socket.localPort;
     const host = "127.0.0.1:" + address;
@@ -117,14 +124,22 @@ export function localServer(accounts: Credentials) {
 if (import.meta.main) {
   const port = Number(process.env.PORT || 4191);
   const accounts = testAccounts();
-  localServer(accounts).listen(port, "127.0.0.1", () => {
+  const {SUPABASE_URL:url,SUPABASE_PUBLISHABLE_KEY:key}=process.env;
+  const storage=url!==undefined||key!==undefined?supabase(url??"",key??""):(await embedded(accounts,directory())).storage;
+  const server=databaseServer(storage).listen(port, "127.0.0.1", () => {
     if (!existsSync(new URL("../dist/index.html", import.meta.url)))
       console.log("Run npm run build for the dashboard.");
     console.log(
       "Aangan · http://127.0.0.1:" +
         port +
-        "/join/\nTemporary test codes for this run only. Keep these local.",
+        "/join/",
     );
+    if(storage.mode==="supabase")return;
+    console.log("Local PostgreSQL in",directory(),"\nTemporary test codes for this run only. Keep these local.");
     for (const [name, code] of accounts) console.log(name, code);
   });
+  const shutdown=()=>server.close(()=>void storage.close());
+  process.once("SIGINT",shutdown);
+  process.once("SIGTERM",shutdown);
+  server.on("error",async err=>{await storage.close();throw err;});
 }

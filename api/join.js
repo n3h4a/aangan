@@ -1,11 +1,16 @@
 const el = (id) => document.getElementById(id);
 let session, expiryTimer;
+let mode;
 const invitation = location.hash.slice(1);
 if (invitation) history.replaceState(null, "", location.pathname);
 window.addEventListener("hashchange", () => location.reload());
 
 function view(template) {
   el("content").replaceChildren(el(template).content.cloneNode(true));
+  for(const label of document.querySelectorAll(".account-name")){
+    label.hidden=mode!=="supabase";
+    label.querySelector("input").required=!label.hidden;
+  }
   el("who").textContent = session
     ? "Signed in as " + session.user
     : "Household access";
@@ -16,7 +21,7 @@ function login() {
   clearTimeout(expiryTimer);
   sessionStorage.removeItem("aangan.live");
   session = undefined;
-  view("signin");
+  view(mode==="supabase"?"account":"signin");
   if (invitation)
     el("intro").textContent =
       "Sign in to review your invitation. You decide whether to join.";
@@ -35,7 +40,7 @@ async function api(path, method = "GET", data) {
   if (response.status === 401) {
     login();
     throw Error(
-      current ? "Session expired. Sign in again." : "Check your test code.",
+      current ? "Session expired. Sign in again." : "Check your sign-in details.",
     );
   }
   if (response.status === 404)
@@ -64,6 +69,7 @@ function button(parent, text, action) {
 async function homes() {
   const items = await api("households");
   view("homes");
+  if(mode==="supabase")el("address").textContent="Share this account ID with the administrator inviting you. "+session.user;
   for (const item of items)
     button(line("list", item.name), "Manage", () => house(item.id));
 }
@@ -87,7 +93,8 @@ async function review() {
 async function house(id) {
   const path = "households/" + id;
   const home = await api(path);
-  const admin = home.admin === session.user;
+  const admin = home.admin === home.viewer;
+  const nameOf = id=>home.names?.[id]??id;
   const pending = admin ? await api(path + "/invitations") : [];
   view("house");
   el("back").onclick = () => run(homes);
@@ -97,18 +104,18 @@ async function house(id) {
   };
   el("name").textContent = home.name;
   const others = Object.keys(home.members).filter(
-    (name) => name !== session.user,
+    (name) => name !== home.viewer,
   );
   for (const [member, role] of Object.entries(home.members)) {
     const row = line(
       "members",
-      member + " · " + role + (member === home.admin ? " · Admin" : ""),
+      nameOf(member) + " · " + role + (member === home.admin ? " · Admin" : ""),
     );
-    if (admin && member !== session.user)
+    if (admin && member !== home.viewer)
       button(row, "Remove", async () => {
         if (
           !confirm(
-            "Remove " + member + "? Their open tasks will need a new owner.",
+            "Remove " + nameOf(member) + "? Their open tasks will need a new owner.",
           )
         )
           return;
@@ -117,11 +124,38 @@ async function house(id) {
       });
   }
   const available = ["anaya", "ma", "kabir", "riya", "neha"].filter(
-    (name) => !Object.hasOwn(home.members, name),
+    (name) => !Object.keys(home.members).some(id=>nameOf(id).toLowerCase()===name),
   );
   el("invite").hidden = !admin || !available.length;
   for (const name of available)
     el("invite").elements.recipient.add(new Option(name, name));
+  if(mode==="supabase"){
+    el("invite").hidden=!admin;
+    const input=document.createElement("input");
+    input.name="recipient";
+    input.required=true;
+    input.pattern="[0-9a-fA-F\\-]{36}";
+    el("invite").elements.recipient.parentElement.replaceChildren("Recipient account ID",input);
+  }
+  if(admin&&mode){
+    el("data").hidden=false;
+    el("export").onclick=()=>run(async()=>{
+      const data=await api(path+"/export");
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+      a.download="aangan-household.json";
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    });
+    el("delete").onclick=()=>run(async()=>{
+      const confirm=prompt("Permanently delete this household for everyone? Type its exact name to confirm.");
+      if(confirm===null)return;
+      if(confirm!==home.name)throw Error("The name didn’t match. Nothing was deleted.");
+      await api(path+"/delete","POST",{confirm});
+      sessionStorage.removeItem("aangan.live");
+      await homes();
+    });
+  }
   el("invite").onsubmit = (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
@@ -154,7 +188,7 @@ async function house(id) {
   el("next").hidden = !transfer;
   if (transfer)
     for (const name of others)
-      el("leave").elements.successor.add(new Option(name, name));
+      el("leave").elements.successor.add(new Option(nameOf(name), name));
   el("consequence").textContent = admin
     ? transfer
       ? "Your successor will manage the household. Pending links will close."
@@ -201,7 +235,7 @@ document.addEventListener("submit", (e) => {
   run(async () => {
     if (form.id === "login") {
       form.reset();
-      session = await api("session", "POST", { code: values.code.trim() });
+      session = await api("session", "POST", mode==="supabase"?values:{ code: values.code.trim() });
       expiryTimer = setTimeout(
         login,
         Math.max(0, session.expires - Date.now()),
@@ -214,12 +248,16 @@ document.addEventListener("submit", (e) => {
     } else if (form.id === "consent") {
       const home = await api("invitations/" + invitation + "/accept", "POST", {
         consent: true,
+        ...(mode==="supabase"?{display:values.display}:{}),
       });
       await house(home.id);
     }
   });
 });
-function start() {
+async function start() {
+  mode=(await api("health")).mode;
+  if(mode==="supabase")document.querySelector("footer").textContent="Shared household · Supabase";
+  if(mode==="local")document.querySelector("footer").textContent="Saved on this computer · Use fictional information only";
   const live = JSON.parse(sessionStorage.getItem("aangan.live") || "null");
   if (!invitation && live?.session?.expires > Date.now()) {
     session = live.session;
@@ -227,4 +265,4 @@ function start() {
     run(homes);
   } else login();
 }
-start();
+start().catch(()=>{el("status").textContent="Couldn’t connect. Reload to try again.";});
