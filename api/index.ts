@@ -45,6 +45,7 @@ export function createApi(
         pathname.slice("/api/v1/".length),
         body,
         clock(),
+        request.headers,
       );
     } catch (error) {
       if (error instanceof Problem)

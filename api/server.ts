@@ -44,6 +44,12 @@ export function localServer(accounts: Credentials) {
             ? { "x-demo-user": "unsupported" }
             : {}),
           authorization: req.headers.authorization ?? "",
+          ...Object.fromEntries(
+            ["if-match", "idempotency-key"].flatMap((name) => {
+              const value = req.headers[name];
+              return value === undefined ? [] : [[name, String(value)]];
+            }),
+          ),
           "content-type": req.headers["content-type"] ?? "",
         },
       };

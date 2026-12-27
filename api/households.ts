@@ -1,4 +1,5 @@
 import { change, type Task, type Action } from "../src/family.ts";
+import { type Ledger, checkVersion, writeOnce } from "./retries.ts";
 import {
   type Body,
   fields,
@@ -25,13 +26,18 @@ type CheckIn = {
   note?: string;
   taskId?: string;
 };
-type Item = Task<string> & { transferId?: string; requestedBy?: string };
+type Item = Task<string> & {
+  version: number;
+  transferId?: string;
+  requestedBy?: string;
+};
 type Home = {
   id: string;
   name: string;
   admin: string;
   members: Map<string, Role>;
   tasks: Map<string, Item>;
+  ledger: Ledger;
   checkIns: CheckIn[];
 };
 function uuid() {
@@ -39,6 +45,7 @@ function uuid() {
 }
 function removeMember(home: Home, member: string) {
   home.members.delete(member);
+  home.ledger.delete(member);
   for (const task of home.tasks.values()) {
     if (task.done) continue;
     if (task.requestedBy === member) {
@@ -46,6 +53,7 @@ function removeMember(home: Home, member: string) {
       continue;
     }
     if (task.owner === member || task.offer?.to === member) {
+      task.version++;
       delete task.offer;
       delete task.transferId;
       if (task.owner === member) task.owner = null;
@@ -55,6 +63,7 @@ function removeMember(home: Home, member: string) {
 function clearExpired(home: Home, now: number) {
   for (const item of home.tasks.values()) {
     if (item.offer && item.offer.expires <= now) {
+      item.version++;
       delete item.offer;
       delete item.transferId;
     }
@@ -92,6 +101,7 @@ function checkIn(home: Home, actor: string, body: Body, now: number) {
     });
     const task: Item = {
       id: uuid(),
+      version: 1,
       time,
       owner: null,
       title: "Call " + actor,
@@ -102,7 +112,7 @@ function checkIn(home: Home, actor: string, body: Body, now: number) {
     entry.taskId = task.id;
   }
   home.checkIns.unshift(entry);
-  return reply(entry, 201);
+  return { data: entry, status: 201 };
 }
 function createTask(home: Home, body: Body) {
   fields(body, "title", "time", "owner");
@@ -119,9 +129,9 @@ function createTask(home: Home, body: Body) {
     400,
     "invalid_owner",
   );
-  const task: Item = { id: uuid(), title, time, owner };
+  const task: Item = { id: uuid(), version: 1, title, time, owner };
   home.tasks.set(task.id, task);
-  return reply(task, 201);
+  return { data: task, status: 201 };
 }
 function transition(
   home: Home,
@@ -138,14 +148,15 @@ function transition(
   }
   let updated: Item;
   try {
-    [updated] = change(task, action, actor, to, now);
+    const [next] = change(task, action, actor, to, now);
+    updated = { ...next, version: task.version + 1 };
   } catch {
     throw new Problem(409, "task_conflict");
   }
   if (action === "offer") updated.transferId = uuid();
   if (!updated.offer) delete updated.transferId;
   home.tasks.set(task.id, updated);
-  return reply(updated, action === "offer" ? 201 : 200);
+  return { data: updated, status: action === "offer" ? 201 : 200 };
 }
 
 // One store per server or test. A request mutates state synchronously after JSON parsing.
@@ -158,6 +169,7 @@ export function createStore() {
     path: string,
     body: Body,
     now: number,
+    headers: Headers,
   ) {
     const post = method === "POST";
     const parts = path.split("/");
@@ -210,6 +222,7 @@ export function createStore() {
         admin: actor,
         members: new Map([[actor, "helper"]]),
         tasks: new Map(),
+        ledger: new Map(),
         checkIns: [],
       };
       homes.set(home.id, home);
@@ -293,63 +306,93 @@ export function createStore() {
     }
     if (count === 3 && resource === "check-ins" && post) {
       requireThat(home.members.get(actor) === "parent", 403, "parent_only");
-      return checkIn(home, actor, body, now);
+      return writeOnce(
+        home.ledger,
+        actor,
+        method,
+        path,
+        headers,
+        body,
+        now,
+        () => checkIn(home, actor, body, now),
+      );
     }
     requireThat(resource === "tasks", 404, "not_found");
-    const helper = home.members.get(actor) === "helper";
-    if (count === 3 && post) {
-      requireThat(helper, 403, "helper_only");
-      return createTask(home, body);
+    if (count === 4 && method === "GET") {
+      const task = home.tasks.get(resourceId);
+      requireThat(task, 404, "not_found");
+      const result = reply(task);
+      result.headers.set("ETag", '"' + task.version + '"');
+      return result;
     }
-    const task = home.tasks.get(resourceId);
-    requireThat(task, 404, "not_found");
-    if (count === 4 && method === "GET") return reply(task);
-    if (count === 4 && method === "DELETE") {
-      requireThat(
-        task.call && task.requestedBy === actor,
-        403,
-        "requester_only",
-      );
-      requireThat(!task.done, 409, "task_conflict");
-      home.tasks.delete(task.id);
-      return reply({ cancelled: task.id });
-    }
-    requireThat(post, 405, "method_not_allowed");
-    requireThat(helper, 403, "helper_only");
-    if (count === 5 && operation === "actions") {
-      fields(body, "action");
-      const action = body.action;
-      requireThat(
-        action === "claim" || action === "complete" || action === "reopen",
-        400,
-        "invalid_action",
-      );
-      return transition(home, task, actor, action, now);
-    }
-    if (operation === "transfers") {
-      if (count === 5) {
-        fields(body, "to");
-        const to = memberId(body.to);
-        requireThat(
-          to !== actor && home.members.get(to) === "helper",
-          400,
-          "invalid_recipient",
-        );
-        return transition(home, task, actor, "offer", now, to);
-      }
-      if (count === 6) {
-        fields(body, "action");
-        const action = body.action;
-        requireThat(
-          action === "accept" || action === "decline" || action === "cancel",
-          400,
-          "invalid_action",
-        );
-        requireThat(task.transferId === transferId, 409, "transfer_closed");
-        return transition(home, task, actor, action, now);
-      }
-    }
-    throw new Problem(404, "not_found");
+    requireThat(post || method === "DELETE", 405, "method_not_allowed");
+    return writeOnce(
+      home.ledger,
+      actor,
+      method,
+      path,
+      headers,
+      body,
+      now,
+      () => {
+        const helper = home.members.get(actor) === "helper";
+        if (count === 3 && post) {
+          requireThat(helper, 403, "helper_only");
+          return createTask(home, body);
+        }
+        const task = home.tasks.get(resourceId);
+        requireThat(task, 404, "not_found");
+        checkVersion(headers, task.version);
+        if (count === 4 && method === "DELETE") {
+          requireThat(
+            task.call && task.requestedBy === actor,
+            403,
+            "requester_only",
+          );
+          requireThat(!task.done, 409, "task_conflict");
+          home.tasks.delete(task.id);
+          return { data: { cancelled: task.id }, status: 200 };
+        }
+        requireThat(post, 405, "method_not_allowed");
+        requireThat(helper, 403, "helper_only");
+        if (count === 5 && operation === "actions") {
+          fields(body, "action");
+          const action = body.action;
+          requireThat(
+            action === "claim" || action === "complete" || action === "reopen",
+            400,
+            "invalid_action",
+          );
+          return transition(home, task, actor, action, now);
+        }
+        if (operation === "transfers") {
+          if (count === 5) {
+            fields(body, "to");
+            const to = memberId(body.to);
+            requireThat(
+              to !== actor && home.members.get(to) === "helper",
+              400,
+              "invalid_recipient",
+            );
+            return transition(home, task, actor, "offer", now, to);
+          }
+          if (count === 6) {
+            fields(body, "action");
+            const action = body.action;
+            requireThat(
+              action === "accept" ||
+                action === "decline" ||
+                action === "cancel",
+              400,
+              "invalid_action",
+            );
+            requireThat(task.transferId === transferId, 409, "transfer_closed");
+            return transition(home, task, actor, action, now);
+          }
+        }
+        throw new Problem(404, "not_found");
+      },
+    );
   }
   return dispatch;
 }

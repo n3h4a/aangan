@@ -25,12 +25,16 @@ try {
     user: string,
     path: string,
     body?: Record<string, string | boolean>,
+    version?: number,
+    key: string = crypto.randomUUID(),
   ) {
     const res = await fetch(base + path, {
       method: body ? "POST" : "GET",
       headers: {
         authorization: "Bearer " + tokens.get(user),
         "Content-Type": "application/json",
+        ...(body ? { "Idempotency-Key": key } : {}),
+        ...(version ? { "If-Match": JSON.stringify(String(version)) } : {}),
       },
       body: JSON.stringify(body),
     });
@@ -65,17 +69,38 @@ try {
           ? "Ma sees " + plan.owner + " as responsible."
           : "Nobody has claimed the call yet."),
     );
+    return plan.version as number;
   }
-  await checkPlan(null, "Ma requests a call.");
-  await send("anaya", task + "/actions", { action: "claim" });
-  await checkPlan("anaya", "Anaya volunteers.");
-  const offer = await send("anaya", task + "/transfers", { to: "kabir" });
+  const open = await checkPlan(null, "Ma requests a call.");
+  const claimKey = crypto.randomUUID();
+  const claim = () =>
+    send("anaya", task + "/actions", { action: "claim" }, open, claimKey);
+  const [original, retry] = await Promise.all([claim(), claim()]);
+  assert.deepEqual(retry, original);
+  assert.equal(original.version, open + 1);
+  console.log(
+    "Two copies of the claim return the same task at version " +
+      original.version +
+      ".",
+  );
+  const claimed = await checkPlan("anaya", "Anaya volunteers.");
+  const offer = await send(
+    "anaya",
+    task + "/transfers",
+    { to: "kabir" },
+    claimed,
+  );
   await checkPlan("anaya", "Anaya asks Kabir to take over.");
-  await send("kabir", task + "/transfers/" + offer.transferId, {
-    action: "accept",
-  });
-  await checkPlan("kabir", "Kabir accepts.");
-  await send("kabir", task + "/actions", { action: "complete" });
+  await send(
+    "kabir",
+    task + "/transfers/" + offer.transferId,
+    {
+      action: "accept",
+    },
+    offer.version,
+  );
+  const accepted = await checkPlan("kabir", "Kabir accepts.");
+  await send("kabir", task + "/actions", { action: "complete" }, accepted);
   assert.equal((await send("ma", task)).done, true);
   console.log("Kabir marks the call complete. Ma sees it done.");
 } finally {

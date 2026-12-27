@@ -76,7 +76,9 @@ The [task rules](src/family.ts) are separate from the [React views](src/main.tsx
 
 ### See it from Ma’s side
 
-Run `npm run demo:api` to watch Anaya and Kabir share one call request over a local HTTP server. After each step, the demo asks the server who Ma sees as responsible. No account or database is needed.
+Run `npm run demo:api` to watch Anaya and Kabir share one call request over a local HTTP server. Anaya’s claim arrives twice. Both copies return the same result and the task advances one version. After each step, the demo asks the server who Ma sees as responsible.
+
+When two relatives act on the same task version, only one change can succeed. The [concurrency tests](api/ownership.test.ts) cover simultaneous claims, duplicate taps and a handoff accepted while the original owner marks the task done. See [how clients resolve conflicts](docs/API.md#concurrent-edits-and-retries).
 
 ### Invite someone into the courtyard
 

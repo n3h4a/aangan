@@ -37,10 +37,24 @@ async function setup() {
   ) {
     if (user && !Object.hasOwn(headers, user))
       headers[user] = await signIn(user);
+    // These sequential cases exercise domain rules on a fresh copy. Race
+    // tests send their own stale versions over the real HTTP adapter.
+    const requestHeaders = new Headers(auth(user));
+    if (method !== "GET") {
+      requestHeaders.set("Idempotency-Key", crypto.randomUUID());
+      const match = path.match(/^households\/[^/]+\/tasks\/[^/]+/);
+      if (match) {
+        const snapshot = await handle(
+          new Request(root + match[0], { headers: auth(user) }),
+        );
+        const tag = snapshot.headers.get("etag");
+        if (tag) requestHeaders.set("If-Match", tag);
+      }
+    }
     const res = await handle(
       new Request(root + path, {
         method,
-        headers: auth(user),
+        headers: requestHeaders,
         body: JSON.stringify(body),
       }),
     );
@@ -227,6 +241,28 @@ test("cancelled, declined and expired handoffs leave the first helper in charge"
   const current = await send("kabir", tasks + "/" + item.id, 200);
   assert.equal(current.owner, "anaya");
   assert.equal(current.offer, undefined);
+  assert.equal(current.version, 7); // Creation, three offers, two decisions and one expiry.
+});
+
+test("retry receipts survive session renewal but expire after 24 hours", async () => {
+  const { auth, tasks, handle, renew, advance } = await setup();
+  const create = async () => {
+    const response = await handle(
+      new Request(root + tasks, {
+        method: "POST",
+        headers: { ...auth("anaya"), "Idempotency-Key": "one-trip" },
+        body: JSON.stringify({ title: "Book cab", time: "14:30" }),
+      }),
+    );
+    assert.equal(response.status, 201);
+    return (await response.json()).id;
+  };
+  const first = await create();
+  advance(86_399_999);
+  await renew("anaya");
+  assert.equal(await create(), first);
+  advance(1);
+  assert.notEqual(await create(), first);
 });
 
 test("parents can check in, request a call or cancel it, but cannot manage helper tasks", async () => {

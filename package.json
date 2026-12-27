@@ -7,7 +7,7 @@
   "scripts": {
     "api": "node api/server.ts",
     "demo:api": "node api/demo.ts",
-    "test:api": "node --test api/contract.test.ts",
+    "test:api": "node --test api/contract.test.ts api/ownership.test.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

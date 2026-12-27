@@ -44,7 +44,10 @@ $session = Invoke-RestMethod -Uri "$base/session" -Method Post -ContentType 'app
 $headers = @{ Authorization = "Bearer $($session.token)" }
 $home = Invoke-RestMethod -Uri "$base/households" -Method Post -Headers $headers -ContentType 'application/json' -Body '{"name":"The courtyard"}'
 $tasks = "$base/households/$($home.id)/tasks"
-Invoke-RestMethod -Uri $tasks -Method Post -Headers $headers -ContentType 'application/json' -Body '{"title":"Book a cab","time":"14:30","owner":"anaya"}'
+$create = $headers + @{ 'Idempotency-Key' = [guid]::NewGuid().ToString() }
+$task = Invoke-RestMethod -Uri $tasks -Method Post -Headers $create -ContentType 'application/json' -Body '{"title":"Book a cab","time":"14:30","owner":"anaya"}'
+$finish = $headers + @{ 'Idempotency-Key' = [guid]::NewGuid().ToString(); 'If-Match' = '"{0}"' -f $task.version }
+Invoke-RestMethod -Uri "$tasks/$($task.id)/actions" -Method Post -Headers $finish -ContentType 'application/json' -Body '{"action":"complete"}'
 Invoke-RestMethod -Uri $tasks -Headers $headers
 ```
 
@@ -85,6 +88,24 @@ A snapshot includes `id`, `name`, `admin`, a `members` map keyed by member ID, `
 
 Declining and revoking also invalidate the link. Leaving or removal unassigns open work, closes handoffs involving the departing member and removes their outstanding call requests. Completed tasks and check-in history remain. A departing administrator must pass control to another current member if one exists. This closes pending invitations. The final member leaving removes the household.
 
+### Concurrent edits and retries
+
+Every task starts at version 1. A successful change increments it once. Expiry of an offer and changes to ownership or offers caused by member removal also increment the version. The single-task GET returns the version in the JSON body and as a quoted `ETag` header.
+
+| Operation | Required request headers beyond session and content type |
+| --- | --- |
+| Create a task or submit any check-in | `Idempotency-Key` |
+| Claim, complete, reopen, offer, accept, decline, cancel a handoff or delete a call request | `Idempotency-Key` and `If-Match` |
+| Read a resource | Neither |
+
+Set `If-Match` to the quoted version the user saw, for example `"3"`. Generate a fresh key once per user action and share it between duplicate taps and network retries. Keys are 1–128 characters using ASCII letters, digits, dots, underscores, colons or hyphens. A random UUID is a good default.
+
+If a response gets lost, resend the **same** method, path, JSON fields, version and key. An exact retry returns the original successful status and body with `Idempotency-Replayed: true`. Its body is a historical result. Read the task again for the current state. A different payload, path, method or version under a successful key returns 409. Failed requests do not reserve keys.
+
+If two different actions target version 3, the first successful change advances the task to version 4. The other receives 412. Fetch the latest task and show who is responsible before asking whether to try again. Never silently substitute the new version. If the task was deleted, expect 404 instead.
+
+The server keeps up to 1,024 successful requests per member per household for 24 hours. The record survives sign-out but is discarded on membership removal, household deletion or restart. After expiry or restart, reconcile the state before resubmitting a create request. The in-memory check and write run synchronously in one server process. Cross-process guarantees require database transactions in Phase 15.
+
 ### Tasks and handoffs
 
 Use the prefix `/households/{h}/tasks` for the following table. A dash in the path column means the prefix itself.
@@ -110,6 +131,7 @@ Example response while an offer is pending, with shortened identifiers.
 ```json
 {
   "id": "task-id",
+  "version": 2,
   "title": "Book a cab",
   "time": "14:30",
   "owner": "anaya",
@@ -133,16 +155,19 @@ The API returns JSON such as `{"error":"transfer_closed"}` and sets `Cache-Contr
 
 | Status | Meaning |
 | --- | --- |
-| 400 | Malformed JSON, invalid fields, time, role or member ID |
+| 400 | Malformed JSON, invalid fields, missing or invalid retry key, or malformed version |
 | 401 | Missing, invalid, expired or signed-out session, or incorrect test code |
 | 403 | Wrong role, owner, recipient or requester |
 | 404 | Missing resource, unrelated household or unavailable invitation |
 | 405 | Method not supported |
-| 409 | State conflict such as duplicate call, closed transfer or already claimed task |
+| 409 | Retry key reused for a different request, duplicate call, closed transfer or other state conflict |
 | 410 | Expired invitation presented by the intended recipient |
+| 412 | Task version changed since the client read it |
 | 413 / 415 | Request too large or unsupported content type |
+| 428 | Missing required `If-Match` header |
+| 429 | Retry ledger full. New writes must wait for capacity |
 | 500 | Unexpected server error |
 
 ## Implementation boundaries
 
-[The local server](../api/server.ts) hosts the access portal and delegates session checks to the [test identity provider](../api/identity.ts). The [household store](../api/households.ts) checks membership and invokes the same [task transitions](../src/family.ts) as the frontend. Production authentication, retry keys, task versions, database transactions and live UI updates belong to later phases.
+[The local server](../api/server.ts) hosts the access portal and delegates session checks to the [test identity provider](../api/identity.ts). The [household store](../api/households.ts) checks membership before [retry handling](../api/retries.ts) and uses the same [task transitions](../src/family.ts) as the frontend. The [HTTP tests](../api/ownership.test.ts) exercise competing requests on a loopback server. Production authentication, database transactions and live UI updates belong to later phases.
