@@ -107,6 +107,48 @@ nav,
 .brand img {
   width: 45px;
 }
+.private-plan {
+  max-width: 760px;
+  padding: 24px 0 60px;
+}
+.courtyard-title {
+  display: flex;
+  align-items: center;
+  min-height: 190px;
+  padding: 28px;
+  margin: 22px 0;
+  border-radius: 20px;
+  background:
+    linear-gradient(90deg, #fff4df 20%, transparent 85%),
+    url("/terrace.webp") center right / cover;
+}
+.courtyard-title h1 {
+  width: 55%;
+  font: 560 clamp(32px, 6vw, 52px)/1.1 var(--serif);
+  letter-spacing: -1.4px;
+}
+.private-plan form {
+  max-width: 420px;
+  margin: 32px auto;
+}
+.private-plan p,
+.private-plan time {
+  color: var(--muted);
+  font-size: 15px;
+}
+.private-plan p {
+  margin: 12px 0;
+}
+.private-plan article {
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+}
+.private-plan section {
+  margin-top: 32px;
+}
+.private-plan [role="status"] {
+  color: #973d22;
+}
 nav {
   position: absolute;
   left: 50%;

@@ -13,11 +13,13 @@ for (const attempt of [1, 2]) {
   test(`empty database ${attempt} · migrations, family seed and integrity checks`, async () => {
     const db = new PGlite();
     try {
+      await db.exec(await sql("checks/auth.sql"));
       for (const migration of migrations) {
         await db.exec(await sql("migrations/" + migration));
       }
       await db.exec(await sql("seed.sql"));
       await db.exec(await sql("checks/schema.sql"));
+      await db.exec(await sql("checks/access.sql"));
       const { rows } = await db.query(
         'select name from aangan.households order by name collate "C"',
       );

@@ -1088,6 +1088,9 @@ function App({ live }: { live?: Live }) {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(
-  connected ? <Shared /> : <App />,
-);
+const root = createRoot(document.getElementById("root")!);
+if (location.pathname === "/handoffs") {
+  void import("./handoffs").then(({ Handoffs }) => root.render(<Handoffs />));
+} else {
+  root.render(connected ? <Shared /> : <App />);
+}

@@ -3,6 +3,25 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start disposable Auth, PostgREST and PostgreSQL
+        run: supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > /dev/null
+      - run: npm run test:auth
+      - if: always()
+        run: supabase stop --no-backup
   postgres:
     runs-on: ubuntu-latest
     services:
@@ -21,7 +40,7 @@ jobs:
         env:
           DATABASE_CONTAINER: ${{ job.services.database.id }}
         run: |
-          for file in supabase/migrations/*.sql supabase/seed.sql supabase/checks/schema.sql; do
+          for file in supabase/checks/auth.sql supabase/migrations/*.sql supabase/seed.sql supabase/checks/{schema,access}.sql; do
             echo "Applying $file"
             docker exec -i "$DATABASE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d aangan_test < "$file"
           done

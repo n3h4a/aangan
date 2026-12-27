@@ -19,14 +19,14 @@ begin
     (kochi, 'Mango House', mira, now() - interval '2 days');
 
   insert into aangan.memberships (household_id, id, user_id, display_name, role, joined_at) values
-    (lucknow, anaya, gen_random_uuid(), 'Anaya', 'helper', now() - interval '3 days'),
-    (lucknow, ma, gen_random_uuid(), 'Ma', 'parent', now() - interval '2 days'),
-    (lucknow, kabir, gen_random_uuid(), 'Kabir', 'helper', now() - interval '2 days'),
-    (kochi, mira, gen_random_uuid(), 'Mira', 'helper', now() - interval '2 days'),
-    (kochi, appa, gen_random_uuid(), 'Appa', 'parent', now() - interval '1 day');
+    (lucknow, anaya, (select id from auth.users where email = 'anaya@aangan.test'), 'Anaya', 'helper', now() - interval '3 days'),
+    (lucknow, ma, (select id from auth.users where email = 'ma@aangan.test'), 'Ma', 'parent', now() - interval '2 days'),
+    (lucknow, kabir, (select id from auth.users where email = 'kabir@aangan.test'), 'Kabir', 'helper', now() - interval '2 days'),
+    (kochi, mira, (select id from auth.users where email = 'mira@aangan.test'), 'Mira', 'helper', now() - interval '2 days'),
+    (kochi, appa, (select id from auth.users where email = 'appa@aangan.test'), 'Appa', 'parent', now() - interval '1 day');
 
   insert into aangan.invitations (household_id, invited_by, recipient_user_id, role)
-    values (kochi, mira, gen_random_uuid(), 'helper');
+    values (kochi, mira, (select id from auth.users where email = 'riya@aangan.test'), 'helper');
 
   insert into aangan.tasks (household_id, id, title, scheduled_at, owner_id, requested_by, version, created_at) values
     (lucknow, call_ma, 'Call Ma', now() - interval '10 minutes', anaya, ma, 3, now() - interval '10 minutes'),
