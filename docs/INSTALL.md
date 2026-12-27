@@ -2,6 +2,8 @@
 
 [← Project overview](../README.md) · [Release checklist](ROADMAP.md)
 
+This guide covers the standalone sample household. The [shared dashboards](../README.md#try-it-locally) run on a local server. An open dashboard can show the last plan during an outage, but reopening it requires a connection. A pending retry lasts only while the tab stays open.
+
 Open the production build on a secure connection. Tap your portrait, then **Install Aangan**. In Ma’s Hindi view, choose **आँगन इंस्टॉल करें**. Look for **Ready for offline reading** before disconnecting.
 
 <p align="center">

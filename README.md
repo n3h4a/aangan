@@ -39,16 +39,27 @@ Anaya reads the note in Pune. Riya has already dropped off flowers. Kabir is boo
 
 ## Try it locally
 
-The frontend uses a fictional household in one browser. You can play every part without an account. Use **Node.js 24** and npm.
+Use **Node.js 24** and npm. Open two tabs on the same computer to see a call request from both sides.
 
 ```sh
 git clone https://github.com/n3h4a/aangan.git
 cd aangan
 npm ci
-npm run dev
+npm start
 ```
 
-Open the local address Vite prints. Try this short walkthrough.
+1. Open [Household access](http://127.0.0.1:4191/join/). Sign in with the temporary code beside `anaya` in your terminal and create a household.
+2. Invite `ma` as **Parent**. Paste her invitation link into a fresh tab, use her own code and accept. Choose **Open dashboard** in both tabs.
+3. As Ma, tap **Please call me**. In Anaya’s tab, open **Ma asked for a call** and choose **I’ll do it**. Watch Ma’s screen change to **Anaya will call you.**
+4. Try a note from Ma and send love back. Open **Notifications** to mark an update as read. Each person has their own unread count.
+
+The dashboards check for changes every two seconds. If one tab loses its connection, it shows the last synced plan and disables edits until it reconnects.
+
+> Keep the terminal codes private and use fictional information only. Sessions expire after an hour. Restarting the local server clears the household. Aangan sends no external notifications, places no calls and does not monitor emergencies.
+
+### Explore the sample day on one screen
+
+Run `npm run dev` and open the address Vite prints. This separate demo lets you play every part without signing in.
 
 1. As **Anaya**, open *Pick up the prescriptions*. Choose **Hand off → Ask Kabir**.
 2. Open the portrait menu and switch to **Kabir**. Accept the request and mark the task done.
@@ -58,8 +69,6 @@ Open the local address Vite prints. Try this short walkthrough.
 **Reset demo** restores the sample day. Refreshing keeps local changes and returns to Anaya’s profile.
 
 For the installable version, build the production preview and follow the [home-screen guide](docs/INSTALL.md). You can read the saved plan offline. Changes stay disabled until the browser reconnects.
-
-> This is a frontend preview. Profiles simulate family members on a single device. There are no real calls, push notifications, accounts or shared database yet. Use fictional information only. Aangan does not monitor emergencies.
 
 ## How a handoff works
 
@@ -80,11 +89,16 @@ Run `npm run demo:api` to watch Anaya and Kabir share one call request over a lo
 
 When two relatives act on the same task version, only one change can succeed. The [concurrency tests](api/ownership.test.ts) cover simultaneous claims, duplicate taps and a handoff accepted while the original owner marks the task done. See [how clients resolve conflicts](docs/API.md#concurrent-edits-and-retries).
 
-### Invite someone into the courtyard
+### A handoff across three screens
 
-Run `npm run api` and open [Household access](http://127.0.0.1:4191/join/). Use Anaya’s temporary terminal code to create a household. Invite Ma, then open her link in a second tab with her own code. She can review what the family will share and accept or decline.
+From Anaya’s dashboard, choose **Manage household** and invite Kabir as a helper. Have him accept in a third tab. When Anaya hands off the call, Ma still sees Anaya’s name until Kabir accepts.
 
-The [invitation walkthrough](docs/API.md#try-an-invitation) also covers removing access and leaving a household. This local portal uses test accounts. Sessions expire after an hour and restarting the server clears all data. The main dashboard remains independent until Phase 13.
+<p align="center">
+  <img src="docs/shared-parent.png" width="24%" alt="Ma sees that Kabir has accepted responsibility for the call">
+  <img src="docs/shared-inbox.png" width="73%" alt="Anaya’s inbox with family activity and controls to mark updates as read">
+</p>
+
+The [three-session test](tests/sync.spec.ts) also cuts the connection after the server saves Ma’s note. Anaya gets one inbox entry when the browser retries. See the [invitation walkthrough](docs/API.md#try-an-invitation) for how to remove a member’s access.
 
 <details>
 <summary><strong>Build and run the checks</strong></summary>

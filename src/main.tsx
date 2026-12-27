@@ -33,6 +33,7 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource/kalam/latin-400.css";
 import "./style.css";
+import { connected, useLive, type Live } from "./live";
 import { InstallGuide, OfflineNotice, useInstallation } from "./install";
 import { Download } from "lucide-react";
 import {
@@ -126,11 +127,13 @@ function Updates({ items }: { items: Entry[] }) {
   );
 }
 function Postcard({
+  author,
   offline,
   day,
   actor,
   love,
 }: {
+  author: Person;
   offline: boolean;
   day: Day;
   actor: Helper;
@@ -140,10 +143,12 @@ function Postcard({
   return (
     <section className="postcard">
       <div className="row">
-        <Face name="Ma" />
+        <Face name={author} />
         <div>
-          <h3>From Ma</h3>
-          <small>Lucknow · {pretty(day.stamp)}</small>
+          <h3>From {author}</h3>
+          <small>
+            {family[author].place} · {pretty(day.stamp)}
+          </small>
         </div>
       </div>
       <div className="stamp" aria-hidden="true">
@@ -159,22 +164,49 @@ function Postcard({
   );
 }
 
-function App() {
-  const [day, setDay] = useState(read);
-  const [person, setPerson] = useState<Person>("Anaya");
+function Shared() {
+  const live = useLive();
+  if (!live.home)
+    return (
+      <main className="wrap page">
+        <h1>
+          Aangan<span>.</span>
+        </h1>
+        <p role="status">
+          {live.down
+            ? "Reconnect to load your household."
+            : "Opening your household…"}
+        </p>
+        <a href="/join/">Household access</a>
+      </main>
+    );
+  return <App live={live} />;
+}
+function App({ live }: { live?: Live }) {
+  const home = live?.home;
+  const [demoDay, setDay] = useState(() => (live ? initial : read()));
+  const day = home?.day ?? demoDay;
+  const [demoPerson, setPerson] = useState<Person>("Anaya");
+  const person = home?.person ?? demoPerson;
+  const available = home?.helpers ?? helpers;
   const [tab, setTab] = useState<(typeof tabs)[number]>("Today");
   const [view, setView] = useState<(typeof views)[number]>("All");
   const [popup, setPopup] = useState<Popup>(null);
-  const [selected, select] = useState("");
+  const [selected, select] = useState<Task>();
   const [hindi, lang] = useState(false);
   const [warn, setWarn] = useState(false);
   const [message, setMessage] = useState("");
-  const parent = person === "Ma";
+  const parent = home?.parent ?? person === "Ma";
   const hi = parent && hindi;
   const L = (en: string, h: string) => (hi ? h : en);
   const app = useInstallation();
-  const offline = app.offline;
-  const blocked = offline && <OfflineNotice L={L} />;
+  const offline = app.offline || !!live?.locked;
+  const blocked =
+    app.offline || live?.down ? (
+      <OfflineNotice L={L} shared={!!live} />
+    ) : live?.locked ? (
+      <p role="status">{L("Syncing…", "सिंक हो रहा है…")}</p>
+    ) : null;
   const installButton = app.canInstall && (
     <button className="link" onClick={() => setPopup("install")}>
       <Download size={17} />
@@ -186,8 +218,19 @@ function App() {
   const waiting = tasks.filter((t) => t.offer?.to === person);
   const open = tasks.filter((t) => !t.owner);
   const done = tasks.filter((t) => t.done);
-  const request = tasks.find((t) => t.call && !t.done);
-  const chosen = tasks.find((t) => t.id === selected);
+  const calls = tasks.filter(
+    (t) => t.call && !t.done && (!home || !parent || t.requestedBy === person),
+  );
+  const request = calls.find((t) => !t.owner) ?? calls[0];
+  const current = tasks.find((t) => t.id === selected?.id);
+  const stale = !!live && selected?.version !== current?.version;
+  const chosen = stale ? undefined : current;
+  useEffect(() => {
+    if (stale && (popup === "transfer" || popup === "task")) {
+      setPopup(null);
+      setMessage("This task changed. Please review the latest plan.");
+    }
+  }, [stale, popup]);
   const lists = { All: tasks, Mine: mine, Unassigned: open, Done: done };
   const date = new Date().toLocaleDateString(hi ? "hi-IN" : "en-GB", {
     weekday: "long",
@@ -196,10 +239,12 @@ function App() {
     timeZone: "Asia/Kolkata",
   });
   useEffect(() => {
+    if (live) return;
     const timer = setInterval(() => setDay(expire), 10000);
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
+    if (live) return;
     try {
       write(day);
       setWarn(false);
@@ -220,7 +265,7 @@ function App() {
     setPopup(null);
   }
   function show(t: Task, next: Popup = "task") {
-    select(t.id);
+    select(t);
     setPopup(next);
   }
   function switchTo(who: Person) {
@@ -239,7 +284,21 @@ function App() {
     close();
   }
   function act(t: Task, action: Action, to?: Helper) {
-    if (person === "Ma") return;
+    if (parent) return;
+    if (live) {
+      const base = "tasks/" + t.id;
+      if (action === "offer")
+        live.save(base + "/transfers", { to: to?.toLowerCase() }, t.version);
+      else if (
+        action === "accept" ||
+        action === "decline" ||
+        action === "cancel"
+      )
+        live.save(base + "/transfers/" + t.transferId, { action }, t.version);
+      else live.save(base + "/actions", { action }, t.version);
+      close();
+      return;
+    }
     try {
       const [updated, event] = change(t, action, person, to);
       log(
@@ -267,6 +326,15 @@ function App() {
       owner: (data.get("owner") as Helper) || null,
     };
     setView("All");
+    if (live) {
+      live.save("tasks", {
+        title,
+        time: task.time,
+        owner: task.owner?.toLowerCase() ?? null,
+      });
+      close();
+      return;
+    }
     log(
       { tasks: [...tasks, task] },
       "added “" + title + "”.",
@@ -274,6 +342,11 @@ function App() {
     );
   }
   function note(text: string) {
+    if (live) {
+      live.save("check-ins", { kind: "note", note: text });
+      close();
+      return;
+    }
     log(
       { note: text, sampleNote: false, stamp: clock(), hearts: [] },
       "left a note for everyone.",
@@ -281,6 +354,11 @@ function App() {
     );
   }
   function call() {
+    if (live) {
+      if (request) live.save("tasks/" + request.id, undefined, request.version);
+      else live.save("check-ins", { kind: "call" });
+      return;
+    }
     if (request)
       log(
         { tasks: tasks.filter((t) => t !== request) },
@@ -306,19 +384,35 @@ function App() {
         L("Request added to the demo", "अनुरोध डेमो में जोड़ा गया"),
       );
   }
-  const members = faces.map((who) => (
-    <button key={who} className="member spread" onClick={() => switchTo(who)}>
-      <Face name={who} />
-      <span>
-        <b>{hi ? family[who].hi : who}</b>
-        <small>
-          {family[who].place} ·{" "}
-          {who === "Ma" ? L("Parent", "माँ") : L("Family", "परिवार")}
-        </small>
-      </span>
-      {who === person ? <Check /> : <ChevronRight />}
-    </button>
-  ));
+  const members = home
+    ? home.roster.map((who) => (
+        <div key={who} className="member">
+          <Face name={who} />
+          <b>{hi ? family[who].hi : who}</b>
+          <small>
+            {available.includes(who)
+              ? L("Helper", "सहायक")
+              : L("Parent", "माता-पिता")}
+          </small>
+        </div>
+      ))
+    : faces.map((who) => (
+        <button
+          key={who}
+          className="member spread"
+          onClick={() => switchTo(who)}
+        >
+          <Face name={who} />
+          <span>
+            <b>{hi ? family[who].hi : who}</b>
+            <small>
+              {family[who].place} ·{" "}
+              {who === "Ma" ? L("Parent", "माँ") : L("Family", "परिवार")}
+            </small>
+          </span>
+          {who === person ? <Check /> : <ChevronRight />}
+        </button>
+      ));
   function taskRow(t: Task) {
     const own = t.owner === person && !(t.done && t.call);
     return (
@@ -417,29 +511,48 @@ function App() {
                 <Languages size={19} />
                 {hi ? "English" : "हिन्दी"}
               </button>
-            ) : (
+            ) : null}
+            {(!parent || home) && (
               <button
                 className="icon bell"
                 aria-label="Notifications"
                 onClick={() => setPopup("notifications")}
               >
                 <Bell size={21} />
-                {(waiting.length > 0 || (request && !request.owner)) && <i />}
+                {(home
+                  ? home.unread.length > 0
+                  : waiting.length > 0 || (request && !request.owner)) && <i />}
               </button>
             )}
             <button
-              aria-label="Switch demo profile"
+              aria-label={live ? "Household settings" : "Switch demo profile"}
               className="switch"
               onClick={() => setPopup("profile")}
             >
               <Face name={person} />
-              <b>{hi ? "माँ" : person}</b>
+              <b>{hi ? family[person].hi : person}</b>
               <ChevronDown size={16} />
             </button>
           </div>
         </div>
       </header>
       <main className="wrap">
+        {live && home && (
+          <section className="syncbar">
+            <b>{home.name}</b>
+            <small>
+              {live.stamp && L("Last sync", "अंतिम सिंक")} {live.stamp} IST
+            </small>
+            <button
+              className="link"
+              disabled={offline}
+              onClick={() => void live.sync()}
+            >
+              {L("Refresh", "रीफ़्रेश")}
+            </button>
+            {live.notice && <span role="alert">{live.notice}</span>}
+          </section>
+        )}
         {blocked}
         {warn && (
           <p role="alert">
@@ -456,7 +569,7 @@ function App() {
                 </div>
                 <h1>
                   {L("Namaste, ", "नमस्ते, ")}
-                  <i>{hi ? "माँ" : person}</i>
+                  <i>{hi ? family[person].hi : person}</i>
                   <span>.</span>
                 </h1>
                 {parent ? (
@@ -479,13 +592,15 @@ function App() {
                 )}
               </div>
             </section>
-            {person === "Ma" ? (
+            {parent ? (
               <section className="parent">
                 <fieldset className="row" disabled={offline}>
                   <button
                     className="primary"
                     onClick={() =>
-                      note(L("I’m doing well today.", "मैं आज ठीक हूँ।"))
+                      live
+                        ? live.save("check-ins", { kind: "okay" })
+                        : note(L("I’m doing well today.", "मैं आज ठीक हूँ।"))
                     }
                   >
                     <Heart />
@@ -515,13 +630,17 @@ function App() {
                         )}
                   </p>
                 )}
-                <p>
-                  {L("Your last note", "आपका पिछला संदेश")} · {pretty(day.stamp)}{" "}
-                  —{" "}
-                  {hi && day.sampleNote
-                    ? "छत पर चाय पी। चमेली फिर से खिल उठी है!"
-                    : day.note}
-                </p>
+                {day.note && (
+                  <p>
+                    {L("Your last note", "आपका पिछला संदेश")} ·{" "}
+                    {pretty(day.stamp)} —{" "}
+                    {hi && day.sampleNote
+                      ? "छत पर चाय पी। चमेली फिर से खिल उठी है!"
+                      : hi && home?.okay
+                        ? "मैं आज ठीक हूँ।"
+                        : day.note}
+                  </p>
+                )}
                 {day.hearts.length > 0 && (
                   <p>
                     ♥{" "}
@@ -583,35 +702,58 @@ function App() {
                       <ChevronRight />
                     </button>
                   ))}
-                  {request && !request.owner && (
-                    <button className="alert" onClick={() => show(request)}>
-                      <Phone />
-                      Ma asked for a call <ChevronRight />
-                    </button>
-                  )}
-                  <ul>{lists[view].map(taskRow)}</ul>
-                  {!lists[view].length && (
-                    <p>
-                      Nothing here yet.{" "}
-                      <button className="link" onClick={() => setView("All")}>
-                        Show all tasks
+                  {calls
+                    .filter((c) => !c.owner)
+                    .map((c) => (
+                      <button
+                        key={c.id}
+                        className="alert"
+                        onClick={() => show(c)}
+                      >
+                        <Phone />
+                        {c.requestedBy ?? "Ma"} asked for a call{" "}
+                        <ChevronRight />
                       </button>
+                    ))}
+                  <ul>{lists[view].map(taskRow)}</ul>
+                  {!tasks.length ? (
+                    <p className="empty-plan">
+                      No tasks yet. Choose <b>Add task</b> to plan the day.
                     </p>
+                  ) : (
+                    !lists[view].length && (
+                      <p>
+                        Nothing here yet.{" "}
+                        <button className="link" onClick={() => setView("All")}>
+                          Show all tasks
+                        </button>
+                      </p>
+                    )
                   )}
                 </section>
                 <aside>
-                  <Postcard
-                    offline={offline}
-                    day={day}
-                    actor={person}
-                    love={() =>
-                      log(
-                        { hearts: [...day.hearts, person] },
-                        "sent love to Ma.",
-                        "Love added to Ma’s note",
-                      )
-                    }
-                  />
+                  {home && !home.noteId ? (
+                    <section className="postcard">
+                      <h3>Family postcards</h3>
+                      <p>The next note or check-in will appear here.</p>
+                    </section>
+                  ) : (
+                    <Postcard
+                      author={home?.author ?? "Ma"}
+                      offline={offline}
+                      day={day}
+                      actor={person}
+                      love={() =>
+                        live
+                          ? live.save("check-ins/" + home?.noteId + "/love", {})
+                          : log(
+                              { hearts: [...day.hearts, person] },
+                              "sent love to Ma.",
+                              "Love added to Ma’s note",
+                            )
+                      }
+                    />
+                  )}
                   <div className="row spread">
                     <h3>Family updates</h3>
                     <button
@@ -636,7 +778,13 @@ function App() {
             <h1>
               Our family<span>.</span>
             </h1>
-            <p>Choose a person to see their side of the demo.</p>
+            {home ? (
+              <p>
+                {home.name} · <a href="/join/">Manage household</a>
+              </p>
+            ) : (
+              <p>Choose a person to see their side of the demo.</p>
+            )}
             {members}
           </section>
         )}
@@ -645,34 +793,59 @@ function App() {
             <h1>
               Family journal<span>.</span>
             </h1>
-            <p>Recent activity in this demo · Times in India</p>
+            <p>
+              {home?.name ?? "Recent activity in this demo"} · Times in India
+            </p>
             <Updates items={day.entries} />
           </section>
         )}
         <footer className="row spread">
           <span>
-            {L(
-              "Demo household · Saved on this browser only · Times in IST",
-              "डेमो परिवार · सिर्फ़ इस ब्राउज़र में · भारतीय समय",
-            )}
+            {live
+              ? L(
+                  "Shared test household · Times in IST",
+                  "साझा डेमो परिवार · भारतीय समय",
+                )
+              : L(
+                  "Demo household · Saved on this browser only · Times in IST",
+                  "डेमो परिवार · सिर्फ़ इस ब्राउज़र में · भारतीय समय",
+                )}
           </span>
           {installButton}
-          <button
-            disabled={offline}
-            className="link"
-            onClick={() => setPopup("reset")}
-          >
-            <RotateCcw size={15} />
-            {L("Reset demo", "डेमो रीसेट करें")}
-          </button>
+          {live ? (
+            <a href="/join/">{L("Manage household", "परिवार प्रबंधन")}</a>
+          ) : (
+            <button
+              disabled={offline}
+              className="link"
+              onClick={() => setPopup("reset")}
+            >
+              <RotateCcw size={15} />
+              {L("Reset demo", "डेमो रीसेट करें")}
+            </button>
+          )}
         </footer>
       </main>
       {popup === "install" && (
         <Modal title={L("Install Aangan", "आँगन इंस्टॉल करें")} onClose={close}>
-          <InstallGuide L={L} app={app} />
+          <InstallGuide L={L} app={app} shared={!!live} />
         </Modal>
       )}
-      {popup === "profile" && (
+      {popup === "profile" && live && (
+        <Modal title={home?.name ?? "Family"} onClose={close}>
+          {members}
+          <p>
+            <a href="/join/">{L("Manage household", "परिवार प्रबंधन")}</a>
+          </p>
+          <div className="row">
+            <button className="outline" onClick={() => void live.signOut()}>
+              {L("Sign out", "साइन आउट")}
+            </button>
+            {installButton}
+          </div>
+        </Modal>
+      )}
+      {popup === "profile" && !live && (
         <Modal title={L("Switch profile", "प्रोफ़ाइल बदलें")} onClose={close}>
           <p>
             {L(
@@ -727,23 +900,62 @@ function App() {
         </Modal>
       )}
       {popup === "notifications" && (
-        <Modal title="Notifications" onClose={close}>
-          {!waiting.length && !(request && !request.owner) && (
-            <p>No pending requests for you.</p>
+        <Modal title={L("Notifications", "सूचनाएँ")} onClose={close}>
+          {live && home ? (
+            <div className="inbox">
+              <div className="row spread">
+                <b>
+                  {home.unread.length} {L("unread", "अपठित")}
+                </b>
+                {!!home.unread.length && (
+                  <button
+                    className="link"
+                    disabled={offline}
+                    onClick={() => live.save("inbox/ack", { ids: home.unread })}
+                  >
+                    {L("Mark all as read", "सभी पढ़ी हुई मानें")}
+                  </button>
+                )}
+              </div>
+              {!home.ids.length && (
+                <p>{L("No updates yet.", "अभी कोई सूचना नहीं है।")}</p>
+              )}
+              {home.ids.map((id, i) => (
+                <div className="line" key={id}>
+                  <Updates items={[day.entries[i]]} />
+                  {home.unread.includes(id) && (
+                    <button
+                      className="link"
+                      disabled={offline}
+                      onClick={() => live.save("inbox/ack", { ids: [id] })}
+                    >
+                      <Check size={15} />
+                      {L("Mark read", "पढ़ी हुई मानें")}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <>
+              {!waiting.length && !(request && !request.owner) && (
+                <p>No pending requests for you.</p>
+              )}
+              {waiting.map((t) => (
+                <button className="member" key={t.id} onClick={() => show(t)}>
+                  <ArrowLeftRight />
+                  {t.owner} needs help with “{t.title}”
+                </button>
+              ))}
+              {request && !request.owner && (
+                <button className="member" onClick={() => show(request)}>
+                  <Phone />
+                  Ma asked for a call
+                </button>
+              )}
+              <Updates items={day.entries.slice(0, 3)} />
+            </>
           )}
-          {waiting.map((t) => (
-            <button className="member" key={t.id} onClick={() => show(t)}>
-              <ArrowLeftRight />
-              {t.owner} needs help with “{t.title}”
-            </button>
-          ))}
-          {request && !request.owner && (
-            <button className="member" onClick={() => show(request)}>
-              <Phone />
-              Ma asked for a call
-            </button>
-          )}
-          <Updates items={day.entries.slice(0, 3)} />
         </Modal>
       )}
       {popup === "new" && (
@@ -768,7 +980,7 @@ function App() {
               Responsible person
               <select name="owner" defaultValue={person}>
                 <option value="">Unassigned</option>
-                {helpers.map((p) => (
+                {available.map((p) => (
                   <option key={p}>{p}</option>
                 ))}
               </select>
@@ -811,6 +1023,7 @@ function App() {
                   {chosen.done ? "Reopen" : "Mark done"}
                 </button>
                 {!chosen.done &&
+                  (available.length > 1 || chosen.offer) &&
                   (chosen.offer ? (
                     <button
                       className="outline"
@@ -854,7 +1067,7 @@ function App() {
             You’ll keep “{chosen.title}” until they accept. The request expires
             in an hour.
           </p>
-          {helpers
+          {available
             .filter((p) => p !== person)
             .map((p) => (
               <button
@@ -875,4 +1088,6 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  connected ? <Shared /> : <App />,
+);

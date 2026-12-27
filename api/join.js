@@ -14,6 +14,7 @@ function view(template) {
 }
 function login() {
   clearTimeout(expiryTimer);
+  sessionStorage.removeItem("aangan.live");
   session = undefined;
   view("signin");
   if (invitation)
@@ -90,6 +91,10 @@ async function house(id) {
   const pending = admin ? await api(path + "/invitations") : [];
   view("house");
   el("back").onclick = () => run(homes);
+  el("dashboard").onclick = () => {
+    sessionStorage.setItem("aangan.live", JSON.stringify({ session, id }));
+    location.replace("/app/");
+  };
   el("name").textContent = home.name;
   const others = Object.keys(home.members).filter(
     (name) => name !== session.user,
@@ -214,4 +219,12 @@ document.addEventListener("submit", (e) => {
     }
   });
 });
-login();
+function start() {
+  const live = JSON.parse(sessionStorage.getItem("aangan.live") || "null");
+  if (!invitation && live?.session?.expires > Date.now()) {
+    session = live.session;
+    expiryTimer = setTimeout(login, session.expires - Date.now());
+    run(homes);
+  } else login();
+}
+start();

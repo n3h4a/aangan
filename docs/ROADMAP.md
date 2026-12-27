@@ -2,7 +2,7 @@
 
 [← Project overview](../README.md)
 
-**Phase 12 · Task ownership** · The local API now checks [versions and retry keys](API.md#concurrent-edits-and-retries) before changing tasks. The main dashboard still uses local sample data until Phase 13. Physical Android and iPhone launches, family interviews and accessibility review are still pending. See the [installation guide and device checklist](INSTALL.md).
+**Phase 13 · Shared dashboards** · [Try the local household](../README.md#try-it-locally) in separate tabs. The [three-session test](../tests/sync.spec.ts) covers call handoffs, inbox reads, lost responses, reconnection and access removal. Storage is still temporary. Physical Android and iPhone launches, family interviews and accessibility review are pending. See the [installation guide and device checklist](INSTALL.md).
 
 **Release goal** — A parent and two relatives in different cities can coordinate a call and transfer a task using a website or its installed phone app.
 
@@ -28,7 +28,7 @@
 - [x] **10 · Define the API.** Document request bodies, permissions, response codes and validation for households, invitations, tasks, transfers and check-ins. Run contract tests against an in-memory implementation.
 - [x] **11 · Implement identity and invitations.** Verify session tokens on the server using a test identity provider first. Add expiring single-use invite links, consent, access revocation and exit. Reject forged identity fields, reused links and unrelated household members.
 - [x] **12 · Implement task ownership.** Require an expected task version and a retry key for changes. Test simultaneous claims, double taps, stale acceptance and completion during a transfer. Exactly one competing update should succeed.
-- [ ] **13 · Connect both views.** Replace frontend mocks with API calls. Build an in-app inbox, acknowledgement, last-sync time and reconnect logic. Check two browser sessions converge after a dropped connection without duplicate events.
+- [x] **13 · Connect both views.** Replace frontend mocks with API calls. Build an in-app inbox, acknowledgement, last-sync time and reconnect logic. Check two browser sessions converge after a dropped connection without duplicate events.
 
 ## 14–16 · Database and integration
 

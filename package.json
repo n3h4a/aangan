@@ -5,6 +5,7 @@
   "author": "neha",
   "type": "module",
   "scripts": {
+    "start": "npm run build && npm run api",
     "api": "node api/server.ts",
     "demo:api": "node api/demo.ts",
     "test:api": "node --test api/contract.test.ts api/ownership.test.ts",

@@ -857,3 +857,73 @@ button:disabled:not(.love),
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
 }
+.syncbar,
+.inbox .line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.syncbar {
+  margin-top: 12px;
+  font-size: 15px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 5px;
+}
+.syncbar b {
+  margin-right: auto;
+}
+.empty-plan {
+  padding: 20px 0;
+  color: var(--muted);
+}
+.syncbar [role="alert"] {
+  width: 100%;
+  color: #883819;
+}
+.inbox .line {
+  border-bottom: 1px solid var(--line);
+  gap: 0;
+}
+.inbox .line .events {
+  flex: 1;
+  min-width: 175px;
+}
+.inbox .line button {
+  margin-left: auto;
+}
+.face.Neha {
+  background: #233e77;
+  color: white;
+  display: inline-grid;
+  place-items: center;
+}
+.face.Neha:before {
+  content: "N";
+}
+a {
+  color: var(--blue);
+}
+@media (max-width: 430px) {
+  .controls:has(.quiet) {
+    gap: 0;
+  }
+  .controls .quiet {
+    padding: 4px;
+  }
+  .controls:has(.quiet) .switch {
+    gap: 0;
+  }
+  .controls:has(.quiet) .switch svg {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .controls .quiet svg {
+    display: none;
+  }
+  .controls:has(.quiet) .face {
+    width: 30px;
+    height: 30px;
+  }
+}

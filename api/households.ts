@@ -25,6 +25,7 @@ type CheckIn = {
   actor: string;
   note?: string;
   taskId?: string;
+  hearts?: string[];
 };
 type Item = Task<string> & {
   version: number;
@@ -39,7 +40,27 @@ type Home = {
   tasks: Map<string, Item>;
   ledger: Ledger;
   checkIns: CheckIn[];
+  events: {
+    id: string;
+    actor: string;
+    text: string;
+    at: number;
+    readBy: Set<string>;
+  }[];
 };
+function nameOf(id: string) {
+  return id.charAt(0).toUpperCase() + id.slice(1);
+}
+function record(home: Home, actor: string, text: string, at: number) {
+  home.events.unshift({
+    id: uuid(),
+    actor,
+    text,
+    at,
+    readBy: new Set([actor]),
+  });
+  if (home.events.length > 100) home.events.pop();
+}
 function uuid() {
   return crypto.randomUUID();
 }
@@ -69,8 +90,13 @@ function clearExpired(home: Home, now: number) {
     }
   }
 }
-function snapshot(home: Home) {
+function snapshot(home: Home, actor: string) {
   return {
+    viewer: actor,
+    events: home.events.map(({ readBy, ...event }) => ({
+      ...event,
+      read: readBy.has(actor),
+    })),
     id: home.id,
     name: home.name,
     admin: home.admin,
@@ -104,7 +130,7 @@ function checkIn(home: Home, actor: string, body: Body, now: number) {
       version: 1,
       time,
       owner: null,
-      title: "Call " + actor,
+      title: "Call " + nameOf(actor),
       requestedBy: actor,
       call: true,
     };
@@ -112,9 +138,19 @@ function checkIn(home: Home, actor: string, body: Body, now: number) {
     entry.taskId = task.id;
   }
   home.checkIns.unshift(entry);
+  record(
+    home,
+    actor,
+    kind === "call"
+      ? "asked for a call."
+      : kind === "note"
+        ? "left a note for the family."
+        : "checked in.",
+    now,
+  );
   return { data: entry, status: 201 };
 }
-function createTask(home: Home, body: Body) {
+function createTask(home: Home, body: Body, actor: string, now: number) {
   fields(body, "title", "time", "owner");
   const title = text(body.title, 80);
   const time = body.time;
@@ -131,6 +167,7 @@ function createTask(home: Home, body: Body) {
   );
   const task: Item = { id: uuid(), version: 1, title, time, owner };
   home.tasks.set(task.id, task);
+  record(home, actor, "added “" + title + "”.", now);
   return { data: task, status: 201 };
 }
 function transition(
@@ -148,8 +185,13 @@ function transition(
   }
   let updated: Item;
   try {
-    const [next] = change(task, action, actor, to, now);
+    const [next, event] = change(task, action, actor, to, now);
     updated = { ...next, version: task.version + 1 };
+    const description =
+      to && action === "offer"
+        ? "asked " + nameOf(to) + " to take over"
+        : event;
+    record(home, actor, description + " “" + task.title + "”.", now);
   } catch {
     throw new Problem(409, "task_conflict");
   }
@@ -204,7 +246,7 @@ export function createStore() {
       invites.delete(id);
       home.members.set(actor, invite.role);
       clearExpired(home, now);
-      return reply(snapshot(home));
+      return reply(snapshot(home, actor));
     }
     requireThat(root === "households", 404, "not_found");
     if (count === 1) {
@@ -224,14 +266,50 @@ export function createStore() {
         tasks: new Map(),
         ledger: new Map(),
         checkIns: [],
+        events: [],
       };
       homes.set(home.id, home);
-      return reply(snapshot(home), 201);
+      return reply(snapshot(home, actor), 201);
     }
     const home = homes.get(id);
     requireThat(home && home.members.has(actor), 404, "not_found");
     clearExpired(home, now);
-    if (count === 2 && method === "GET") return reply(snapshot(home));
+    if (count === 2 && method === "GET") return reply(snapshot(home, actor));
+    if (count === 4 && resource === "inbox" && resourceId === "ack" && post) {
+      fields(body, "ids");
+      const ids = body.ids;
+      requireThat(
+        Array.isArray(ids) &&
+          ids.length > 0 &&
+          ids.length <= 100 &&
+          ids.every((id) => typeof id === "string"),
+        400,
+        "invalid_ids",
+      );
+      const selected = new Set(ids);
+      for (const event of home.events)
+        if (selected.has(event.id)) event.readBy.add(actor);
+      return reply({ acknowledged: true });
+    }
+    if (
+      count === 5 &&
+      resource === "check-ins" &&
+      operation === "love" &&
+      post
+    ) {
+      requireThat(home.members.get(actor) === "helper", 403, "helper_only");
+      fields(body);
+      const note = home.checkIns.find(
+        (c) => c.id === resourceId && c.kind !== "call",
+      );
+      requireThat(note, 404, "not_found");
+      note.hearts ??= [];
+      if (!note.hearts.includes(actor)) {
+        note.hearts.push(actor);
+        record(home, actor, "sent love to " + nameOf(note.actor) + ".", now);
+      }
+      return reply({ sent: true });
+    }
     if (count === 3 && resource === "leave" && post) {
       if (home.admin === actor) {
         if (home.members.size > 1) {
@@ -338,7 +416,7 @@ export function createStore() {
         const helper = home.members.get(actor) === "helper";
         if (count === 3 && post) {
           requireThat(helper, 403, "helper_only");
-          return createTask(home, body);
+          return createTask(home, body, actor, now);
         }
         const task = home.tasks.get(resourceId);
         requireThat(task, 404, "not_found");
@@ -351,6 +429,7 @@ export function createStore() {
           );
           requireThat(!task.done, 409, "task_conflict");
           home.tasks.delete(task.id);
+          record(home, actor, "cancelled the call request.", now);
           return { data: { cancelled: task.id }, status: 200 };
         }
         requireThat(post, 405, "method_not_allowed");

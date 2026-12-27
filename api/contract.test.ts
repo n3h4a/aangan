@@ -426,3 +426,31 @@ test("parent exit drops open call requests and admin succession closes outstandi
   await send("kabir", home + "/leave", 200, {});
   await send("kabir", home, 404);
 });
+
+test("inbox acknowledgements are per member and safe to repeat while new events arrive", async () => {
+  const { home, send, join } = await setup();
+  await join("ma", "parent");
+  await join("kabir");
+  const notes = home + "/check-ins";
+  const ack = home + "/inbox/ack";
+  const first = await send("ma", notes, 201, { kind: "note", note: "Hi" });
+  const firstId = (await send("anaya", home, 200)).events[0].id;
+  await send("ma", notes, 201, { kind: "okay" });
+  await send("anaya", ack, 400, { ids: [] });
+  await send("anaya", ack, 400, { ids: [firstId], actor: "kabir" });
+  await send("riya", ack, 404, { ids: [firstId] });
+  for (let i = 0; i < 2; i++) await send("anaya", ack, 200, { ids: [firstId] });
+  const own = await send("anaya", home, 200);
+  assert.equal(own.events.length, 2);
+  assert.equal(own.events[0].read, false);
+  assert.equal(own.events[1].read, true);
+  assert.equal((await send("kabir", home, 200)).events[1].read, false);
+  assert.equal("readBy" in own.events[1], false);
+  await send("ma", notes + "/" + first.id + "/love", 403, {});
+  for (let i = 0; i < 2; i++)
+    await send("anaya", notes + "/" + first.id + "/love", 200, {});
+  const parent = await send("ma", home, 200);
+  assert.equal(parent.events.length, 3);
+  assert.equal(parent.events[0].read, false);
+  assert.deepEqual(parent.checkIns[1].hearts, ["anaya"]);
+});

@@ -3,11 +3,16 @@ export const family = {
   Kabir: { place: "Lucknow", hi: "कबीर" },
   Riya: { place: "Delhi", hi: "रिया" },
   Ma: { place: "Lucknow", hi: "माँ" },
+  Neha: { place: "Family", hi: "नेहा" },
 };
 export type Person = keyof typeof family;
-export type Helper = Exclude<Person, "Ma">;
+// In shared households roles come from the server, independently of names.
+export type Helper = Person;
 export const helpers: Helper[] = ["Anaya", "Kabir", "Riya"];
 export type Task<Member extends string = Helper> = {
+  version?: number;
+  transferId?: string;
+  requestedBy?: Member;
   id: string;
   title: string;
   hindi?: string;

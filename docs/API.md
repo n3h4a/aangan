@@ -16,7 +16,7 @@ Run `npm run demo:api` from the repository with Node.js 24. The walkthrough star
 
 For manual requests, run `npm run api`. The base is `http://127.0.0.1:4191/api/v1`. Set `PORT` before starting to change the port. Run `npm run test:api` for isolated cases with controlled time.
 
-**Local simulation only.** The server issues temporary codes for five fictional accounts. Anyone with access to the terminal can use them. Keep codes private and use fictional information. No invitation, notification or call is delivered externally. Restarting clears all data, codes and sessions. The PWA still runs its own separate sample household.
+**Local simulation only.** The server issues temporary codes for five fictional accounts. Anyone with access to the terminal can use them. Keep codes private and use fictional information. No invitation, notification or call is delivered externally. Restarting clears all data, codes and sessions. Run `npm start` to build and serve the shared dashboard alongside the API. The standalone Vite preview uses a separate sample household.
 
 ## Try an invitation
 
@@ -26,12 +26,18 @@ For manual requests, run `npm run api`. The base is `http://127.0.0.1:4191/api/v
   <img src="consent.png" width="37%" alt="The recipient reviews the role, shared information and invitation expiry before consenting">
 </p>
 
-1. Run `npm run api`. Open [Household access](http://127.0.0.1:4191/join/) and paste the code printed next to `anaya`.
+1. Run `npm start`. Open [Household access](http://127.0.0.1:4191/join/) and paste the code printed next to `anaya`.
 2. Create a household. Select `ma`, choose **Parent**, create the invitation and copy its link.
 3. Open that link in a new tab on the same computer. Use Ma’s code. The link opens a preview. The recipient can decline or tick the consent box and accept.
 4. In Anaya’s tab, return to **Households** and select **Manage** to see the updated list. Remove Ma, then return to Ma’s household list. The household disappears.
 
-The portal keeps the session token in page memory. Reloading requires signing in again. The invitation ID is read from the URL fragment and cleared from the address bar. Reopen the original link to resume an unfinished invitation.
+The invitation ID comes from the URL fragment and is cleared from the address bar. Reopen the original link to resume an unfinished invitation. Choosing **Open dashboard** saves the session and household ID in the tab’s `sessionStorage` so a refresh keeps you signed in. Until then the portal keeps the session in page memory.
+
+## Staying in sync
+
+The [dashboard](../src/live.ts) fetches the household every two seconds, when the window regains focus and when the browser reconnects. **Last sync** shows the latest successful read in IST. Expired sessions or lost membership send the viewer back to sign-in.
+
+The open tab keeps the latest plan in memory and disables editing during an outage. If the server may have saved a change but the browser lost the response, the tab retries the same request with the original key and version. Refreshing or closing the tab discards that pending retry. Check the plan before repeating an action. The [browser test](../tests/sync.spec.ts) simulates both an offline tab and a lost response.
 
 ## First request
 
@@ -84,7 +90,18 @@ Member IDs start with a lowercase ASCII letter, followed by up to 31 lowercase l
 | DELETE `/households/{h}/members/{memberId}` | Administrator | — | 200 · Removed member ID |
 | POST `/households/{h}/leave` | Member | `{}` or `{"successor":"kabir"}` for a departing admin with other members | 200 · Household ID |
 
-A snapshot includes `id`, `name`, `admin`, a `members` map keyed by member ID, `tasks` and `checkIns`. Accepting adds the recipient. An invitation expires after 24 hours. Issuing another for the same recipient and household invalidates the previous one. A successful acceptance consumes the invitation.
+A snapshot includes `id`, `name`, `admin`, the caller’s ID in `viewer`, a `members` map keyed by member ID, `tasks`, `checkIns` and `events`. Accepting adds the recipient. An invitation expires after 24 hours. Issuing another for the same recipient and household invalidates the previous one. A successful acceptance consumes the invitation.
+
+### Inbox and reactions
+
+The snapshot contains the latest 100 household events, newest first. Each event includes `id`, `actor`, `text`, `at` (Unix milliseconds) and a `read` flag for the caller. The actor’s own events start as read.
+
+| Method and path | Who | JSON body | Success |
+| --- | --- | --- | --- |
+| POST `/households/{h}/inbox/ack` | Member | `{"ids":["event-id"]}` | 200 · `{"acknowledged":true}` |
+| POST `/households/{h}/check-ins/{id}/love` | Helper | `{}` | 200 · `{"sent":true}` |
+
+Send 1–100 string IDs to mark matching events as read for the caller. Unknown IDs are ignored. Acknowledging the visible list leaves later arrivals unread. Helpers can react to notes and okay check-ins once each. The check-in’s `hearts` array lists helper IDs. Repeating either request is safe without a retry key.
 
 Declining and revoking also invalidate the link. Leaving or removal unassigns open work, closes handoffs involving the departing member and removes their outstanding call requests. Completed tasks and check-in history remain. A departing administrator must pass control to another current member if one exists. This closes pending invitations. The final member leaving removes the household.
 
@@ -170,4 +187,4 @@ The API returns JSON such as `{"error":"transfer_closed"}` and sets `Cache-Contr
 
 ## Implementation boundaries
 
-[The local server](../api/server.ts) hosts the access portal and delegates session checks to the [test identity provider](../api/identity.ts). The [household store](../api/households.ts) checks membership before [retry handling](../api/retries.ts) and uses the same [task transitions](../src/family.ts) as the frontend. The [HTTP tests](../api/ownership.test.ts) exercise competing requests on a loopback server. Production authentication, database transactions and live UI updates belong to later phases.
+[The local server](../api/server.ts) hosts the access portal and shared dashboard and delegates session checks to the [test identity provider](../api/identity.ts). The [household store](../api/households.ts) checks membership before [retry handling](../api/retries.ts) and uses the same [task transitions](../src/family.ts) as the frontend. The [HTTP tests](../api/ownership.test.ts) exercise competing requests on a loopback server. Production authentication and database transactions belong to later phases.

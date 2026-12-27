@@ -1,0 +1,260 @@
+import { useEffect, useState, useRef } from "react";
+import { family, type Person, type Task, type Day } from "./family";
+
+type Login = {
+  id: string;
+  session: { user: string; token: string; expires: number };
+};
+type Visit = {
+  id: string;
+  actor: string;
+  kind: "call" | "note" | "okay";
+  at: number;
+  note?: string;
+  hearts?: string[];
+};
+type Snapshot = {
+  name: string;
+  viewer: string;
+  members: Record<string, "parent" | "helper">;
+  tasks: Task<string>[];
+  checkIns: Visit[];
+  events: {
+    id: string;
+    actor: string;
+    text: string;
+    at: number;
+    read: boolean;
+  }[];
+};
+type Write = { path: string; body?: object; version?: number; key: string };
+export const connected =
+  location.pathname === "/app/" || location.pathname === "/app/index.html";
+function login(): Login | null {
+  if (!connected) return null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("aangan.live") || "null");
+    return saved?.session?.expires > Date.now() &&
+      /^[0-9a-f-]{36}$/.test(saved.id)
+      ? saved
+      : null;
+  } catch {
+    return null;
+  }
+}
+const credentials = login();
+
+const display = (id: string) => {
+  const name = (id[0].toUpperCase() + id.slice(1)) as Person;
+  if (!Object.hasOwn(family, name)) throw Error("Unknown test account");
+  return name;
+};
+const time = (at: number) =>
+  new Date(at).toLocaleTimeString("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+function project(s: Snapshot) {
+  const parent = s.members[s.viewer] === "parent";
+  const roster = Object.keys(s.members).map(display);
+  const helpers = roster.filter((p) => s.members[p.toLowerCase()] === "helper");
+  const note = s.checkIns.find(
+    (c) => c.kind !== "call" && (!parent || c.actor === s.viewer),
+  );
+  const day: Day = {
+    tasks: s.tasks.map((t) => ({
+      ...t,
+      owner: t.owner ? display(t.owner) : null,
+      requestedBy: t.requestedBy ? display(t.requestedBy) : undefined,
+      title:
+        t.call && t.requestedBy ? "Call " + display(t.requestedBy) : t.title,
+      offer: t.offer ? { ...t.offer, to: display(t.offer.to) } : undefined,
+    })),
+    entries: s.events.map((e) => ({
+      who: display(e.actor),
+      text: e.text,
+      time: time(e.at),
+    })),
+    note: note?.kind === "okay" ? "I’m doing well today." : (note?.note ?? ""),
+    stamp: note ? time(note.at) : "00:00",
+    hearts: note?.hearts?.map(display) ?? [],
+  };
+  return {
+    day,
+    parent,
+    roster,
+    helpers,
+    person: display(s.viewer),
+    name: s.name,
+    author: note && display(note.actor),
+    noteId: note?.id,
+    okay: note?.kind === "okay",
+    unread: s.events.filter((e) => !e.read).map((e) => e.id),
+    ids: s.events.map((e) => e.id),
+  };
+}
+export type Live = ReturnType<typeof useLive>;
+export function useLive() {
+  const [home, setHome] = useState<ReturnType<typeof project>>();
+  const [stamp, setStamp] = useState("");
+  const [down, setDown] = useState(!navigator.onLine);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const running = useRef(false);
+  const read = useRef<AbortController | null>(null);
+  const retry = useRef<Write | null>(null);
+  const base = "/api/v1/households/" + credentials?.id;
+  const auth = { authorization: "Bearer " + credentials?.session.token };
+  function exit() {
+    sessionStorage.removeItem("aangan.live");
+    setHome(undefined);
+    location.replace("/join/");
+  }
+  async function sync() {
+    if (!credentials || running.current || read.current || !navigator.onLine)
+      return;
+    const ctrl = new AbortController();
+    read.current = ctrl;
+    const timeout = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      const res = await fetch(base, {
+        headers: auth,
+        signal: ctrl.signal,
+        cache: "no-store",
+      });
+      if (ctrl !== read.current) return;
+      if (res.status === 401 || res.status === 404) {
+        exit();
+        return;
+      }
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      if (ctrl !== read.current) return;
+      setHome(project(data));
+      setStamp(
+        new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata" }),
+      );
+      setDown(false);
+    } catch {
+      if (read.current === ctrl) setDown(true);
+    } finally {
+      clearTimeout(timeout);
+      if (read.current === ctrl) read.current = null;
+    }
+  }
+  function stopRead() {
+    read.current?.abort();
+    read.current = null;
+  }
+  async function commit(job: Write) {
+    if (running.current || !navigator.onLine) return;
+    running.current = true;
+    setBusy(true);
+    stopRead();
+    try {
+      const res = await fetch(base + "/" + job.path, {
+        method: job.body ? "POST" : "DELETE",
+        headers: {
+          ...auth,
+          "Content-Type": "application/json",
+          "Idempotency-Key": job.key,
+          ...(job.version ? { "If-Match": '"' + job.version + '"' } : {}),
+        },
+        body: JSON.stringify(job.body),
+        signal: AbortSignal.timeout(7000),
+      });
+      if (res.status === 401) {
+        exit();
+        return;
+      }
+      if (res.status >= 500) throw Error();
+      retry.current = null;
+      if (!res.ok)
+        setNotice(
+          [409, 412, 404].includes(res.status)
+            ? "The plan changed. Review the latest update before trying again."
+            : "Could not save this change. Please check the details.",
+        );
+      else setNotice("");
+    } catch {
+      retry.current = job;
+      setDown(true);
+      setNotice("Change unconfirmed. Reconnecting…");
+    } finally {
+      running.current = false;
+      await sync();
+      setBusy(false);
+    }
+  }
+  function save(path: string, body?: object, version?: number) {
+    if (
+      !running.current &&
+      !busy &&
+      !down &&
+      !retry.current &&
+      navigator.onLine
+    )
+      void commit({ path, body, version, key: crypto.randomUUID() });
+  }
+  useEffect(() => {
+    if (!connected) return;
+    if (!credentials) {
+      exit();
+      return;
+    }
+    const expiry = setTimeout(
+      exit,
+      Math.max(0, credentials.session.expires - Date.now()),
+    );
+    const refresh = () => {
+      if (!navigator.onLine) {
+        stopRead();
+        setDown(true);
+        return;
+      }
+      if (retry.current) void commit(retry.current);
+      else void sync();
+    };
+    const tick = setInterval(refresh, 2000);
+    const restore = (e: PageTransitionEvent) => {
+      if (e.persisted) location.reload();
+    };
+    window.addEventListener("pageshow", restore);
+    window.addEventListener("online", refresh);
+    window.addEventListener("offline", refresh);
+    window.addEventListener("focus", refresh);
+    refresh();
+    return () => {
+      stopRead();
+      clearTimeout(expiry);
+      clearInterval(tick);
+      window.removeEventListener("pageshow", restore);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("offline", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
+  async function signOut() {
+    try {
+      await fetch("/api/v1/session", {
+        method: "DELETE",
+        headers: auth,
+        signal: AbortSignal.timeout(4000),
+      });
+    } finally {
+      exit();
+    }
+  }
+  return {
+    home,
+    stamp,
+    down,
+    busy,
+    notice,
+    save,
+    signOut,
+    sync,
+    locked: busy || down || !!retry.current,
+  };
+}

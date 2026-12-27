@@ -2,7 +2,8 @@ import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { createApi } from "./index.ts";
 import { testAccounts, type Credentials } from "./identity.ts";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 
 const pages = new Map([
   ["/join/", ["./join.html", "text/html; charset=utf-8"]],
@@ -11,6 +12,41 @@ const pages = new Map([
   ["/join/sun.svg", ["../public/sun.svg", "image/svg+xml"]],
   ["/join/terrace.webp", ["../public/terrace.webp", "image/webp"]],
 ]);
+const types: Record<string, string> = {
+  html: "text/html; charset=utf-8",
+  js: "text/javascript",
+  css: "text/css",
+  webmanifest: "application/manifest+json",
+  webp: "image/webp",
+  svg: "image/svg+xml",
+  png: "image/png",
+  woff2: "font/woff2",
+};
+async function dashboard(url: string, res: import("node:http").ServerResponse) {
+  const file = url.slice("/app/".length) || "index.html";
+  const ext = file.split(".").pop()!;
+  if (
+    !/^(?:assets\/)?[a-zA-Z0-9._-]+$/.test(file) ||
+    !Object.hasOwn(types, ext)
+  ) {
+    res.writeHead(404).end();
+    return;
+  }
+  try {
+    const content = await readFile(new URL("../dist/" + file, import.meta.url));
+    res
+      .writeHead(200, {
+        "Content-Type": types[ext],
+        "Cache-Control": "no-cache",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy":
+          "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+      })
+      .end(content);
+  } catch {
+    res.writeHead(404).end("Run npm run build before opening the dashboard.");
+  }
+}
 export function localServer(accounts: Credentials) {
   const handle = createApi(accounts);
   return createServer(async (req, res) => {
@@ -24,6 +60,12 @@ export function localServer(accounts: Credentials) {
       return;
     }
     try {
+      if (req.method === "GET" && req.url?.startsWith("/app/"))
+        return await dashboard(req.url, res);
+      if (req.method === "GET" && req.url === "/") {
+        res.writeHead(302, { Location: "/join/" }).end();
+        return;
+      }
       const page = pages.get(req.url ?? "");
       if (page && req.method === "GET") {
         const content = readFileSync(new URL(page[0], import.meta.url));
@@ -76,6 +118,8 @@ if (import.meta.main) {
   const port = Number(process.env.PORT || 4191);
   const accounts = testAccounts();
   localServer(accounts).listen(port, "127.0.0.1", () => {
+    if (!existsSync(new URL("../dist/index.html", import.meta.url)))
+      console.log("Run npm run build for the dashboard.");
     console.log(
       "Aangan · http://127.0.0.1:" +
         port +
