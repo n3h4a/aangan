@@ -46,7 +46,7 @@ function translateLogin() {
   end.textContent = say("One home.", "एक घर।");
   el("headline").replaceChildren(say("Many cities. ", "कई शहर, "), end);
   el("promise").textContent = say(
-    "Plan errands, share little updates and see who’s calling Ma tonight. One place for everyone looking after your parents.",
+    "Who’s calling Ma tonight? See the plan, ask someone to take over and know when they’ve said yes.",
     "अलग-अलग शहरों में रहकर भी घर के काम बाँटें, फ़ोन करने को कहें और माँ के लिए संदेश छोड़ें।",
   );
   if (el("demo"))

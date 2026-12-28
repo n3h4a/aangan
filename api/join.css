@@ -1,3 +1,4 @@
+@font-face {font-family:Fraunces;src:url(fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face {
   font-family: DM;
   src: url(dm.woff2) format("woff2");
@@ -8,11 +9,11 @@
   box-sizing: border-box;
 }
 :root {
-  --ink: #123e38;
-  --mint: #d7ede3;
+  --ink: #462d29;
+  --mint: #ffead2;
   --cream: #fffdf5;
   --fire: #b63d20;
-  --line: #c7d7cd;
+  --line: #e3ccbb;
 }
 body {
   overflow-x: clip;
@@ -90,7 +91,7 @@ strong {
   font-size: 32px;
   letter-spacing: -2px;
   line-height: 1;
-  font-weight: 850;
+  font: 620 32px Fraunces, Georgia, serif;
   gap: 8px;
   margin-right: auto;
 }
@@ -139,22 +140,22 @@ h1,
 h2 {
   font-size: clamp(32px, 4vw, 58px);
   line-height: 1.03;
-  letter-spacing: -0.06em;
-  font-weight: 770;
+  letter-spacing: -0.035em;
+  font-family: Fraunces,Georgia,serif;font-weight:530;
   margin: 12px 0 20px;
   overflow-wrap: anywhere;
 }
 #headline {
-  font-size: clamp(48px, 7.15vw, 103px);
+  font-size: clamp(48px, 6.4vw, 94px);
   margin: 27px 0 25px;
-  letter-spacing: -0.078em;
+  letter-spacing: -0.042em;
   line-height: 0.98;
-  font-weight: 830;
+  font-weight: 510;
 }
 em {
   display: block;
   color: var(--fire);
-  font-style: normal;
+  font-style: italic;
 }
 #promise {
   max-width: 39ch;
@@ -353,7 +354,7 @@ footer {
     padding: 36px 0 0;
   }
   #headline {
-    font-size: clamp(46px, 12vw, 84px);
+    font-size: clamp(46px, 10vw, 76px);
     margin: 18px 0;
   }
   #promise {

@@ -91,3 +91,19 @@ test("layouts fit from narrow phones to desktop", async ({ page }) => {
     ).toBe(width);
   }
 });
+
+test("the family can look for gaps and choose a backup",async({page})=>{
+ await page.goto("/");
+ await page.getByRole("button",{name:/Needs a hand/}).click();
+ await expect(page.locator(".task")).toHaveCount(1);
+ await expect(page.locator(".task")).toContainText("weekly groceries");
+ await page.getByRole("button",{name:"Show tasks for Anaya"}).click();
+ await expect(page.locator(".task")).toHaveCount(2);
+ await page.getByText("Pick up the prescriptions",{exact:true}).click();
+ await page.getByText("Hand off",{exact:true}).click();
+ await expect(page.locator("dialog .member").first()).toContainText("Ask Riya");
+ await page.getByText("Ask Riya",{exact:true}).click();
+ await page.getByRole("button",{name:/Needs a hand/}).click();
+ await expect(page.locator(".task")).toHaveCount(2);
+ await expect(page.locator(".task").first()).toContainText("Awaiting Riya");
+});

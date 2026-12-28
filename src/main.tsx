@@ -33,6 +33,7 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource/kalam/latin-400.css";
 import "./style.css";
+import {coverage} from "./coverage";
 import { connected, useLive, type Live } from "./live";
 import { InstallGuide, OfflineNotice, useInstallation } from "./install";
 import { Download } from "lucide-react";
@@ -199,7 +200,12 @@ function App({ live }: { live?: Live }) {
   const person = home?.person ?? demoPerson;
   const available = home?.helpers ?? helpers;
   const [tab, setTab] = useState<(typeof tabs)[number]>("Today");
-  const [view, setView] = useState<(typeof views)[number]>("All");
+  const [focus,focusOn]=useState<{name:Helper}| "gaps">();
+  const [view, chooseView] = useState<(typeof views)[number]>("All");
+  function setView(next:(typeof views)[number]){
+    focusOn(undefined);
+    chooseView(next);
+  }
   const [popup, setPopup] = useState<Popup>(null);
   const [selected, select] = useState<Task>();
   const [hindi, lang] = useState(false);
@@ -241,6 +247,10 @@ function App({ live }: { live?: Live }) {
     }
   }, [stale, popup]);
   const lists = { All: tasks, Mine: mine, Unassigned: open, Done: done };
+  const circle=coverage(tasks,available);
+  const gaps=tasks.filter(t=>!t.done&&(!t.owner||t.offer));
+  const member=typeof focus==="object"?circle.find(p=>p.name===focus.name):undefined;
+  const showing=focus==="gaps"?gaps:member?.owned??lists[view];
   const date = new Date().toLocaleDateString(hi ? "hi-IN" : "en-GB", {
     weekday: "long",
     day: "numeric",
@@ -456,7 +466,7 @@ function App({ live }: { live?: Live }) {
                   ·{" "}
                   {t.offer.to === person
                     ? "Handoff for you"
-                    : "Awaiting " + t.offer.to}
+                    : "Awaiting " + t.offer.to}{" · by "}{new Date(t.offer.expires).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"})} IST
                 </em>
               )}
             </small>
@@ -595,11 +605,11 @@ function App({ live }: { live?: Live }) {
                         " " +
                         (mine.length === 1 ? "task" : "tasks") +
                         " left today."
-                      : "You’re all caught up."}{" "}
+                      : "Your list is clear."}{" "}
                     {open.length === 1
-                      ? "1 unassigned."
+                      ? "One needs a hand."
                       : open.length > 1
-                        ? open.length + " unassigned."
+                        ? open.length + " need a hand."
                         : ""}
                   </p>
                 )}
@@ -693,6 +703,19 @@ function App({ live }: { live?: Live }) {
                       Add task
                     </button>
                   </div>
+                  <div className="circle" role="group" aria-label="See open tasks by person">
+                    <button aria-pressed={focus==="gaps"} onClick={()=>focusOn(focus==="gaps"?undefined:"gaps")}>
+                      <span className="life"><Heart size={22}/></span>
+                      <b>Needs a hand</b>
+                      <small>{open.length} open · {gaps.length-open.length} waiting</small>
+                    </button>
+                    {available.map(name=>{
+                      const count=circle.find(c=>c.name===name)?.owned.length;
+                      return <button key={name} aria-label={"Show tasks for "+name} aria-pressed={member?.name===name} onClick={()=>focusOn(member?.name===name?undefined:{name})}>
+                        <Face name={name}/><b>{name===person?"You":name}</b><small>{count} left</small>
+                      </button>
+                    })}
+                  </div>
                   {!!tasks.length && (
                     <div className="progress">
                       <progress
@@ -709,7 +732,7 @@ function App({ live }: { live?: Live }) {
                     {views.map((v) => (
                       <button
                         key={v}
-                        aria-pressed={view === v}
+                        aria-pressed={!member&&focus!=="gaps"&&view === v}
                         onClick={() => setView(v)}
                       >
                         {v} <span>{lists[v].length}</span>
@@ -740,15 +763,19 @@ function App({ live }: { live?: Live }) {
                         <ChevronRight />
                       </button>
                     ))}
-                  <ul>{lists[view].map(taskRow)}</ul>
+                  {(member||focus==="gaps")&& <div className="scope" role="status">
+                    <span>{member?member.name+" · "+member.owned.length+" left":"Unclaimed tasks and handoffs waiting for a reply"}</span>
+                    <button aria-label="Clear selection" onClick={()=>setView("All")}><X size={18}/></button>
+                  </div>}
+                  <ul>{showing.map(taskRow)}</ul>
                   {!tasks.length ? (
                     <p className="empty-plan">
                       No tasks yet. Choose <b>Add task</b> to plan the day.
                     </p>
                   ) : (
-                    !lists[view].length && (
+                    !showing.length && (
                       <p>
-                        Nothing here yet.{" "}
+                        {focus==="gaps"?"Every task has a home.":member?"No tasks left for "+member.name+".":"Nothing here yet."}{" "}
                         <button className="link" onClick={() => setView("All")}>
                           Show all tasks
                         </button>
@@ -1101,16 +1128,17 @@ function App({ live }: { live?: Live }) {
             You’ll keep “{chosen.title}” until they accept. The request expires
             in an hour.
           </p>
-          {available
-            .filter((p) => p !== person)
-            .map((p) => (
+          <p className="hint">People with no task at this time come first, then those with fewer tasks and requests. Check with them before making plans.</p>
+          {coverage(tasks,available,chosen.time)
+            .filter(({name})=>name!==person)
+            .map(({name:p,owned,pending,clash}) => (
               <button
                 key={p}
                 className="member"
                 onClick={() => act(chosen, "offer", p)}
               >
                 <Face name={p} />
-                Ask {p}
+                <span><b>Ask {p}</b><small className="load">{owned.length} left · {pending.length} pending{clash?" · Also at "+pretty(chosen.time):""}</small></span>
                 <ArrowRight size={18} />
               </button>
             ))}

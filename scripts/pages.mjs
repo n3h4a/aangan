@@ -9,6 +9,7 @@ for (const [source, target] of [
   ["api/join.js", "app.js"],
   ["public/sun.svg", "sun.svg"],
   ["public/courtyard.svg", "courtyard.svg"],
+  ["node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2", "fraunces.woff2"],
   ["node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2", "dm.woff2"],
 ]) {
   await copyFile(source, root + "/join/" + target);
