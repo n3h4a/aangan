@@ -18,11 +18,12 @@ for (let attempt = 0; attempt < 60; attempt++) {
   await wait(1000);
 }
 assert.equal(home?.status, 302);
-assert.equal(new URL(home.headers.get("location"), origin).href, origin + "/join/");
+const destination = new URL(home.headers.get("location"), origin).href;
+assert.ok([origin + "/join/", origin + "/demo/"].includes(destination));
 const join = await get("/join/");
 assert.match(join.headers.get("cache-control"), /no-store/);
 assert.match(await join.text(), /Household access/);
-for (const path of ["/app/", "/app/sw.js", "/app/manifest.webmanifest", "/join/app.js", "/join/style.css"])
+for (const path of ["/demo/", "/demo/sw.js", "/app/", "/app/sw.js", "/app/manifest.webmanifest", "/join/app.js", "/join/style.css"])
   assert.equal((await get(path)).status, 200, path);
 assert.equal((await get("/private/storage.ts")).status, 404);
 assert.equal((await get("/.env")).status, 404);

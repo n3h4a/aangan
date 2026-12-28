@@ -1,6 +1,6 @@
 # Aangan preview
 
-Use a dedicated free Pages project and a separate free Supabase project. Keep this environment invite-only and use fictional information. No live deployment has been verified yet.
+Use a dedicated free Pages project and a separate free Supabase project. Keep this environment invite-only and use fictional information. The [public demo](https://aangan-d38.pages.dev/demo/) uses fictional data stored in the browser. The root opens this demo until both preview bindings are present at build time, then opens household access. Never enter real family information into the demo.
 
 ## Connect the two projects
 

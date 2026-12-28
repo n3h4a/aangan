@@ -13,7 +13,11 @@ for (const [source, target] of [
   await copyFile(source, root + "/join/" + target);
 }
 await writeFile(root + "/404.html", "<h1>Page not found</h1>");
-await writeFile(root + "/_redirects", "/ /join/ 302\n");
+await cp("dist", root + "/demo", { recursive: true });
+const configured = process.env.PREVIEW_SUPABASE_URL &&
+  process.env.PREVIEW_SUPABASE_PUBLISHABLE_KEY;
+const landing = configured ? "/join/" : "/demo/";
+await writeFile(root + "/_redirects", "/ " + landing + " 302\n");
 await writeFile(root + "/_routes.json", JSON.stringify({
   version: 1,
   include: ["/api/*"],
@@ -27,6 +31,8 @@ await writeFile(root + "/_headers", `/*
 /join/*
   Cache-Control: no-store
   Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+/demo/sw.js
+  Cache-Control: no-cache
 /app/sw.js
   Cache-Control: no-cache
 `);
