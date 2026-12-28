@@ -1,0 +1,34 @@
+# Can Ma tell who will call?
+
+[Roadmap](ROADMAP.md) · [Phone installation](INSTALL.md) · [Browser test](../tests/sync.spec.ts)
+
+## What runs on GitHub
+
+Open **Actions → Aangan checks** for the commit being evaluated. The family journey runs in **verify → npm test** with separate Chromium sessions and a disposable embedded PostgreSQL database. The **postgres** and **supabase** jobs check migrations and authenticated access separately.
+
+| Moment | What should happen |
+| --- | --- |
+| Anaya creates a household | Ma and Kabir join by invitation with separate roles. |
+| Ma loses connectivity | The open page disables writes and catches up on reconnect. |
+| Ma asks for a call in Hindi | At 320 CSS pixels, the page fits horizontally. Enter submits one request while its reply is held back. |
+| Anaya offers the call to Kabir | Ma sees Kabir’s name after acceptance. |
+| A note reaches the server but its reply is lost | The retry uses the same key and creates one notification. |
+| Anaya removes Kabir | His dashboard closes. Ma sees the call waiting again. |
+| Anaya takes the call and finishes it | Ma can ask again. Anaya sees the completed call after reload. |
+| Ma signs out offline | The household disappears, web storage is empty and the next account cannot see the household. |
+
+The cache check inspects a populated service worker cache on the signed-in origin. It checks paths and searches for the test token, household ID, name, task and note. It does not inspect OS screenshots, browser history databases or other tabs. The standalone fictional demo has separate persistence.
+
+**On shared phones**, signing out clears the current tab immediately. If the server cannot be reached, its session may remain valid until expiry. Close other signed-in tabs separately.
+
+## Phone checks still open
+
+Use fictional names and a fresh invitation for each run. Repeat on the website and installed app. Record the commit, device, OS, browser, text size, result and the first step that failed. Keep invitation links and private data out of reports.
+
+- [ ] **Android with TalkBack** — Swipe from the language switch to मुझे फ़ोन करें. Double-tap once. Confirm the request, waiting state, caller’s name and cancellation control are understandable without sight.
+- [ ] **iPhone with VoiceOver** — Join, open household settings and dismiss them. Check focus returns to the trigger. Follow the call through acceptance and completion using speech alone.
+- [ ] **Hindi at large text sizes** — Increase system text size, use portrait and landscape, then try a long Hindi note. Check vowel marks, line endings, buttons and the caller’s name for clipping or overlap.
+- [ ] **Unstable mobile data** — Drop the connection immediately after requesting a call. Restore it, check a second phone for duplicates and confirm the same owner on both screens.
+- [ ] **Shared phone** — Sign out online and offline. Try Back, app switching, reopening and a second unrelated account. Fail the check if any previous household information appears.
+
+Keep Phase 17 open until these results are recorded. A browser’s accessible names and simulated network failures only cover part of the journey.

@@ -89,14 +89,20 @@ test("three signed-in dashboards converge after offline use and a lost write res
       await expect.poll(() => requests).toBe(1);
       await expect(call).toBeDisabled();
       await parent.keyboard.press("Enter");
-      await expect(page.getByText("Ma asked for a call")).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Ma asked for a call" }),
+      ).toBeVisible();
       expect(requests).toBe(1);
     } finally {
       release();
     }
-    await expect(parent.getByRole("button", { name: "अनुरोध रद्द करें" })).toBeEnabled();
+    await expect(
+      parent.getByRole("button", { name: "अनुरोध रद्द करें" }),
+    ).toBeEnabled();
     await parent.unroute("**/check-ins");
-    expect(await parent.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(
+      await parent.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
     await parent.getByRole("button", { name: "English" }).click();
     await page.getByRole("button", { name: "Ma asked for a call" }).click();
     await page.getByText("I’ll do it").click();
@@ -178,8 +184,13 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await page.getByLabel("Complete Call Ma").click();
     await expect(parent.getByText("Please call me")).toBeEnabled();
     await page.reload();
-    await expect(page.locator(".done")).toContainText("Call Ma");
+    await expect(page.locator(".done").getByText("Call Ma")).toBeVisible();
 
+    const snapshot = parent.waitForResponse((response) =>
+      /\/api\/v1\/households\/[\da-f-]+$/.test(response.url()),
+    );
+    await parent.getByRole("button", { name: "Refresh" }).click();
+    expect((await snapshot).headers()["cache-control"]).toContain("no-store");
     await auditCache(parent);
     await parent.context().setOffline(true);
     await expect(parent.getByText("Please call me")).toBeDisabled();
@@ -188,7 +199,9 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await expect(parent.getByRole("status")).toContainText("Signed out");
     await expect(parent.getByText("The courtyard")).toHaveCount(0);
     await expect(parent.getByText(/jasmine is blooming/)).toHaveCount(0);
-    expect(await parent.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+    expect(
+      await parent.evaluate(() => [localStorage.length, sessionStorage.length]),
+    ).toEqual([0, 0]);
     await parent.context().setOffline(false);
     await parent.reload();
     await expect(parent.getByLabel("Test code")).toBeVisible();
@@ -203,21 +216,37 @@ test("three signed-in dashboards converge after offline use and a lost write res
 });
 
 async function auditCache(page: Page) {
-  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
   const audit = await page.evaluate(async () => {
     const { session, id } = JSON.parse(sessionStorage.getItem("aangan.live")!);
-    const markers = [session.token, id, "The courtyard", "The jasmine is blooming.", "Bring the jasmine"];
+    const markers = [
+      session.token,
+      id,
+      "The courtyard",
+      "The jasmine is blooming.",
+      "Bring the jasmine",
+    ];
     let entries = 0;
     for (const name of await caches.keys()) {
       const cache = await caches.open(name);
       for (const request of await cache.keys()) {
         const url = new URL(request.url);
-        if (url.origin !== location.origin || !url.pathname.startsWith("/app/") || url.search)
+        if (
+          url.origin !== location.origin ||
+          !url.pathname.startsWith("/app/") ||
+          url.search
+        )
           return "unexpected URL";
         const response = await cache.match(request);
         if (!response) return "missing response";
         const body = await response.text();
-        if (markers.some((value) => [name, request.url, body].some((part) => part.includes(value))))
+        if (
+          markers.some((value) =>
+            [name, request.url, body].some((part) => part.includes(value)),
+          )
+        )
           return "private content";
         entries++;
       }

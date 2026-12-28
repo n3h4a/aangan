@@ -535,7 +535,9 @@ function App({ live }: { live?: Live }) {
             )}
             <button
               aria-label={
-                live ? L("Household settings", "परिवार की सेटिंग") : "Switch demo profile"
+                live
+                  ? L("Household settings", "परिवार की सेटिंग")
+                  : "Switch demo profile"
               }
               className="switch"
               onClick={() => setPopup("profile")}
@@ -629,7 +631,7 @@ function App({ live }: { live?: Live }) {
                   </button>
                 </fieldset>
                 {request && (
-                  <p>
+                  <p aria-live="polite">
                     {request.owner
                       ? L(
                           request.owner + " will call you.",

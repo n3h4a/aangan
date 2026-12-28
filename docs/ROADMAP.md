@@ -2,7 +2,7 @@
 
 [← Project overview](../README.md)
 
-**Phase 16 · Persistent households** · The [full dashboard](DATABASE.md#dashboard-storage) uses PostgreSQL. The [recovery test](../api/storage.test.ts) covers restart, session expiry, export, retention, deletion and a restore into a separate database. Family interviews, accessibility review and physical phone checks still need people and devices. See the [installation checklist](INSTALL.md).
+**Phase 17 · Whole-product testing** · The [family flow checks](VERIFICATION.md) follow one call from Ma’s phone through handoff, removal and completion. Physical phone checks are still open. See [dashboard storage](DATABASE.md#dashboard-storage) for the database design.
 
 **Release goal** — A parent and two relatives in different cities can coordinate a call and transfer a task using a website or its installed phone app.
 

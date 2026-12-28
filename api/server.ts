@@ -109,7 +109,10 @@ function httpServer(handle: ReturnType<typeof createApi>) {
       const response = await handle(
         new Request("http://" + host + req.url, init),
       );
-      res.writeHead(response.status, Object.fromEntries(response.headers));
+      res.writeHead(response.status, {
+        ...Object.fromEntries(response.headers),
+        "cache-control": "no-store",
+      });
       res.end(await response.text());
     } catch {
       res
