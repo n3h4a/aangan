@@ -238,9 +238,29 @@ nav button[aria-current]:after {
 .Riya {
   background-position: 100% 100%;
 }
-.scene{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:228px;background:#d7ede3;border-radius:26px;margin:24px 0}
-.scene:before{content:"";position:absolute;inset:0;background:url("/courtyard.svg") 96% bottom / auto 98% no-repeat;z-index:-1}
-.intro{padding:32px 4%;max-width:63%;overflow-wrap:anywhere}
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 228px;
+  background: #d7ede3;
+  border-radius: 26px;
+  margin: 24px 0;
+}
+.scene:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/courtyard.svg") right bottom / auto 98% no-repeat;
+  z-index: -1;
+}
+.intro {
+  padding: 32px 4%;
+  max-width: 63%;
+  overflow-wrap: anywhere;
+}
 .date {
   gap: 9px;
   letter-spacing: 2px;
@@ -261,7 +281,9 @@ h1 {
   color: #123e38;
 }
 h1 i {
-  font-style:normal;color:#ac3b20;font-weight:780;
+  font-style: normal;
+  color: #ac3b20;
+  font-weight: 780;
 }
 h1 span {
   color: var(--orange);
@@ -422,7 +444,14 @@ small {
 .detail:hover .tasktitle {
   color: var(--blue);
 }
-.postcard{background:#ffe0ae;position:relative;padding:26px;border-radius:23px;margin-bottom:22px;overflow:hidden}
+.postcard {
+  background: #ffe0ae;
+  position: relative;
+  padding: 26px;
+  border-radius: 23px;
+  margin-bottom: 22px;
+  overflow: hidden;
+}
 .postcard .face {
   width: 46px;
   height: 46px;
@@ -452,7 +481,14 @@ small {
   border-radius: 50%;
   border: 3px double #16367b55;
 }
-.postcard p {font:580 22px/1.4 "DM Sans Variable",sans-serif;letter-spacing:-.7px;margin:20px 0 10px;overflow-wrap:anywhere}
+.postcard p {
+  font:
+    580 22px/1.4 "DM Sans Variable",
+    sans-serif;
+  letter-spacing: -0.7px;
+  margin: 20px 0 10px;
+  overflow-wrap: anywhere;
+}
 .love {
   color: var(--blue);
   font-size: 14px;
@@ -534,7 +570,8 @@ dialog {
   max-height: 90dvh;
 }
 dialog::backdrop {
-  background: #082c2b85;backdrop-filter:blur(4px);
+  background: #082c2b85;
+  backdrop-filter: blur(4px);
 }
 dialog section {
   padding: 26px;
@@ -911,72 +948,267 @@ a {
   }
 }
 
-header,nav{background:#fffef9}
-.bar{height:74px}
-nav button[aria-current]:after,.filters [aria-pressed=true]:after{display:none}
-nav button{height:auto;padding:8px 18px;border-radius:30px}
-nav{gap:4px}
-nav button[aria-current],nav button:hover{background:#d7ede3}
-.columns>section,.activity,.page,.parent{padding:26px 30px;background:#fffefa;border:1px solid #e1e8df;border-radius:24px;min-width:0;align-self:start}
-.progress{display:flex;align-items:center;margin:20px 0 10px;gap:15px;color:var(--muted);font-size:14px;font-weight:650}
-.progress progress{flex:1;width:0;height:8px;accent-color:#20805b;border:0}
-progress::-webkit-progress-bar{background:#e7ebe4;border-radius:10px}
-progress::-webkit-progress-value{background:#218060;border-radius:10px}
-.filters{margin:16px 0 6px;border:0;gap:6px;flex-wrap:wrap}
-.filters button{border-radius:12px;padding:6px 12px;min-height:44px}
-.filters [aria-pressed=true]{background:var(--ink);color:white}
-.filters [aria-pressed=true] span{background:#ffffff30}
-.task:last-child{border:0}
-.tasktitle small,.events small{color:#54665f}
-.owner{overflow-wrap:anywhere}
-.love{border-radius:25px;padding:6px 16px;background:#fffaf1}
-.activity .events,.page .events{margin-top:16px}
-.events li+li{border-top:1px solid #e1e8df}
-.page{max-width:920px;margin:34px auto;padding:clamp(20px,4vw,52px)}
-.page h1{font-size:clamp(34px,5vw,60px)}
-.roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:32px}
-.roster .member{background:#e2f0e8;border:0;border-radius:18px;padding:22px;overflow-wrap:anywhere}
-.roster .member:nth-child(4n+2),.roster .member:nth-child(4n+3){background:#ffe6c0}
-.roster .face{width:56px;height:56px}
-.page .events li{padding:22px 0;gap:20px;font-size:18px;align-items:center}
-.page .events .face{width:46px;height:46px}
-.parent{max-width:100%;margin:18px 0}
-.parent fieldset.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.parent fieldset button{border-radius:16px;min-height:92px}
-.parent fieldset button:nth-child(2){background:#ffdaaa;border:0}
-.parent fieldset button:nth-child(3){background:#d7ede3;border:0}
-dialog{background:#fffdf5;border-radius:24px}
-button.primary:hover,.primary:hover{background:#20594c}
-@media(max-width:1020px){
-.columns>section,.activity{padding:21px}
-nav button{padding-inline:12px}
-.scene:before{background-size:auto 90%}
+header,
+nav {
+  background: #fffef9;
 }
-@media(max-width:830px){
-nav button{border-radius:13px;padding:4px 18px}
-.parent fieldset.row{grid-template-columns:1fr}
-.parent fieldset button{min-height:64px}
-.scene:before{background-position:right bottom;background-size:40% auto}
-.roster{grid-template-columns:1fr}
+.bar {
+  height: 74px;
 }
-@media(max-width:620px){
-.columns>section,.activity,.parent{padding:18px 14px;border-radius:18px}
-.columns{gap:16px}
-.scene{min-height:155px;margin:16px 0;align-items:center}
-.intro{padding:18px 14px;max-width:68%}
-.intro h1{font-size:clamp(28px,7vw,38px)}
-.intro p{font-size:14px}
-.scene:before{background-size:39% auto;background-position:108% bottom}
-.date{letter-spacing:0;font-size:10px;gap:4px}
-.filters{justify-content:space-between;gap:2px}
-.filters button{padding:4px 6px}
-.filters span{min-width:15px}
-.columns h2{font-size:23px}
-.roster .member{padding:16px}
-.page .events li{font-size:16px;gap:12px}
+nav button[aria-current]:after,
+.filters [aria-pressed="true"]:after {
+  display: none;
 }
-@media(max-width:380px){
-.columns>section{padding:14px 10px}
-.filters button{font-size:12px;padding-inline:3px}
-.columns h2{font-size:21px}
+nav button {
+  height: auto;
+  padding: 8px 18px;
+  border-radius: 30px;
+}
+nav {
+  gap: 4px;
+}
+nav button[aria-current],
+nav button:hover {
+  background: #d7ede3;
+}
+.columns > section,
+.activity,
+.page,
+.parent {
+  padding: 26px 30px;
+  background: #fffefa;
+  border: 1px solid #e1e8df;
+  border-radius: 24px;
+  min-width: 0;
+  align-self: start;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  margin: 20px 0 10px;
+  gap: 15px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+.progress progress {
+  flex: 1;
+  width: 0;
+  height: 8px;
+  accent-color: #20805b;
+  border: 0;
+}
+progress::-webkit-progress-bar {
+  background: #e7ebe4;
+  border-radius: 10px;
+}
+progress::-webkit-progress-value {
+  background: #218060;
+  border-radius: 10px;
+}
+.filters {
+  margin: 16px 0 6px;
+  border: 0;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.filters button {
+  border-radius: 12px;
+  padding: 6px 12px;
+  min-height: 44px;
+}
+.filters [aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.filters [aria-pressed="true"] span {
+  background: #ffffff30;
+}
+.task:last-child {
+  border: 0;
+}
+.tasktitle small,
+.events small {
+  color: #54665f;
+}
+.owner {
+  overflow-wrap: anywhere;
+}
+.love {
+  border-radius: 25px;
+  padding: 6px 16px;
+  background: #fffaf1;
+}
+.activity .events,
+.page .events {
+  margin-top: 16px;
+}
+.events li + li {
+  border-top: 1px solid #e1e8df;
+}
+.page {
+  max-width: 920px;
+  margin: 34px auto;
+  padding: clamp(20px, 4vw, 52px);
+}
+.page h1 {
+  font-size: clamp(34px, 5vw, 60px);
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 32px;
+}
+.roster .member {
+  background: #e2f0e8;
+  border: 0;
+  border-radius: 18px;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.roster .member:nth-child(4n + 2),
+.roster .member:nth-child(4n + 3) {
+  background: #ffe6c0;
+}
+.roster .face {
+  width: 56px;
+  height: 56px;
+}
+.page .events li {
+  padding: 22px 0;
+  gap: 20px;
+  font-size: 18px;
+  align-items: center;
+}
+.page .events .face {
+  width: 46px;
+  height: 46px;
+}
+.parent {
+  max-width: 100%;
+  margin: 18px 0;
+}
+.parent fieldset.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.parent fieldset button {
+  border-radius: 16px;
+  min-height: 92px;
+}
+.parent fieldset button:nth-child(2) {
+  background: #ffdaaa;
+  border: 0;
+}
+.parent fieldset button:nth-child(3) {
+  background: #d7ede3;
+  border: 0;
+}
+dialog {
+  background: #fffdf5;
+  border-radius: 24px;
+}
+button.primary:hover,
+.primary:hover {
+  background: #20594c;
+}
+@media (max-width: 1020px) {
+  .columns > section,
+  .activity {
+    padding: 21px;
+  }
+  nav button {
+    padding-inline: 12px;
+  }
+  .scene:before {
+    background-size: auto 90%;
+  }
+}
+@media (max-width: 830px) {
+  nav button {
+    border-radius: 13px;
+    padding: 4px 18px;
+  }
+  .parent fieldset.row {
+    grid-template-columns: 1fr;
+  }
+  .parent fieldset button {
+    min-height: 64px;
+  }
+  .scene:before {
+    background-position: right bottom;
+    background-size: 40% auto;
+  }
+  .roster {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .columns > section,
+  .activity,
+  .parent {
+    padding: 18px 14px;
+    border-radius: 18px;
+  }
+  .columns {
+    gap: 16px;
+  }
+  .scene {
+    min-height: 155px;
+    margin: 16px 0;
+    align-items: center;
+  }
+  .intro {
+    padding: 18px 14px;
+    max-width: 68%;
+  }
+  .intro h1 {
+    font-size: clamp(28px, 7vw, 38px);
+  }
+  .intro p {
+    font-size: 14px;
+  }
+  .scene:before {
+    background-size: 39% auto;
+    background-position: 108% bottom;
+  }
+  .date {
+    letter-spacing: 0;
+    font-size: 10px;
+    gap: 4px;
+  }
+  .filters {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .filters button {
+    padding: 4px 6px;
+  }
+  .filters span {
+    min-width: 15px;
+  }
+  .columns h2 {
+    font-size: 23px;
+  }
+  .roster .member {
+    padding: 16px;
+  }
+  .page .events li {
+    font-size: 16px;
+    gap: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .columns > section {
+    padding: 14px 10px;
+  }
+  .filters button {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+  .columns h2 {
+    font-size: 21px;
+  }
 }

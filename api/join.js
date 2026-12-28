@@ -11,19 +11,37 @@ function translateLogin() {
   document.documentElement.lang = say("en", "hi");
   el("language").textContent = say("हिन्दी", "English");
   el("jump").textContent = say("Sign in", "साइन इन");
-  el("eyebrow").textContent = say("Family care, shared", "परिवार की देखभाल, मिलकर");
+  el("jump").setAttribute("aria-label", say("Family sign in", "साइन इन लिंक"));
+  el("eyebrow").textContent = say(
+    "Family care, shared",
+    "परिवार की देखभाल, मिलकर",
+  );
   el("guideTitle").textContent = say("A day in Aangan", "आँगन में एक दिन");
-  el("steps").replaceChildren(...[
-    ["08:45", "Ma leaves a note after her morning chai.", "सुबह की चाय के बाद माँ संदेश लिखती हैं।"],
-    ["11:00", "Anaya takes care of the pharmacy run.", "अनाया दवाइयाँ लाने की ज़िम्मेदारी लेती है।"],
-    ["19:00", "Kabir picks up the evening call when Anaya works late.", "अनाया को देर हुई तो कबीर शाम को माँ से बात करता है।"],
-  ].map(([time, en, hi]) => {
-    const item = document.createElement("li");
-    const clock = document.createElement("time");
-    clock.textContent = time;
-    item.append(clock, say(en, hi));
-    return item;
-  }));
+  el("steps").replaceChildren(
+    ...[
+      [
+        "08:45",
+        "Ma leaves a note after her morning chai.",
+        "सुबह की चाय के बाद माँ संदेश लिखती हैं।",
+      ],
+      [
+        "11:00",
+        "Anaya takes care of the pharmacy run.",
+        "अनाया दवाइयाँ लाने की ज़िम्मेदारी लेती है।",
+      ],
+      [
+        "19:00",
+        "Kabir picks up the evening call when Anaya works late.",
+        "अनाया को देर हुई तो कबीर शाम को माँ से बात करता है।",
+      ],
+    ].map(([time, en, hi]) => {
+      const item = document.createElement("li");
+      const clock = document.createElement("time");
+      clock.textContent = time;
+      item.append(clock, say(en, hi));
+      return item;
+    }),
+  );
   const end = document.createElement("em");
   end.textContent = say("One home.", "एक घर।");
   el("headline").replaceChildren(say("Many cities. ", "कई शहर, "), end);

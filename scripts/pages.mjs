@@ -16,7 +16,7 @@ for (const [source, target] of [
 const joinPage = await readFile(root + "/join/index.html", "utf8");
 await writeFile(root + "/join/index.html", joinPage.replace(
   "<!-- demo-link -->",
-  '<a id="demo" href="/demo/">Try the family demo</a>',
+  '<a id="demo" href="/demo/?start=family">Try the family demo</a>',
 ));
 await writeFile(root + "/404.html", "<h1>Page not found</h1>");
 await cp("dist", root + "/demo", { recursive: true });

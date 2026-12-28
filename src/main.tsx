@@ -694,12 +694,18 @@ function App({ live }: { live?: Live }) {
                     </button>
                   </div>
                   {!!tasks.length && (
-                  <div className="progress">
-                    <progress aria-label="Tasks completed" max={tasks.length} value={done.length} />
-                    <span>{done.length} of {tasks.length} done</span>
-                  </div>
-                )}
-                <div className="filters">
+                    <div className="progress">
+                      <progress
+                        aria-label="Tasks completed"
+                        max={tasks.length}
+                        value={done.length}
+                      />
+                      <span>
+                        {done.length} of {tasks.length} done
+                      </span>
+                    </div>
+                  )}
+                  <div className="filters">
                     {views.map((v) => (
                       <button
                         key={v}
@@ -774,19 +780,19 @@ function App({ live }: { live?: Live }) {
                     />
                   )}
                   <section className="activity">
-                  <div className="row spread">
-                    <h3>Family updates</h3>
-                    <button
-                      className="link"
-                      onClick={() => {
-                        setTab("Journal");
-                        window.scrollTo(0, 0);
-                      }}
-                    >
-                      View all <ArrowRight size={16} />
-                    </button>
-                  </div>
-                  <Updates items={day.entries.slice(0, 3)} />
+                    <div className="row spread">
+                      <h3>Family updates</h3>
+                      <button
+                        className="link"
+                        onClick={() => {
+                          setTab("Journal");
+                          window.scrollTo(0, 0);
+                        }}
+                      >
+                        View all <ArrowRight size={16} />
+                      </button>
+                    </div>
+                    <Updates items={day.entries.slice(0, 3)} />
                   </section>
                 </aside>
               </div>
@@ -817,7 +823,11 @@ function App({ live }: { live?: Live }) {
             <p>
               {home?.name ?? "Recent activity in this demo"} · Times in India
             </p>
-            {day.entries.length ? <Updates items={day.entries} /> : <p>Notes and changes to the plan will appear here.</p>}
+            {day.entries.length ? (
+              <Updates items={day.entries} />
+            ) : (
+              <p>Notes and changes to the plan will appear here.</p>
+            )}
           </section>
         )}
         <footer className="row spread">

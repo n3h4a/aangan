@@ -45,7 +45,10 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
-  const target = request.url === base ? home : request.url;
+  // A stable demo entry lets older clients fetch the current shell on first visit.
+  // Only the public shell is cached, never a response carrying query data.
+  const demoEntry = base.endsWith("/demo/") && request.url === base + "?start=family";
+  const target = request.url === base || demoEntry ? home : request.url;
   if (!assets.has(target)) return;
   event.respondWith(
     (async () => {

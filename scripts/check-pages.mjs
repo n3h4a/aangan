@@ -58,6 +58,8 @@ if (origin.startsWith("https:")) {
         }), "Artwork must not cover text at " + width);
       }
     }
+    await page.getByRole("button", { name: "Family sign in" }).click();
+    assert.equal(await page.evaluate(() => document.activeElement.name), "email");
     await page.getByRole("button", { name: "Show", exact: true }).click();
     assert.equal(await page.getByLabel("Password").getAttribute("type"), "text");
     await page.getByRole("button", { name: "Hide", exact: true }).click();
