@@ -693,7 +693,13 @@ function App({ live }: { live?: Live }) {
                       Add task
                     </button>
                   </div>
-                  <div className="filters">
+                  {!!tasks.length && (
+                  <div className="progress">
+                    <progress aria-label="Tasks completed" max={tasks.length} value={done.length} />
+                    <span>{done.length} of {tasks.length} done</span>
+                  </div>
+                )}
+                <div className="filters">
                     {views.map((v) => (
                       <button
                         key={v}
@@ -767,6 +773,7 @@ function App({ live }: { live?: Live }) {
                       }
                     />
                   )}
+                  <section className="activity">
                   <div className="row spread">
                     <h3>Family updates</h3>
                     <button
@@ -780,6 +787,7 @@ function App({ live }: { live?: Live }) {
                     </button>
                   </div>
                   <Updates items={day.entries.slice(0, 3)} />
+                  </section>
                 </aside>
               </div>
             )}
@@ -798,7 +806,7 @@ function App({ live }: { live?: Live }) {
             ) : (
               <p>Choose a person to see their side of the demo.</p>
             )}
-            {members}
+            <div className="roster">{members}</div>
           </section>
         )}
         {tab === "Journal" && (
@@ -809,7 +817,7 @@ function App({ live }: { live?: Live }) {
             <p>
               {home?.name ?? "Recent activity in this demo"} · Times in India
             </p>
-            <Updates items={day.entries} />
+            {day.entries.length ? <Updates items={day.entries} /> : <p>Notes and changes to the plan will appear here.</p>}
           </section>
         )}
         <footer className="row spread">
@@ -824,6 +832,9 @@ function App({ live }: { live?: Live }) {
                   "डेमो परिवार · सिर्फ़ इस ब्राउज़र में · भारतीय समय",
                 )}
           </span>
+          {!live && location.pathname.startsWith("/demo/") && (
+            <a href="/join/">{L("Back to Aangan", "आँगन पर वापस जाएँ")}</a>
+          )}
           {installButton}
           {live ? (
             <a href="/join/">{L("Manage household", "परिवार प्रबंधन")}</a>

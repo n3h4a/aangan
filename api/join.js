@@ -10,17 +10,31 @@ function translateLogin() {
   const say = (en, hi) => (hindi ? hi : en);
   document.documentElement.lang = say("en", "hi");
   el("language").textContent = say("हिन्दी", "English");
+  el("jump").textContent = say("Sign in", "साइन इन");
+  el("eyebrow").textContent = say("Family care, shared", "परिवार की देखभाल, मिलकर");
+  el("guideTitle").textContent = say("A day in Aangan", "आँगन में एक दिन");
+  el("steps").replaceChildren(...[
+    ["08:45", "Ma leaves a note after her morning chai.", "सुबह की चाय के बाद माँ संदेश लिखती हैं।"],
+    ["11:00", "Anaya takes care of the pharmacy run.", "अनाया दवाइयाँ लाने की ज़िम्मेदारी लेती है।"],
+    ["19:00", "Kabir picks up the evening call when Anaya works late.", "अनाया को देर हुई तो कबीर शाम को माँ से बात करता है।"],
+  ].map(([time, en, hi]) => {
+    const item = document.createElement("li");
+    const clock = document.createElement("time");
+    clock.textContent = time;
+    item.append(clock, say(en, hi));
+    return item;
+  }));
   const end = document.createElement("em");
-  end.textContent = say("every day.", "थोड़ा और पास।");
-  el("headline").replaceChildren(say("A little closer, ", "हर दिन, "), end);
+  end.textContent = say("One home.", "एक घर।");
+  el("headline").replaceChildren(say("Many cities. ", "कई शहर, "), end);
   el("promise").textContent = say(
-    "Share errands, ask for a call and leave a note for Ma, even when you’re cities apart.",
+    "Plan errands, share little updates and see who’s calling Ma tonight. One place for everyone looking after your parents.",
     "अलग-अलग शहरों में रहकर भी घर के काम बाँटें, फ़ोन करने को कहें और माँ के लिए संदेश छोड़ें।",
   );
   if (el("demo"))
     el("demo").textContent = say("Try the family demo", "परिवार का डेमो देखें");
   el("who").textContent = say("Household access", "परिवार का खाता");
-  el("welcome").textContent = say("Welcome home.", "स्वागत है।");
+  el("welcome").textContent = say("Welcome back", "स्वागत है");
   el("intro").textContent = invitation
     ? say(
         "Sign in to review your invitation. You decide whether to join.",
@@ -57,6 +71,9 @@ function view(template) {
   document.querySelector(".story").hidden = !entry;
   el("banner").hidden = entry;
   el("language").hidden = !entry;
+  el("jump").hidden = !entry;
+  document.querySelector(".guide").hidden = !entry;
+  window.scrollTo(0, 0);
   if (!entry) {
     document.documentElement.lang = "en";
     if (mode === "supabase")
@@ -74,6 +91,11 @@ function view(template) {
   el("logout").hidden = !session;
   el("status").textContent = "";
 }
+function showAccess() {
+  document.querySelector(".panel").scrollIntoView({ block: "center" });
+  document.querySelector("#login input")?.focus({ preventScroll: true });
+}
+el("jump").onclick = showAccess;
 function login() {
   clearTimeout(expiryTimer);
   sessionStorage.removeItem("aangan.live");
@@ -81,6 +103,7 @@ function login() {
   view(mode === "supabase" ? "account" : "signin");
   if (mode === "supabase") {
     translateLogin();
+    if (invitation) showAccess();
     el("reveal").onclick = () => {
       const field = el("secret");
       field.type = field.type === "password" ? "text" : "password";

@@ -13,22 +13,32 @@
       <header>
         <strong><img src="sun.svg" alt="" />Aangan</strong
         ><button type="button" id="language" hidden>हिन्दी</button>
+        <button id="jump" hidden>Sign in</button>
         <button id="logout" hidden>Sign out</button>
       </header>
       <aside class="story" hidden>
-        <h1 id="headline">A little closer, <em>every day.</em></h1>
+        <div class="copy">
+        <span id="eyebrow">Family care, shared</span>
+        <h1 id="headline">Many cities. <em>One home.</em></h1>
         <p id="promise">
           Share errands, ask for a call and leave a note for Ma, even when
           you’re cities apart.
         </p>
         <!-- demo-link -->
-        <div class="art"></div>
+        </div>
+        <div class="art" aria-hidden="true"></div>
       </aside>
       <div class="art" id="banner"></div>
       <section>
+        <div class="guide" hidden>
+          <h2 id="guideTitle"></h2>
+          <ol id="steps"></ol>
+        </div>
+        <div class="panel">
         <small id="who">HOUSEHOLD ACCESS</small>
         <div id="content"></div>
         <p id="status" role="status"></p>
+        </div>
       </section>
       <footer>Aangan · Use fictional information only</footer>
     </main>
@@ -50,7 +60,7 @@
       </form>
     </template>
     <template id="account">
-      <h2 id="welcome">Welcome home.</h2>
+      <h2 id="welcome">Sign in</h2>
       <p id="intro">Sign in with your family account.</p>
       <form id="login">
         <label

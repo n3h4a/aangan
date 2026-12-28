@@ -8,7 +8,8 @@ for (const [source, target] of [
   ["api/join.css", "style.css"],
   ["api/join.js", "app.js"],
   ["public/sun.svg", "sun.svg"],
-  ["public/terrace.webp", "terrace.webp"],
+  ["public/courtyard.svg", "courtyard.svg"],
+  ["node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2", "dm.woff2"],
 ]) {
   await copyFile(source, root + "/join/" + target);
 }
