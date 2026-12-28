@@ -5,7 +5,59 @@ const invitation = location.hash.slice(1);
 if (invitation) history.replaceState(null, "", location.pathname);
 window.addEventListener("hashchange", () => location.reload());
 
+let hindi = false;
+function translateLogin() {
+  const say = (en, hi) => (hindi ? hi : en);
+  document.documentElement.lang = say("en", "hi");
+  el("language").textContent = say("हिन्दी", "English");
+  const end = document.createElement("em");
+  end.textContent = say("every day.", "थोड़ा और पास।");
+  el("headline").replaceChildren(say("A little closer, ", "हर दिन, "), end);
+  el("promise").textContent = say(
+    "Share errands, ask for a call and leave a note for Ma, even when you’re cities apart.",
+    "अलग-अलग शहरों में रहकर भी घर के काम बाँटें, फ़ोन करने को कहें और माँ के लिए संदेश छोड़ें।",
+  );
+  if (el("demo"))
+    el("demo").textContent = say("Try the family demo", "परिवार का डेमो देखें");
+  el("who").textContent = say("Household access", "परिवार का खाता");
+  el("welcome").textContent = say("Welcome home.", "स्वागत है।");
+  el("intro").textContent = invitation
+    ? say(
+        "Sign in to review your invitation. You decide whether to join.",
+        "निमंत्रण देखने के लिए साइन इन करें। जुड़ने का फ़ैसला आपका है।",
+      )
+    : say("Sign in with your family account.", "अपने परिवार के खाते से साइन इन करें।");
+  el("emailLabel").textContent = say("Email", "ईमेल");
+  el("secretLabel").textContent = say("Password", "पासवर्ड");
+  el("enter").textContent = say("Sign in", "साइन इन करें");
+  el("reveal").textContent =
+    el("secret").type === "password" ? say("Show", "दिखाएँ") : say("Hide", "छिपाएँ");
+  el("help").textContent = say("How do I get access?", "खाता कैसे मिलेगा?");
+  el("answer").textContent = say(
+    "Ask the preview organiser to create your account. If you have a family invitation, open its link and sign in with that account.",
+    "पहले आयोजक से खाता बनवाएँ। परिवार का निमंत्रण मिला है तो उसका लिंक खोलें और उसी खाते से साइन इन करें।",
+  );
+  document.querySelector("footer").textContent = say(
+    "Private preview · Use fictional information only",
+    "परीक्षण के लिए केवल काल्पनिक जानकारी इस्तेमाल करें",
+  );
+}
+el("language").onclick = () => {
+  hindi = !hindi;
+  translateLogin();
+};
 function view(template) {
+  const entry = template === "account";
+  document.body.classList.toggle("entry", entry);
+  document.querySelector(".story").hidden = !entry;
+  el("banner").hidden = entry;
+  el("language").hidden = !entry;
+  if (!entry) {
+    document.documentElement.lang = "en";
+    if (mode === "supabase")
+      document.querySelector("footer").textContent =
+        "Shared household · Use fictional information only";
+  }
   el("content").replaceChildren(el(template).content.cloneNode(true));
   for (const label of document.querySelectorAll(".account-name")) {
     label.hidden = mode !== "supabase";
@@ -22,7 +74,14 @@ function login() {
   sessionStorage.removeItem("aangan.live");
   session = undefined;
   view(mode === "supabase" ? "account" : "signin");
-  if (invitation)
+  if (mode === "supabase") {
+    translateLogin();
+    el("reveal").onclick = () => {
+      const field = el("secret");
+      field.type = field.type === "password" ? "text" : "password";
+      translateLogin();
+    };
+  } else if (invitation)
     el("intro").textContent =
       "Sign in to review your invitation. You decide whether to join.";
 }
@@ -38,6 +97,8 @@ async function api(path, method = "GET", data) {
   const body = await response.json();
   if (current !== session) throw Error("Sign in again.");
   if (response.status === 401) {
+    if (!current && el("secret"))
+      throw Error(hindi ? "ईमेल और पासवर्ड जाँचें।" : "Check your sign-in details.");
     login();
     throw Error(
       current
@@ -232,12 +293,29 @@ let pending = false;
 async function run(action) {
   if (pending) return;
   pending = true;
+  const submit = el("enter");
+  if (submit) {
+    submit.disabled = true;
+    el("language").disabled = true;
+    submit.textContent = hindi ? "साइन इन हो रहा है…" : "Signing in…";
+  }
   el("status").textContent = "";
   try {
     await action();
   } catch (error) {
-    el("status").textContent = error.message;
+    el("status").textContent =
+      submit && error instanceof TypeError
+        ? hindi
+          ? "इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।"
+          : "Check your connection and try again."
+        : error.message;
+    if (submit && el("secret")) el("secret").focus();
   } finally {
+    if (submit) {
+      el("language").disabled = false;
+      submit.disabled = false;
+      submit.textContent = hindi ? "साइन इन करें" : "Sign in";
+    }
     pending = false;
   }
 }
@@ -256,7 +334,12 @@ document.addEventListener("submit", (e) => {
   const values = Object.fromEntries(new FormData(form));
   run(async () => {
     if (form.id === "login") {
-      form.reset();
+      if (!el("secret")) form.reset();
+      else {
+        el("secret").value = "";
+        el("secret").type = "password";
+        translateLogin();
+      }
       session = await api(
         "session",
         "POST",

@@ -12,9 +12,19 @@
     <main>
       <header>
         <strong><img src="sun.svg" alt="" />Aangan</strong
-        ><button id="logout" hidden>Sign out</button>
+        ><button type="button" id="language" hidden>हिन्दी</button>
+        <button id="logout" hidden>Sign out</button>
       </header>
-      <div class="art"></div>
+      <aside class="story" hidden>
+        <h1 id="headline">A little closer, <em>every day.</em></h1>
+        <p id="promise">
+          Share errands, ask for a call and leave a note for Ma, even when
+          you’re cities apart.
+        </p>
+        <!-- demo-link -->
+        <div class="art"></div>
+      </aside>
+      <div class="art" id="banner"></div>
       <section>
         <small id="who">HOUSEHOLD ACCESS</small>
         <div id="content"></div>
@@ -40,24 +50,36 @@
       </form>
     </template>
     <template id="account">
-      <h1>Welcome home.</h1>
-      <p id="intro">Sign in with your existing household account.</p>
+      <h2 id="welcome">Welcome home.</h2>
+      <p id="intro">Sign in with your family account.</p>
       <form id="login">
         <label
-          >Email<input
+          ><span id="emailLabel">Email</span><input
             name="email"
             type="email"
             autocomplete="username"
             required
         /></label>
-        <label
-          >Password<input
+        <label for="secret" id="secretLabel">Password</label>
+        <div class="password">
+          <input
+            id="secret"
             name="password"
             type="password"
             autocomplete="current-password"
             required
-        /></label>
-        <button class="primary">Sign in</button>
+          />
+          <button type="button" id="reveal" aria-controls="secret">Show</button>
+        </div>
+        <button class="primary" id="enter">Sign in</button>
+        <details>
+          <summary id="help">How do I get access?</summary>
+          <p id="answer">
+            This preview is invite-only. Ask the person running the preview to
+            create an account for you. If you have a family invitation, open its
+            link and sign in with that account.
+          </p>
+        </details>
       </form>
     </template>
     <template id="review">

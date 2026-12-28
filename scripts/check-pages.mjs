@@ -44,6 +44,16 @@ if (origin.startsWith("https:")) {
     page.setDefaultTimeout(15000);
     await page.goto(origin + "/join/");
     await page.getByLabel("Email").waitFor();
+    for (const width of [320, 390, 710, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 820 });
+      for (const language of ["हिन्दी", "English"]) {
+        await page.getByRole("button", { name: language }).click();
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      }
+    }
+    await page.getByRole("button", { name: "Show", exact: true }).click();
+    assert.equal(await page.getByLabel("Password").getAttribute("type"), "text");
+    await page.getByRole("button", { name: "Hide", exact: true }).click();
     await page.getByRole("link", { name: /Try the family demo/ }).click();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
