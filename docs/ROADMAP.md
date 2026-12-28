@@ -2,7 +2,7 @@
 
 [← Project overview](../README.md)
 
-**Phase 17 · Whole-product testing** · The [family flow checks](VERIFICATION.md) follow one call from Ma’s phone through handoff, removal and completion. Physical phone checks are still open. See [dashboard storage](DATABASE.md#dashboard-storage) for the database design.
+**Phase 18 · Free preview** · [Deployment and rollback](PREVIEW.md) are ready for a dedicated preview environment. Live checks and the [physical phone checks](VERIFICATION.md) are still open.
 
 **Release goal** — A parent and two relatives in different cities can coordinate a call and transfer a task using a website or its installed phone app.
 

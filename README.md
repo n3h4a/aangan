@@ -11,6 +11,7 @@
   <a href="docs/DATABASE.md">Database</a>　·　
   <a href="#how-a-handoff-works">Explore the code</a>　·　
   <a href="docs/VERIFICATION.md">Family flow checks</a>　·　
+  <a href="docs/PREVIEW.md">Preview setup</a>　·　
   <a href="docs/ROADMAP.md">Roadmap</a>
 </p>
 

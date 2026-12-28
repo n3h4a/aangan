@@ -65,8 +65,14 @@ jobs:
         env:
           WRANGLER_SEND_METRICS: "false"
         run: |
+          node --test scripts/preview.test.mjs
           node scripts/pages.mjs
-          npx --yes wrangler@4 pages dev pages-dist --port 8788 --ip 127.0.0.1 --compatibility-date 2026-01-01 --binding PREVIEW_SUPABASE_URL=https://example.supabase.co --binding PREVIEW_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fixture &
+          npx --yes wrangler@4.177.0 pages dev pages-dist --port 8788 --ip 127.0.0.1 --compatibility-date 2026-01-01 --binding PREVIEW_SUPABASE_URL=https://example.supabase.co --binding PREVIEW_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fixture &
           pid=$!
           trap 'kill "$pid" || true' EXIT
           node scripts/check-pages.mjs
+      - name: Check configured live preview
+        if: github.ref == 'refs/heads/phase-18-preview' && vars.PREVIEW_ORIGIN != ''
+        env:
+          PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN }}
+        run: node scripts/check-pages.mjs "$PREVIEW_ORIGIN"
