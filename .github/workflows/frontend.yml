@@ -61,3 +61,12 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Exercise Cloudflare Pages routing with fictional bindings
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          node scripts/pages.mjs
+          npx --yes wrangler@4 pages dev pages-dist --port 8788 --ip 127.0.0.1 --compatibility-date 2026-01-01 --binding PREVIEW_SUPABASE_URL=https://example.supabase.co --binding PREVIEW_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fixture &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          node scripts/check-pages.mjs

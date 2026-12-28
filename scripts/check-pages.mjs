@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { setTimeout as wait } from "node:timers/promises";
+
+const origin = process.argv[2] || "http://127.0.0.1:8788";
+if (!/^https:\/\/[a-z0-9.-]+\.pages\.dev$/.test(origin) && origin !== "http://127.0.0.1:8788")
+  throw Error("Expected a Pages HTTPS origin");
+const get = (path, options = {}) => fetch(origin + path, {
+  redirect: "manual",
+  signal: AbortSignal.timeout(5000),
+  ...options,
+});
+let home;
+for (let attempt = 0; attempt < 60; attempt++) {
+  try {
+    home = await get("/");
+    if (home.status === 302) break;
+  } catch {}
+  await wait(1000);
+}
+assert.equal(home?.status, 302);
+assert.equal(new URL(home.headers.get("location"), origin).href, origin + "/join/");
+const join = await get("/join/");
+assert.match(join.headers.get("cache-control"), /no-store/);
+assert.match(await join.text(), /Household access/);
+for (const path of ["/app/", "/app/sw.js", "/app/manifest.webmanifest", "/join/app.js", "/join/style.css"])
+  assert.equal((await get(path)).status, 200, path);
+assert.equal((await get("/private/storage.ts")).status, 404);
+assert.equal((await get("/.env")).status, 404);
+const health = await get("/api/v1/health");
+assert.equal(health.status, 200);
+assert.equal((await health.json()).mode, "supabase");
+const privatePage = await get("/api/v1/households");
+assert.equal(privatePage.status, 401);
+assert.equal(privatePage.headers.get("cache-control"), "no-store");
+assert.equal((await get("/api/v1/session", { method: "POST", headers: { Origin: "https://other.example" } })).status, 403);
+console.log("Pages routing, assets and private API checks passed");

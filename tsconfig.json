@@ -20,6 +20,7 @@
   },
   "include": [
     "api",
+    "functions",
     "supabase/checks",
     "src",
     "tests",

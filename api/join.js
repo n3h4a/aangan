@@ -288,7 +288,7 @@ async function start() {
   mode = (await api("health")).mode;
   if (mode === "supabase")
     document.querySelector("footer").textContent =
-      "Shared household · Supabase";
+      "Shared household · Use fictional information only";
   if (mode === "local")
     document.querySelector("footer").textContent =
       "Saved on this computer · Use fictional information only";

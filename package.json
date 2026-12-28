@@ -5,6 +5,7 @@
   "author": "neha",
   "type": "module",
   "scripts": {
+    "build:pages": "npm run build && node scripts/pages.mjs",
     "start": "npm run build && npm run api",
     "api": "node api/server.ts",
     "demo:api": "node api/demo.ts",

@@ -1,0 +1,32 @@
+import { cp, mkdir, copyFile, writeFile } from "node:fs/promises";
+
+const root = "pages-dist";
+await mkdir(root + "/join", { recursive: true });
+await cp("dist", root + "/app", { recursive: true });
+for (const [source, target] of [
+  ["api/join.html", "index.html"],
+  ["api/join.css", "style.css"],
+  ["api/join.js", "app.js"],
+  ["public/sun.svg", "sun.svg"],
+  ["public/terrace.webp", "terrace.webp"],
+]) {
+  await copyFile(source, root + "/join/" + target);
+}
+await writeFile(root + "/404.html", "<h1>Page not found</h1>");
+await writeFile(root + "/_redirects", "/ /join/ 302\n");
+await writeFile(root + "/_routes.json", JSON.stringify({
+  version: 1,
+  include: ["/api/*"],
+  exclude: [],
+}));
+await writeFile(root + "/_headers", `/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+/join/*
+  Cache-Control: no-store
+  Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+/app/sw.js
+  Cache-Control: no-cache
+`);
