@@ -72,7 +72,7 @@ jobs:
           trap 'kill "$pid" || true' EXIT
           node scripts/check-pages.mjs
       - name: Check configured live preview
-        if: github.ref == 'refs/heads/phase-18-preview' && vars.PREVIEW_ORIGIN != ''
+        if: github.ref == 'refs/heads/phase-18-preview'
         env:
-          PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN }}
+          PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN || 'https://aangan-d38.pages.dev' }}
         run: node scripts/check-pages.mjs "$PREVIEW_ORIGIN"

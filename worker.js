@@ -10,11 +10,20 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(key);
+      // Pages redirects index.html to its directory. Cache the final
+      // document directly so a navigation never replays a redirected response.
       await cache.addAll(
-        [...assets].map(
+        [...assets].filter((url) => url !== home).map(
           (url) => new Request(url, { cache: "reload", credentials: "omit" }),
         ),
       );
+      const shell = await fetch(base, {
+        cache: "reload",
+        credentials: "omit",
+        redirect: "error",
+      });
+      if (!shell.ok) throw Error("Shell unavailable");
+      await cache.put(home, shell);
     })(),
   );
 });

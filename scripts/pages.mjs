@@ -1,4 +1,4 @@
-import { cp, mkdir, copyFile, writeFile } from "node:fs/promises";
+import { readFile, cp, mkdir, copyFile, writeFile } from "node:fs/promises";
 
 const root = "pages-dist";
 await mkdir(root + "/join", { recursive: true });
@@ -12,6 +12,11 @@ for (const [source, target] of [
 ]) {
   await copyFile(source, root + "/join/" + target);
 }
+const joinPage = await readFile(root + "/join/index.html", "utf8");
+await writeFile(root + "/join/index.html", joinPage.replace(
+  "Sign in with your existing household account.",
+  'Sign in with your existing household account. <a href="/demo/">Try the family demo without signing in</a>.',
+));
 await writeFile(root + "/404.html", "<h1>Page not found</h1>");
 await cp("dist", root + "/demo", { recursive: true });
 const configured = process.env.PREVIEW_SUPABASE_URL &&

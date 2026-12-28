@@ -35,3 +35,25 @@ assert.equal(privatePage.status, 401);
 assert.equal(privatePage.headers.get("cache-control"), "no-store");
 assert.equal((await get("/api/v1/session", { method: "POST", headers: { Origin: "https://other.example" } })).status, 403);
 console.log("Pages routing, assets and private API checks passed");
+
+if (origin.startsWith("https:")) {
+  const { chromium } = await import("@playwright/test");
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(15000);
+    await page.goto(origin + "/join/");
+    await page.getByLabel("Email").waitFor();
+    await page.getByRole("link", { name: /Try the family demo/ }).click();
+    await page.getByRole("heading", { name: /Namaste/ }).waitFor();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await page.reload();
+    await page.getByRole("heading", { name: /Namaste/ }).waitFor();
+    await page.context().setOffline(true);
+    await page.reload();
+    await page.getByRole("heading", { name: /Namaste/ }).waitFor();
+    console.log("Live sign-in page, demo navigation and offline reload passed");
+  } finally {
+    await browser.close();
+  }
+}
