@@ -302,3 +302,7 @@ async function start() {
 start().catch(() => {
   el("status").textContent = "Couldn’t connect. Reload to try again.";
 });
+
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) location.reload();
+});

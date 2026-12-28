@@ -180,9 +180,11 @@ function Shared() {
           Aangan<span>.</span>
         </h1>
         <p role="status">
-          {live.down
-            ? "Reconnect to load your household."
-            : "Opening your household…"}
+          {live.signedOut
+            ? "Signed out of this tab. Reconnect to sign in again."
+            : live.down
+              ? "Reconnect to load your household."
+              : "Opening your household…"}
         </p>
         <a href="/join/">Household access</a>
       </main>
@@ -522,7 +524,7 @@ function App({ live }: { live?: Live }) {
             {(!parent || home) && (
               <button
                 className="icon bell"
-                aria-label="Notifications"
+                aria-label={L("Notifications", "सूचनाएँ")}
                 onClick={() => setPopup("notifications")}
               >
                 <Bell size={21} />
@@ -532,7 +534,9 @@ function App({ live }: { live?: Live }) {
               </button>
             )}
             <button
-              aria-label={live ? "Household settings" : "Switch demo profile"}
+              aria-label={
+                live ? L("Household settings", "परिवार की सेटिंग") : "Switch demo profile"
+              }
               className="switch"
               onClick={() => setPopup("profile")}
             >

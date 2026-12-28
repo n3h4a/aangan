@@ -68,7 +68,36 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await expect(parent.getByText("Bring the jasmine")).toHaveCount(0);
     await parent.context().setOffline(false);
     await expect(parent.getByText("Bring the jasmine")).toBeVisible();
-    await parent.getByText("Please call me").click();
+    await parent.setViewportSize({ width: 320, height: 640 });
+    await parent.getByRole("button", { name: "हिन्दी" }).click();
+    await expect(parent.locator("html")).toHaveAttribute("lang", "hi");
+    const call = parent.getByRole("button", { name: "मुझे फ़ोन करें" });
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let requests = 0;
+    await parent.route("**/check-ins", async (route) => {
+      requests++;
+      const result = await route.fetch();
+      await pending;
+      await route.fulfill({ response: result });
+    });
+    try {
+      await call.focus();
+      await parent.keyboard.press("Enter");
+      await expect.poll(() => requests).toBe(1);
+      await expect(call).toBeDisabled();
+      await parent.keyboard.press("Enter");
+      await expect(page.getByText("Ma asked for a call")).toBeVisible();
+      expect(requests).toBe(1);
+    } finally {
+      release();
+    }
+    await expect(parent.getByRole("button", { name: "अनुरोध रद्द करें" })).toBeEnabled();
+    await parent.unroute("**/check-ins");
+    expect(await parent.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await parent.getByRole("button", { name: "English" }).click();
     await page.getByRole("button", { name: "Ma asked for a call" }).click();
     await page.getByText("I’ll do it").click();
     await expect(parent.getByText("Anaya will call you.")).toBeVisible();
@@ -142,10 +171,58 @@ test("three signed-in dashboards converge after offline use and a lost write res
       timeout: 8000,
     });
     await expect(parent.getByText(/waiting for someone/)).toBeVisible();
-    await expect(parent.evaluate(() => localStorage.length)).resolves.toBe(0);
+    await page.getByText("Open dashboard").click();
+    await page.getByRole("button", { name: "Ma asked for a call" }).click();
+    await page.getByText("I’ll do it").click();
+    await expect(parent.getByText("Anaya will call you.")).toBeVisible();
+    await page.getByLabel("Complete Call Ma").click();
+    await expect(parent.getByText("Please call me")).toBeEnabled();
+    await page.reload();
+    await expect(page.locator(".done")).toContainText("Call Ma");
+
+    await auditCache(parent);
+    await parent.context().setOffline(true);
+    await expect(parent.getByText("Please call me")).toBeDisabled();
+    await parent.getByRole("button", { name: "Household settings" }).click();
+    await parent.getByRole("button", { name: "Sign out" }).click();
+    await expect(parent.getByRole("status")).toContainText("Signed out");
+    await expect(parent.getByText("The courtyard")).toHaveCount(0);
+    await expect(parent.getByText(/jasmine is blooming/)).toHaveCount(0);
+    expect(await parent.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+    await parent.context().setOffline(false);
+    await parent.reload();
+    await expect(parent.getByLabel("Test code")).toBeVisible();
+    await login(parent, "kabir", base);
+    await expect(parent.getByLabel("New household name")).toBeVisible();
+    await expect(parent.getByText("The courtyard")).toHaveCount(0);
   } finally {
     await Promise.allSettled([parent.close(), sibling.close()]);
     server.close();
     await storage.close();
   }
 });
+
+async function auditCache(page: Page) {
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  const audit = await page.evaluate(async () => {
+    const { session, id } = JSON.parse(sessionStorage.getItem("aangan.live")!);
+    const markers = [session.token, id, "The courtyard", "The jasmine is blooming.", "Bring the jasmine"];
+    let entries = 0;
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name);
+      for (const request of await cache.keys()) {
+        const url = new URL(request.url);
+        if (url.origin !== location.origin || !url.pathname.startsWith("/app/") || url.search)
+          return "unexpected URL";
+        const response = await cache.match(request);
+        if (!response) return "missing response";
+        const body = await response.text();
+        if (markers.some((value) => [name, request.url, body].some((part) => part.includes(value))))
+          return "private content";
+        entries++;
+      }
+    }
+    return entries > 0 ? "clean" : "empty";
+  });
+  expect(audit).toBe("clean");
+}

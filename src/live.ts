@@ -43,7 +43,7 @@ function login(): Login | null {
     return null;
   }
 }
-const credentials = login();
+let credentials = login();
 
 const time = (at: number) =>
   new Date(at).toLocaleTimeString("en-GB", {
@@ -107,6 +107,7 @@ function project(s: Snapshot) {
 export type Live = ReturnType<typeof useLive>;
 export function useLive() {
   const [home, setHome] = useState<ReturnType<typeof project>>();
+  const [signedOut, setSignedOut] = useState(false);
   const [stamp, setStamp] = useState("");
   const [down, setDown] = useState(!navigator.onLine);
   const [busy, setBusy] = useState(false);
@@ -158,7 +159,7 @@ export function useLive() {
     read.current = null;
   }
   async function commit(job: Write) {
-    if (running.current || !navigator.onLine) return;
+    if (!credentials || running.current || !navigator.onLine) return;
     running.current = true;
     setBusy(true);
     stopRead();
@@ -174,6 +175,7 @@ export function useLive() {
         body: JSON.stringify(job.body),
         signal: AbortSignal.timeout(7000),
       });
+      if (!credentials) return;
       if (res.status === 401) {
         exit();
         return;
@@ -188,6 +190,7 @@ export function useLive() {
         );
       else setNotice("");
     } catch {
+      if (!credentials) return;
       retry.current = job;
       setDown(true);
       setNotice("Change unconfirmed. Reconnecting…");
@@ -208,7 +211,7 @@ export function useLive() {
       void commit({ path, body, version, key: crypto.randomUUID() });
   }
   useEffect(() => {
-    if (!connected) return;
+    if (!connected || signedOut) return;
     if (!credentials) {
       exit();
       return;
@@ -244,16 +247,25 @@ export function useLive() {
       window.removeEventListener("offline", refresh);
       window.removeEventListener("focus", refresh);
     };
-  }, []);
+  }, [signedOut]);
   async function signOut() {
+    // Hide the plan before waiting for a device that may be offline.
+    sessionStorage.removeItem("aangan.live");
+    credentials = null;
+    stopRead();
+    retry.current = null;
+    setHome(undefined);
+    setSignedOut(true);
+    if (!navigator.onLine) return;
     try {
       await fetch("/api/v1/session", {
         method: "DELETE",
         headers: auth,
         signal: AbortSignal.timeout(4000),
       });
-    } finally {
-      exit();
+      location.replace("/join/");
+    } catch {
+      // Local sign-out still holds if the server cannot be reached.
     }
   }
   return {
@@ -264,6 +276,7 @@ export function useLive() {
     notice,
     save,
     signOut,
+    signedOut,
     sync,
     locked: busy || down || !!retry.current,
   };
