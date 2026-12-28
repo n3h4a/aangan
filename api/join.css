@@ -1,4 +1,9 @@
-@font-face {font-family:Fraunces;src:url(fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face {
+  font-family: Fraunces;
+  src: url(fraunces.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 @font-face {
   font-family: DM;
   src: url(dm.woff2) format("woff2");
@@ -91,7 +96,10 @@ strong {
   font-size: 32px;
   letter-spacing: -2px;
   line-height: 1;
-  font: 620 32px Fraunces, Georgia, serif;
+  font:
+    620 32px Fraunces,
+    Georgia,
+    serif;
   gap: 8px;
   margin-right: auto;
 }
@@ -141,7 +149,8 @@ h2 {
   font-size: clamp(32px, 4vw, 58px);
   line-height: 1.03;
   letter-spacing: -0.035em;
-  font-family: Fraunces,Georgia,serif;font-weight:530;
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 530;
   margin: 12px 0 20px;
   overflow-wrap: anywhere;
 }

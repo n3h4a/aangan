@@ -38,6 +38,8 @@
 
 ## 17–20 · Verify, publish and ship
 
+The [public preview](https://aangan-d38.pages.dev/demo/?start=family) is available for practice with fictional details. [Automated checks](../.github/workflows/frontend.yml) cover the browser, database and authentication. Pilot readiness still requires the operational and family checks below.
+
 - [ ] **17 · Test the whole product.** Automate onboarding through completion. Manually test TalkBack, VoiceOver, Hindi text wrapping, weak networks and shared-device sign-out. Confirm no private household data remains in the offline cache.
 - [ ] **18 · Deploy a free preview.** Publish to a Cloudflare Pages subdomain, configure API routes and sign-in redirects, isolate preview data and keep secrets out of Git. Verify HTTPS, quota usage, error reporting without personal details and rollback.
 - [ ] **19 · Run a family pilot.** Invite five consenting households for a week. Measure unaided call requests, handoff completion, confusion about ownership and sync errors. Aim for at least four of five parents completing the call flow unaided. Fix every known access leak, lost update and ownership error before launch.

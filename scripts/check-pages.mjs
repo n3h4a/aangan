@@ -65,6 +65,11 @@ if (origin.startsWith("https:")) {
     await page.getByRole("button", { name: "Hide", exact: true }).click();
     await page.getByRole("link", { name: /Try the family demo/ }).click();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();
+    const gaps = page.getByRole("button", { name: /Needs a hand/ });
+    await gaps.click();
+    assert.equal(await page.locator(".task").count(), 1);
+    await page.getByRole("button", { name: "Show tasks for Anaya" }).click();
+    assert.equal(await page.locator(".task").count(), 2);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await page.reload();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();

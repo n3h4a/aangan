@@ -1,38 +1,34 @@
-<h1 align="center"><img src="docs/cover.jpg" alt="Aangan · आँगन — One courtyard, many cities." width="100%"></h1>
+<h1 align="center"><img src="docs/courtyard.svg" width="100%" alt="Aangan · One courtyard, many cities"></h1>
 
+<p align="center"><strong>Share the everyday work of looking after ageing parents, even when you live apart.</strong></p>
 <p align="center">
-  <strong>A family journal for sharing the work of caring for ageing parents.</strong>
+  <a href="https://aangan-d38.pages.dev/demo/?start=family"><strong>Try the family demo</strong></a>　·　
+  <a href="https://aangan-d38.pages.dev/join/">Family sign in</a>　·　
+  <a href="docs/INSTALL.md">Install on a phone</a>　·　
+  <a href="https://github.com/n3h4a/aangan/actions">Build checks</a>
 </p>
-<p align="center">
-  <a href="#a-morning-in-lucknow">Meet the family</a>　·　
-  <a href="#try-it-locally">Run the demo</a>　·　
-  <a href="docs/INSTALL.md">Install Aangan</a>　·　
-  <a href="docs/API.md">API guide</a>　·　
-  <a href="docs/DATABASE.md">Database</a>　·　
-  <a href="#how-a-handoff-works">Explore the code</a>　·　
-  <a href="docs/VERIFICATION.md">Family flow checks</a>　·　
-  <a href="docs/PREVIEW.md">Preview setup</a>　·　
-  <a href="docs/ROADMAP.md">Roadmap</a>
-</p>
+
+## Who’s calling Ma tonight?
+
+A group chat is a good place to ask. By evening the question can be buried under fifty messages. Did Kabir actually say yes? Does Ma know who will call?
+
+In Aangan, **asking and accepting are separate steps**. Anaya stays responsible until Kabir accepts. If he declines or misses the request, Ma still sees Anaya’s name.
+
+| In the family demo | What to look for |
+| --- | --- |
+| Tap **Needs a hand** | Find the groceries nobody has claimed and any requests still waiting for a reply. |
+| Tap **You** in the row of portraits | See Anaya’s two remaining tasks. Open the prescriptions and choose **Hand off**. |
+| Compare Riya and Kabir | Riya has finished her flowers errand. Kabir still has a cab to book. Ask either one. |
+| Switch profiles from the top menu | Accept as the person you asked. Check whose name appears beside the task. |
+
+[How suggestions work](src/coverage.ts) · People with an unfinished task or incoming request at the same scheduled time appear last. Within each group, fewer outstanding tasks and requests come first. This only compares the family plan. It cannot see calendars or tell who is free.
+
+**Public preview** · The demo uses fictional people and saves changes in this browser. Use sample details only. Aangan is for everyday coordination and cannot dispatch urgent help.
 
 ## A morning in Lucknow
 
-> Had my chai on the terrace. The jasmine is blooming again!<br>
+> Had my chai on the terrace. The jasmine is blooming again!  
 > — Ma, 8:45 am
-
-Anaya reads the note in Pune. Riya has already dropped off flowers. Kabir is booking a cab for Ma’s eye appointment. And there’s one thing nobody has picked up yet. The weekly groceries are still up for grabs.
-
-**Aangan** means courtyard. In this one, Ma gets to start the conversation. Her family can see what needs doing and who has promised to do it.
-
-![Anaya’s dashboard with the day’s plan, a handwritten postcard from Ma, and family updates](docs/today.jpg)
-
-## Two ways into the same day
-
-<p align="center">
-  <img src="docs/ma.png" width="38%" alt="Ma’s Hindi view with large buttons to check in, request a call or write a note">
-  &nbsp;
-  <img src="docs/phone.png" width="38%" alt="Anaya’s phone showing the family task list and owners">
-</p>
 
 **For Ma** · She can write a note, ask someone to call or simply say *मैं ठीक हूँ*. English and Hindi controls are a tap apart. Messages stay in the language she writes them in.
 
@@ -40,7 +36,11 @@ Anaya reads the note in Pune. Riya has already dropped off flowers. Kabir is boo
 
 <sub>Artwork inspired by Indian linocut prints and the striped edges of airmail envelopes. Set in Fraunces, DM Sans and Kalam.</sub>
 
-## Check the cloud build
+## Inside the project
+
+[API guide](docs/API.md) · [Database](docs/DATABASE.md) · [Family flow checks](docs/VERIFICATION.md) · [Cloud setup](docs/PREVIEW.md) · [Roadmap](docs/ROADMAP.md)
+
+### Check the cloud build
 
 [GitHub Actions](https://github.com/n3h4a/aangan/actions) runs the app checks in disposable environments, including a real Supabase stack. The [storage test](api/storage.test.ts) accepts a handoff, closes PostgreSQL, opens it again and checks who owns the task. It also restores a backup into a separate database.
 
@@ -99,11 +99,6 @@ When two relatives act on the same task version, only one change can succeed. Th
 ### A handoff across three screens
 
 From Anaya’s dashboard, choose **Manage household** and invite Kabir as a helper. Have him accept in a third tab. When Anaya hands off the call, Ma still sees Anaya’s name until Kabir accepts.
-
-<p align="center">
-  <img src="docs/shared-parent.png" width="24%" alt="Ma sees that Kabir has accepted responsibility for the call">
-  <img src="docs/shared-inbox.png" width="73%" alt="Anaya’s inbox with family activity and controls to mark updates as read">
-</p>
 
 The [three-session test](tests/sync.spec.ts) also cuts the connection after the server saves Ma’s note. Anaya gets one inbox entry when the browser retries. See the [invitation walkthrough](docs/API.md#try-an-invitation) for how to remove a member’s access.
 
