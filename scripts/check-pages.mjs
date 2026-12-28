@@ -44,11 +44,18 @@ if (origin.startsWith("https:")) {
     page.setDefaultTimeout(15000);
     await page.goto(origin + "/join/");
     await page.getByLabel("Email").waitFor();
-    for (const width of [320, 390, 710, 1024, 1440]) {
+    for (const width of [320, 390, 461, 710, 1024, 1440]) {
       await page.setViewportSize({ width, height: 820 });
       for (const language of ["हिन्दी", "English"]) {
         await page.getByRole("button", { name: language }).click();
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+        assert.ok(await page.evaluate(() => {
+          const art = document.querySelector(".story .art").getBoundingClientRect();
+          return ["headline", "promise", "demo"].every((id) => {
+            const box = document.getElementById(id).getBoundingClientRect();
+            return box.right <= art.left || box.bottom <= art.top || box.top >= art.bottom;
+          });
+        }), "Artwork must not cover text at " + width);
       }
     }
     await page.getByRole("button", { name: "Show", exact: true }).click();

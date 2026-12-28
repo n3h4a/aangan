@@ -26,12 +26,17 @@ function translateLogin() {
         "Sign in to review your invitation. You decide whether to join.",
         "निमंत्रण देखने के लिए साइन इन करें। जुड़ने का फ़ैसला आपका है।",
       )
-    : say("Sign in with your family account.", "अपने परिवार के खाते से साइन इन करें।");
+    : say(
+        "Sign in with your family account.",
+        "अपने परिवार के खाते से साइन इन करें।",
+      );
   el("emailLabel").textContent = say("Email", "ईमेल");
   el("secretLabel").textContent = say("Password", "पासवर्ड");
   el("enter").textContent = say("Sign in", "साइन इन करें");
   el("reveal").textContent =
-    el("secret").type === "password" ? say("Show", "दिखाएँ") : say("Hide", "छिपाएँ");
+    el("secret").type === "password"
+      ? say("Show", "दिखाएँ")
+      : say("Hide", "छिपाएँ");
   el("help").textContent = say("How do I get access?", "खाता कैसे मिलेगा?");
   el("answer").textContent = say(
     "Ask the preview organiser to create your account. If you have a family invitation, open its link and sign in with that account.",
