@@ -55,7 +55,7 @@ test("add, filter, claim and reopen a task", async ({ page }) => {
   await page.getByLabel("What needs doing?").fill("Bring tea");
   await page.getByLabel("Responsible person").selectOption("");
   await page.getByText("Save task").click();
-  await page.getByRole("button",{name:"Plan",exact:true}).click();
+  await page.getByRole("button", { name: "Plan", exact: true }).click();
   await page.getByRole("button", { name: /^Unassigned/ }).click();
   await page.getByText("Bring tea", { exact: true }).click();
   await page.getByText("I’ll do it").click();
@@ -95,7 +95,7 @@ test("layouts fit from narrow phones to desktop", async ({ page }) => {
 
 test("the family can look for gaps and choose a backup", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button",{name:"Plan",exact:true}).click();
+  await page.getByRole("button", { name: "Plan", exact: true }).click();
   await page.getByRole("button", { name: /Needs a hand/ }).click();
   await expect(page.locator(".task")).toHaveCount(1);
   await expect(page.locator(".task")).toContainText("weekly groceries");
@@ -172,35 +172,41 @@ test("make time for a family moment without sharing the private note as a task",
   ).toBeVisible();
 });
 
-test("a conversation starter is a draft until saved",async({page})=>{
- await page.goto("/");
- const prompt=page.locator(".conversation p");
- const first=await prompt.innerText();
- await page.getByLabel("Another question").click();
- await expect(prompt).not.toHaveText(first);
- await page.getByText("Plan a chat",{exact:true}).click();
- await expect(page.getByLabel("What would you like to do?")).not.toHaveValue("Chai with Ma");
- await page.getByLabel("Close",{exact:true}).click();
- await expect(page.locator(".task")).toHaveCount(5);
- await page.getByText("Make time together").click();
- await expect(page.getByLabel("What would you like to do?")).toHaveValue("Chai with Ma");
+test("a conversation starter is a draft until saved", async ({ page }) => {
+  await page.goto("/");
+  const prompt = page.locator(".conversation p");
+  const first = await prompt.innerText();
+  await page.getByLabel("Another question").click();
+  await expect(prompt).not.toHaveText(first);
+  await page.getByText("Plan a chat", { exact: true }).click();
+  await expect(page.getByLabel("What would you like to do?")).not.toHaveValue(
+    "Chai with Ma",
+  );
+  await page.getByLabel("Close", { exact: true }).click();
+  await expect(page.locator(".task")).toHaveCount(5);
+  await page.getByText("Make time together").click();
+  await expect(page.getByLabel("What would you like to do?")).toHaveValue(
+    "Chai with Ma",
+  );
 });
-test("start as a parent in Hindi and write a memory",async({page})=>{
- await page.goto("/?start=parent&lang=hi");
- await page.getByText("जवाब लिखें").click();
- await expect(page.locator("textarea")).not.toHaveValue("");
- await page.locator("textarea").fill("आज छत पर धूप थी।");
- await page.getByText("संदेश सहेजें").click();
- await switchTo(page,"अनाया");
- await expect(page.locator(".postcard")).toContainText("आज छत पर धूप थी।");
+test("start as a parent in Hindi and write a memory", async ({ page }) => {
+  await page.goto("/?start=parent&lang=hi");
+  await page.getByText("जवाब लिखें").click();
+  await expect(page.locator("textarea")).not.toHaveValue("");
+  await page.locator("textarea").fill("आज छत पर धूप थी।");
+  await page.getByText("संदेश सहेजें").click();
+  await switchTo(page, "अनाया");
+  await expect(page.locator(".postcard")).toContainText("आज छत पर धूप थी।");
 });
-test("family profiles link to the right plan and journal filters work",async({page})=>{
- await page.goto("/");
- await page.getByRole("button",{name:"Family",exact:true}).click();
- await page.locator(".people").getByText("Kabir").click();
- await page.getByText("View open tasks for Kabir").click();
- await expect(page.locator(".task")).toHaveCount(1);
- await page.getByRole("button",{name:"Journal",exact:true}).click();
- await page.getByText("Notes & love").click();
- await expect(page.locator(".events li")).toHaveCount(1);
+test("family profiles link to the right plan and journal filters work", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Family", exact: true }).click();
+  await page.locator(".people").getByText("Kabir").click();
+  await page.getByText("View open tasks for Kabir").click();
+  await expect(page.locator(".task")).toHaveCount(1);
+  await page.getByRole("button", { name: "Journal", exact: true }).click();
+  await page.getByText("Notes & love").click();
+  await expect(page.locator(".events li")).toHaveCount(1);
 });

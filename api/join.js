@@ -12,10 +12,7 @@ function translateLogin() {
   el("language").textContent = say("हिन्दी", "English");
   el("jump").textContent = say("Sign in", "साइन इन");
   el("jump").setAttribute("aria-label", say("Family sign in", "साइन इन लिंक"));
-  el("eyebrow").textContent = say(
-    "A family journal",
-    "परिवार की डायरी",
-  );
+  el("eyebrow").textContent = say("A family journal", "परिवार की डायरी");
   el("guideTitle").textContent = say("A day in Aangan", "आँगन में एक दिन");
   el("steps").replaceChildren(
     ...[
@@ -51,10 +48,13 @@ function translateLogin() {
   );
   if (el("demo"))
     el("demo").textContent = say("Try the family demo", "परिवार का डेमो देखें");
-  if(el("parentDemo")){
-  el("parentDemo").textContent=say("Try as Ma","माँ बनकर देखें");
-  el("parentDemo").href="/demo/?start=parent"+(hindi?"&lang=hi":"");
-  el("sample").textContent=say("No sign-in needed for the demo · Fictional family","डेमो में साइन इन की ज़रूरत नहीं · काल्पनिक परिवार");
+  if (el("parentDemo")) {
+    el("parentDemo").textContent = say("Try as Ma", "माँ बनकर देखें");
+    el("parentDemo").href = "/demo/?start=parent" + (hindi ? "&lang=hi" : "");
+    el("sample").textContent = say(
+      "No sign-in needed for the demo · Fictional family",
+      "डेमो में साइन इन की ज़रूरत नहीं · काल्पनिक परिवार",
+    );
   }
   el("who").textContent = say("Household access", "परिवार का खाता");
   el("welcome").textContent = say("Welcome back", "स्वागत है");

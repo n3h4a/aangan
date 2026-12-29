@@ -73,10 +73,12 @@ jobs:
           const browser=await chromium.launch();
           const p=await browser.newPage({serviceWorkers:"block"});
           await p.route("**/health",r=>r.fulfill({json:{mode:"supabase"}}));
-          for(const [id,width,url] of [[1200,1200,"demo/"],[390,390,"demo/"],[391,390,"demo/?start=parent"],[392,390,"join/"],[1201,1200,"join/"]]){
+          for(const [id,width,url] of [[320,320,"demo/"],[401,390,"demo/"],[402,390,"demo/"],[403,390,"demo/"],[404,390,"demo/?start=parent&lang=hi"],[405,390,"join/"],[1201,1200,"join/"]]){
             await p.setViewportSize({width,height:840});
             await p.goto('http://127.0.0.1:4199/'+url);
             await p.locator("h1").first().waitFor({timeout:5000});
+            if(id>=401&&id<=403)await p.getByRole('button',{name:['Plan','Family','Journal'][id-401],exact:true}).click();
+            if(id===405)await p.locator('#language').click();
             await p.evaluate(()=>document.fonts.ready);
             await p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished)));
             const data=(await p.screenshot({type:'jpeg',quality:54})).toString('base64');

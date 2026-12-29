@@ -13,11 +13,6 @@ export function Terrace() {
           <stop offset=".65" stopColor="#ffdf91" />
           <stop offset="1" stopColor="#ff9666" />
         </linearGradient>
-        <linearGradient id="haze">
-          <stop stopColor="#ffeed2" />
-          <stop offset=".5" stopColor="#ffeed2" stopOpacity=".1" />
-          <stop offset="1" stopColor="#ffeed2" stopOpacity="0" />
-        </linearGradient>
         <pattern
           id="tiles"
           width="36"
@@ -142,8 +137,6 @@ export function Terrace() {
       <path d="M113 360q6-90 270-90t253 90" fill="#ae4933" />
       <path d="M114 360q33-79 273-78t249 78" fill="#d96438" />
       <path d="M0 0h600v360H0z" fill="url(#dots)" opacity=".38" />
-      <path d="M0 0h233v360H0z" fill="url(#haze)" />
-      <path d="M0 0h200v360H0z" fill="url(#haze)" />
       <g stroke="#63323a" strokeWidth="3" strokeLinecap="round">
         <path d="M218 52q8-1 14 6 4-10 12-11m7 22q6 0 10 5 5-7 11-7m-90-34q6 0 10 5 4-8 10-9" />
       </g>

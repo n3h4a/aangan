@@ -1,8 +1,9 @@
-<h1 align="center"><img src="docs/courtyard.svg" width="100%" alt="Aangan · A little time together"></h1>
+<h1 align="center"><img src="docs/courtyard.svg" width="100%" alt="Aangan · Home, a little closer."></h1>
 
 <p align="center"><strong>Share the everyday work of looking after ageing parents, even when you live apart.</strong></p>
 <p align="center">
   <a href="https://aangan-d38.pages.dev/demo/?start=family"><strong>Try the family demo</strong></a>　·　
+  <a href="https://aangan-d38.pages.dev/demo/?start=parent&amp;lang=hi">माँ बनकर देखें</a>　·　
   <a href="https://aangan-d38.pages.dev/join/">Family sign in</a>　·　
   <a href="docs/INSTALL.md">Install on a phone</a>　·　
   <a href="https://github.com/n3h4a/aangan/actions">Build checks</a>
@@ -19,6 +20,14 @@
 
 **For the family** · Pick up an open task, ask someone to take over or send a little love back to Ma. The journal keeps a record of what changed.
 
+## What would you ask on your next call?
+
+“What was the first thing you bought with your own money?”
+
+**Home** has a question for each day of the week. As a family member, tap **Plan a chat** to turn that idea into an editable plan. As Ma, try **Tell this story** to start an answer in English or Hindi. Only a saved note replaces the last check-in.
+
+Use **Family** to catch up with one person. Open **Journal** to find an update by author or keyword. **Plan** is where you can see the full day, including outstanding requests.
+
 ## Who’s calling Ma tonight?
 
 A group chat is a good place to ask. By evening the question can be buried under fifty messages. Did Kabir actually say yes? Does Ma know who will call?
@@ -27,7 +36,7 @@ In Aangan, **asking and accepting are separate steps**. Anaya stays responsible 
 
 | In the family demo | What to look for |
 | --- | --- |
-| Tap **Needs a hand** | Find the groceries nobody has claimed and any requests still waiting for a reply. |
+| Open **Plan → Needs a hand** | Find the groceries nobody has claimed and any requests still waiting for a reply. |
 | Tap **You** in the row of portraits | See Anaya’s two remaining tasks. Open the prescriptions and choose **Hand off**. |
 | Compare Riya and Kabir | Riya has finished her flowers errand. Kabir still has a cab to book. Ask either one. |
 | Switch profiles from the top menu | Accept as the person you asked. Check whose name appears beside the task. |
@@ -42,7 +51,7 @@ In Aangan, **asking and accepting are separate steps**. Anaya stays responsible 
 - **Spot a double booking.** As Anaya in a fresh demo, choose Add task → Book a ride. Set the time to 11 AM IST. Aangan flags the prescription pickup and offers to leave the ride unassigned. Repeating the title of an open errand also shows a warning.
 - **Find a promise.** Open Journal, choose Kabir and search for “cab”. The filters work together on the updates currently loaded for this household.
 
-<sub>Artwork inspired by Indian linocut prints and the striped edges of airmail envelopes. Set in Fraunces, DM Sans and Kalam.</sub>
+<sub>The courtyard and terrace are original vector illustrations. Set in Fraunces and DM Sans.</sub>
 
 ## Inside the project
 
