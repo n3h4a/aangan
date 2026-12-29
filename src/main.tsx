@@ -32,7 +32,7 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "@fontsource/kalam/latin-400.css";
 import "./style.css";
-import {Terrace} from "./Terrace";
+import { Terrace } from "./Terrace";
 import { coverage } from "./coverage";
 import { connected, useLive, type Live } from "./live";
 import { InstallGuide, OfflineNotice, useInstallation } from "./install";
@@ -135,27 +135,76 @@ function Updates({ items }: { items: Entry[] }) {
     </ol>
   );
 }
-function Postcard({author,day,actor,offline,love,plan,empty,locationName,when}:{
-author:Person; day:Day;actor:Helper;offline:boolean;love:()=>void;plan:()=>void;empty:boolean;locationName:string;when:string;
-}){
-const sent=day.hearts.includes(actor);
-const others=day.hearts.filter(name=>name!==actor);
-return <section className="postcard" aria-label="A moment from home">
-<Terrace/>
-<div className="letter">
-{empty?<><h2>A little time together</h2><p>Make a plan for a call or a cup of chai. The next family note will appear here.</p></>:<>
-<div className="byline"><Face name={author}/><div><b>From {author}</b><small>{locationName} · {when}</small></div></div>
-<blockquote dir="auto">{day.note}</blockquote>
-</>}
-<div className="respond">
-{!empty&&<button className="love" onClick={love} disabled={sent||offline}><Heart size={18} fill={sent?"currentColor":"none"}/>{sent?"Love sent":"Send love"}</button>}
-<button className="together" disabled={offline} onClick={plan}><CalendarDays size={17}/>Make time together</button>
-</div>
-{!empty&&others.length>0&&<small className="wishes">{others.join(", ")} sent love{sent?" too":""} ♥</small>}
-</div>
-</section>
+function Postcard({
+  author,
+  day,
+  actor,
+  offline,
+  love,
+  plan,
+  empty,
+  locationName,
+  when,
+}: {
+  author: Person;
+  day: Day;
+  actor: Helper;
+  offline: boolean;
+  love: () => void;
+  plan: () => void;
+  empty: boolean;
+  locationName: string;
+  when: string;
+}) {
+  const sent = day.hearts.includes(actor);
+  const others = day.hearts.filter((name) => name !== actor);
+  return (
+    <section className="postcard" aria-label="A moment from home">
+      <Terrace />
+      <div className="letter">
+        {empty ? (
+          <>
+            <h2>A little time together</h2>
+            <p>
+              Make a plan for a call or a cup of chai. The next family note will
+              appear here.
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="byline">
+              <Face name={author} />
+              <div>
+                <b>From {author}</b>
+                <small>
+                  {locationName} · {when}
+                </small>
+              </div>
+            </div>
+            <blockquote dir="auto">{day.note}</blockquote>
+          </>
+        )}
+        <div className="respond">
+          {!empty && (
+            <button className="love" onClick={love} disabled={sent || offline}>
+              <Heart size={18} fill={sent ? "currentColor" : "none"} />
+              {sent ? "Love sent" : "Send love"}
+            </button>
+          )}
+          <button className="together" disabled={offline} onClick={plan}>
+            <CalendarDays size={17} />
+            Make time together
+          </button>
+        </div>
+        {!empty && others.length > 0 && (
+          <small className="wishes">
+            {others.join(", ")} sent love{sent ? " too" : ""} ♥
+          </small>
+        )}
+      </div>
+    </section>
+  );
 }
-
 
 function Shared() {
   const live = useLive();
@@ -184,14 +233,25 @@ function Composer({
   tasks,
   save,
 }: {
-  together?:string;
+  together?: string;
   person: Helper;
   helpers: Helper[];
   tasks: Task[];
   save: (event: FormEvent<HTMLFormElement>) => void;
 }) {
-  const ideas=together?["Chai with "+together,"Video call with "+together,"Listen to music with "+together]:["Pick up groceries","Book a ride","Call home","Collect a prescription"];
-  const [title, rename] = useState(together?ideas[0]:"");
+  const ideas = together
+    ? [
+        "Chai with " + together,
+        "Video call with " + together,
+        "Listen to music with " + together,
+      ]
+    : [
+        "Pick up groceries",
+        "Book a ride",
+        "Call home",
+        "Collect a prescription",
+      ];
+  const [title, rename] = useState(together ? ideas[0] : "");
   const [time, schedule] = useState(clock);
   const [owner, assign] = useState(person);
   const clash =
@@ -209,7 +269,7 @@ function Composer({
   return (
     <form onSubmit={save}>
       <label>
-        What needs doing?
+        {together ? "What would you like to do?" : "What needs doing?"}
         <input
           autoFocus
           required
@@ -245,7 +305,7 @@ function Composer({
         />
       </label>
       <label>
-        Responsible person
+        {together ? "Who’s arranging it?" : "Responsible person"}
         <select
           name="owner"
           value={owner}
@@ -266,7 +326,9 @@ function Composer({
           </button>
         </div>
       )}
-      <button className="primary">{together?"Add to today’s plan":"Save task"}</button>
+      <button className="primary">
+        {together ? "Add to today’s plan" : "Save task"}
+      </button>
     </form>
   );
 }
@@ -715,15 +777,55 @@ function App({ live }: { live?: Live }) {
                   ))}
               </div>
             )}
-<div className="welcome">
-<h1>{L("Namaste, ","नमस्ते, ")}<i>{hi?hindiName(person):person}</i><span>.</span></h1>
-<div className="todayDate">{date}</div></div>
-{parent?<div className="parentWelcome"><Terrace/><div><h2>{L("How are you today?","आज आप कैसे हैं?")}</h2>
-{day.hearts.length>0&&<p aria-live="polite">♥ {day.hearts.map(who=>hi?hindiName(who):who).join(", ")} {L("sent love","ने प्यार भेजा")}</p>}</div></div>:
-<Postcard author={home?.author??"Ma"} offline={offline} day={day} actor={person} empty={!!home&&!home.noteId}
-locationName={home?.name??"Lucknow"} when={home?.noteDate?home.noteDate+" · "+pretty(day.stamp)+" IST":pretty(day.stamp)}
-plan={()=>setPopup("together")}
-love={()=>live?live.save("check-ins/"+home?.noteId+"/love",{}):log({hearts:[...day.hearts,person]},"sent love to Ma.","Love added to Ma’s note")}/>}
+            <div className="welcome">
+              <h1>
+                {L("Namaste, ", "नमस्ते, ")}
+                <i>{hi ? hindiName(person) : person}</i>
+                <span>.</span>
+              </h1>
+              <div className="todayDate">{date}</div>
+            </div>
+            {parent ? (
+              <div className="parentWelcome">
+                <Terrace />
+                <div>
+                  <h2>{L("How are you today?", "आज आप कैसे हैं?")}</h2>
+                  {day.hearts.length > 0 && (
+                    <p aria-live="polite">
+                      ♥{" "}
+                      {day.hearts
+                        .map((who) => (hi ? hindiName(who) : who))
+                        .join(", ")}{" "}
+                      {L("sent love", "ने प्यार भेजा")}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <Postcard
+                author={home?.author ?? "Ma"}
+                offline={offline}
+                day={day}
+                actor={person}
+                empty={!!home && !home.noteId}
+                locationName={home?.name ?? "Lucknow"}
+                when={
+                  home?.noteDate
+                    ? home.noteDate + " · " + pretty(day.stamp) + " IST"
+                    : pretty(day.stamp)
+                }
+                plan={() => setPopup("together")}
+                love={() =>
+                  live
+                    ? live.save("check-ins/" + home?.noteId + "/love", {})
+                    : log(
+                        { hearts: [...day.hearts, person] },
+                        "sent love to Ma.",
+                        "Love added to Ma’s note",
+                      )
+                }
+              />
+            )}
 
             {parent ? (
               <section className="parent">
@@ -917,7 +1019,6 @@ love={()=>live?live.save("check-ins/"+home?.noteId+"/love",{}):log({hearts:[...d
                   )}
                 </section>
                 <aside>
-
                   <section className="activity">
                     <div className="row spread">
                       <h3>Family updates</h3>
@@ -1189,10 +1290,26 @@ love={()=>live?live.save("check-ins/"+home?.noteId+"/love",{}):log({hearts:[...d
           )}
         </Modal>
       )}
-      {(popup === "new"||popup==="together") && (
-        <Modal blocked={blocked} title={popup==="together"?"Make time together":"Add a task"} onClose={close}>
- {popup==="together"&&<p>Choose a time today. This adds a shared plan, without placing a call.</p>}
-          <Composer together={popup==="together"?(home?home.author??"family":"Ma"):undefined}
+      {(popup === "new" || popup === "together") && (
+        <Modal
+          blocked={blocked}
+          title={popup === "together" ? "Make time together" : "Add a task"}
+          onClose={close}
+        >
+          {popup === "together" && (
+            <p>
+              Choose a time today. This adds a shared plan, without placing a
+              call.
+            </p>
+          )}
+          <Composer
+            together={
+              popup === "together"
+                ? home
+                  ? (home.author ?? "family")
+                  : "Ma"
+                : undefined
+            }
             person={person}
             helpers={available}
             tasks={tasks}

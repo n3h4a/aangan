@@ -1,4 +1,4 @@
-<h1 align="center"><img src="docs/courtyard.svg" width="100%" alt="Aangan · One courtyard, many cities"></h1>
+<h1 align="center"><img src="docs/courtyard.svg" width="100%" alt="Aangan · A little time together"></h1>
 
 <p align="center"><strong>Share the everyday work of looking after ageing parents, even when you live apart.</strong></p>
 <p align="center">
@@ -7,6 +7,17 @@
   <a href="docs/INSTALL.md">Install on a phone</a>　·　
   <a href="https://github.com/n3h4a/aangan/actions">Build checks</a>
 </p>
+
+## A morning in Lucknow
+
+> Had my chai on the terrace. The jasmine is blooming again!  
+> — Ma, 8:45 am
+
+[Open the family demo](https://aangan-d38.pages.dev/demo/?start=family) and tap **Send love**. Then choose **Make time together**. You can plan chai, a video call or music, or write your own idea. Pick a time and save it. Switch to Ma’s profile to see who sent love and when you’ll spend time together.
+
+**For Ma** · She can write a note, ask someone to call or simply say *मैं ठीक हूँ*. English and Hindi controls are a tap apart. Messages stay in the language she writes them in.
+
+**For the family** · Pick up an open task, ask someone to take over or send a little love back to Ma. The journal keeps a record of what changed.
 
 ## Who’s calling Ma tonight?
 
@@ -30,15 +41,6 @@ In Aangan, **asking and accepting are separate steps**. Anaya stays responsible 
 - **Share a note without typing.** Switch to Ma, choose हिन्दी, then संदेश लिखें. Pick a phrase and edit it before saving. Try asking for a call and switch back to Anaya to see the request above the plan.
 - **Spot a double booking.** As Anaya in a fresh demo, choose Add task → Book a ride. Set the time to 11 AM IST. Aangan flags the prescription pickup and offers to leave the ride unassigned. Repeating the title of an open errand also shows a warning.
 - **Find a promise.** Open Journal, choose Kabir and search for “cab”. The filters work together on the updates currently loaded for this household.
-
-## A morning in Lucknow
-
-> Had my chai on the terrace. The jasmine is blooming again!  
-> — Ma, 8:45 am
-
-**For Ma** · She can write a note, ask someone to call or simply say *मैं ठीक हूँ*. English and Hindi controls are a tap apart. Messages stay in the language she writes them in.
-
-**For the family** · Pick up an open task, ask someone to take over or send a little love back to Ma. The journal keeps a record of what changed.
 
 <sub>Artwork inspired by Indian linocut prints and the striped edges of airmail envelopes. Set in Fraunces, DM Sans and Kalam.</sub>
 

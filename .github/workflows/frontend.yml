@@ -53,10 +53,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Review formatting patch
-        run: |
-          npx prettier --write src tests api supabase/checks/*.ts *.ts
-          git diff --no-color -U0
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db
@@ -64,23 +60,6 @@ jobs:
       - run: npm run demo:api
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Inspect demo layouts
-        run: |
-          npm run preview -- --host 127.0.0.1 --port 4199 &
-          node --input-type=module <<'JS'
-          import {chromium} from '@playwright/test';
-          const browser=await chromium.launch();
-          const p=await browser.newPage();
-          for(const width of [390,1200]){
-            await p.setViewportSize({width,height:844});
-            await p.goto('http://127.0.0.1:4199/');
-            await p.getByText("Add task").waitFor();
-            await p.evaluate(()=>document.fonts.ready);
-            const data=(await p.screenshot({type:'jpeg',quality:68})).toString('base64');
-            for(const chunk of data.match(/.{1,2000}/g))console.log('SHOT'+width+' '+chunk);
-          }
-          await browser.close();
-          JS
       - run: npm test
       - name: Exercise Cloudflare Pages routing with fictional bindings
         env:

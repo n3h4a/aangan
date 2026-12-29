@@ -99,7 +99,14 @@ function project(s: Snapshot) {
     name: s.name,
     author: note && display(note.actor),
     noteId: note?.id,
-    noteDate:note&&new Date(note.at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"}),
+    noteDate:
+      note &&
+      new Date(note.at).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "Asia/Kolkata",
+      }),
     okay: note?.kind === "okay",
     unread: s.events.filter((e) => !e.read).map((e) => e.id),
     ids: s.events.map((e) => e.id),

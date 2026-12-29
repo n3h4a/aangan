@@ -69,6 +69,9 @@ if (origin.startsWith("https:")) {
       await page.setViewportSize({ width, height: 820 });
       assert.ok(await page.locator(".circle").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "All demo portraits fit at " + width);
     }
+    await page.getByRole("button", { name: "Make time together" }).click();
+    assert.equal(await page.getByLabel("What would you like to do?").inputValue(), "Chai with Ma");
+    await page.getByLabel("Close", { exact: true }).click();
     await page.getByRole("button", { name: "Add task" }).click();
     await page.getByRole("button", { name: "Book a ride", exact: true }).click();
     await page.getByLabel("Today’s time").fill("11:00");
