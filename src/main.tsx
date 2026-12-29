@@ -1,5 +1,10 @@
-import {ChatBar,OneMessage,FamilyUpdate,type RequestDraft} from "./ChatPlan";
-import {localTitle} from "./groupPlan";
+import {
+  ChatBar,
+  OneMessage,
+  FamilyUpdate,
+  type RequestDraft,
+} from "./ChatPlan";
+import { localTitle } from "./groupPlan";
 import { LetterBook, LetterDoor } from "./Letters";
 import { StoryCard } from "./StoryCard";
 import {
@@ -271,10 +276,14 @@ function Composer({
         "Collect a prescription",
       ];
   const [title, rename] = useState(
-    requestDraft?.title || suggestion || (together ? ideas[0].slice(0, 80) : ""),
+    requestDraft?.title ||
+      suggestion ||
+      (together ? ideas[0].slice(0, 80) : ""),
   );
-  const [time, schedule] = useState(() => requestDraft?requestDraft.time:atSix?"18:00":clock());
-  const [owner, assign] = useState(requestDraft?"":person);
+  const [time, schedule] = useState(() =>
+    requestDraft ? requestDraft.time : atSix ? "18:00" : clock(),
+  );
+  const [owner, assign] = useState(requestDraft ? "" : person);
   const clash =
     owner &&
     tasks.find(
@@ -290,7 +299,11 @@ function Composer({
   );
   return (
     <form onSubmit={save}>
- {requestDraft&&<p className="chatHint">Check the details for today. The original message has been discarded. Only save what everyone at home can see.</p>}
+      {requestDraft && (
+        <p className="chatHint">
+          The family sees the plan you save. Your message stays out.
+        </p>
+      )}
       <label>
         {together ? "What would you like to do?" : "What needs doing?"}
         <input
@@ -304,17 +317,19 @@ function Composer({
           onChange={(e) => rename(e.currentTarget.value)}
         />
       </label>
-      <div className="ideas">
-        {ideas.map((idea) => (
-          <button
-            type="button"
-            key={idea}
-            onClick={() => rename(idea.slice(0, 80))}
-          >
-            {idea}
-          </button>
-        ))}
-      </div>
+      {!requestDraft && (
+        <div className="ideas">
+          {ideas.map((idea) => (
+            <button
+              type="button"
+              key={idea}
+              onClick={() => rename(idea.slice(0, 80))}
+            >
+              {idea}
+            </button>
+          ))}
+        </div>
+      )}
       {duplicate && (
         <p className="caution" role="status">
           Already planned for {taskTime(duplicate)} IST ·{" "}
@@ -331,6 +346,9 @@ function Composer({
           onChange={(e) => schedule(e.currentTarget.value)}
         />
       </label>
+      {requestDraft && time && time < clock() && (
+        <p className="caution">That time has already passed today in India.</p>
+      )}
       <label>
         {together ? "Who’s arranging it?" : "Responsible person"}
         <select
@@ -344,12 +362,35 @@ function Composer({
           ))}
         </select>
       </label>
-      {requestDraft&&<div className="quickOwner">
- <button type="button" aria-pressed={owner===person} onClick={()=>assign(person)}>I’ll handle it</button>
- <button type="button" aria-pressed={!owner} onClick={()=>assign("")}>Ask the family</button>
- </div>}
- {owner&&owner!==person?<label key={owner} className="ownerConfirm"><input required type="checkbox"/>{owner} has already agreed to this.</label>:!owner?<p className="chatHint">Anyone in the family who helps can pick this up. It stays open until someone does.</p>:null}
- {clash && (
+      {requestDraft && (
+        <div className="quickOwner">
+          <button
+            type="button"
+            aria-pressed={owner === person}
+            onClick={() => assign(person)}
+          >
+            I’ll handle it
+          </button>
+          <button
+            type="button"
+            aria-pressed={!owner}
+            onClick={() => assign("")}
+          >
+            Ask the family
+          </button>
+        </div>
+      )}
+      {owner && owner !== person ? (
+        <label key={owner} className="ownerConfirm">
+          <input required type="checkbox" />
+          {owner} has already agreed to this.
+        </label>
+      ) : !owner ? (
+        <p className="chatHint">
+          This stays open until someone in your family takes it.
+        </p>
+      ) : null}
+      {clash && (
         <div className="caution" role="status">
           {owner} {clash.owner === owner ? "already has" : "has a request for"}{" "}
           “{clash.title}” at this time.{" "}
@@ -368,14 +409,19 @@ function App({ live }: { live?: Live }) {
   const home = live?.home;
   const [demoDay, setDay] = useState(() => (live ? initial : read()));
   const day = home?.day ?? demoDay;
-  const [chatLink]=useState(()=>!live&&location.hash==="#from-chat"&&new URLSearchParams(location.search).get("start")!=="parent");
- const [requestDraft,prepare]=useState<RequestDraft>();
+  const [chatLink] = useState(
+    () =>
+      !live &&
+      location.hash === "#from-chat" &&
+      new URLSearchParams(location.search).get("start") !== "parent",
+  );
+  const [requestDraft, prepare] = useState<RequestDraft>();
   const [openLetters] = useState(() => !live && location.hash === "#letters");
   const [chai, setChai] = useState(() => !live && location.hash === "#chai");
   useEffect(() => {
-    if (chai || openLetters||chatLink)
+    if (chai || openLetters || chatLink)
       history.replaceState(null, "", location.pathname + location.search);
-  }, [chai, openLetters,chatLink]);
+  }, [chai, openLetters, chatLink]);
   const startParent =
     !live && new URLSearchParams(location.search).get("start") === "parent";
   const [demoPerson, setPerson] = useState<Person>(
@@ -395,7 +441,7 @@ function App({ live }: { live?: Live }) {
     chooseView(next);
   }
   const [popup, setPopup] = useState<Popup>(
-    chai ? "together" : openLetters ? "letters" :chatLink?"chat": null,
+    chai ? "together" : openLetters ? "letters" : chatLink ? "chat" : null,
   );
   const [selected, select] = useState<Task>();
   const [draft, writeDraft] = useState("");
@@ -436,7 +482,14 @@ function App({ live }: { live?: Live }) {
     (a, b) => taskDay(a) - taskDay(b) || a.time.localeCompare(b.time),
   );
   const behind = tasks.some((t) => !t.done && taskDay(t) < taskDay());
-  const chatBar=<ChatBar disabled={offline} empty={!tasks.length} start={()=>setPopup("chat")} update={()=>setPopup("update")}/>;
+  const chatBar = (
+    <ChatBar
+      disabled={offline}
+      empty={!tasks.length}
+      start={() => setPopup("chat")}
+      update={() => setPopup("update")}
+    />
+  );
   const mine = tasks.filter((t) => t.owner === person && !t.done);
   const waiting = tasks.filter((t) => t.offer?.to === person);
   const open = tasks.filter((t) => !t.owner);
@@ -574,7 +627,7 @@ function App({ live }: { live?: Live }) {
       owner: (data.get("owner") as Helper) || null,
     };
     setView("All");
-    if (chai||requestDraft) {
+    if (chai || requestDraft) {
       setTab("Plan");
       window.scrollTo(0, 0);
     }
@@ -583,13 +636,16 @@ function App({ live }: { live?: Live }) {
       window.scrollTo(0, 0);
     }
     if (live) {
-      const saving=live.save("tasks", {
+      const saving = live.save("tasks", {
         title,
         time: task.time,
         owner: task.owner ? home?.idOf(task.owner) : null,
       });
-      const cycle=dialogCycle.current;
-      if(saving)void saving.then(ok=>{if(ok&&cycle===dialogCycle.current)close()});
+      const cycle = dialogCycle.current;
+      if (saving)
+        void saving.then((ok) => {
+          if (ok && cycle === dialogCycle.current) close();
+        });
       return;
     }
     log(
@@ -1110,8 +1166,24 @@ function App({ live }: { live?: Live }) {
                 {lists.All.map((t) => (
                   <div key={t.id} className="member">
                     <span>{taskTime(t, hi)}</span>
-                    <b>{localTitle(t,hi)}
-{t.offer&&t.owner&&<small className="underway">{L(t.owner+" still has this. Waiting for "+t.offer.to+" to say yes.", "अभी यह काम "+(live?t.owner:hindiName(t.owner))+" के ज़िम्मे है। "+(live?t.offer.to:hindiName(t.offer.to))+" का जवाब बाकी है।")}</small>}</b>
+                    <b>
+                      {localTitle(t, hi)}
+                      {t.offer && t.owner && (
+                        <small className="underway">
+                          {L(
+                            t.owner +
+                              " still has this. Waiting for " +
+                              t.offer.to +
+                              " to say yes.",
+                            "अभी यह काम " +
+                              (live ? t.owner : hindiName(t.owner)) +
+                              " के ज़िम्मे है। " +
+                              (live ? t.offer.to : hindiName(t.offer.to)) +
+                              " का जवाब बाकी है।",
+                          )}
+                        </small>
+                      )}
+                    </b>
                     <span>
                       {t.owner
                         ? hi
@@ -1572,8 +1644,14 @@ function App({ live }: { live?: Live }) {
                   L("I’ve had my lunch.", "मैंने खाना खा लिया है।"),
                   L("I’m back home.", "अब मैं घर पर हूँ।"),
                   L("Thinking of you all.", "आप सबकी याद आ रही है।"),
- L("I’ve eaten. What did you have?", "मैंने खा लिया। तुमने क्या खाया?"),
- L("Call when you’re free. No hurry.", "फ़ुर्सत मिले तो फ़ोन कर लेना। जल्दी नहीं है।"),
+                  L(
+                    "I’ve eaten. What did you have?",
+                    "मैंने खा लिया। तुमने क्या खाया?",
+                  ),
+                  L(
+                    "Call when you’re free. No hurry.",
+                    "फ़ुर्सत मिले तो फ़ोन कर लेना। जल्दी नहीं है।",
+                  ),
                 ].map((line) => (
                   <button
                     type="button"
@@ -1658,8 +1736,21 @@ function App({ live }: { live?: Live }) {
           )}
         </Modal>
       )}
-      {popup==="chat"&&<Modal title="From a message" blocked={blocked} onClose={close}><OneMessage review={draft=>{prepare(draft);setPopup("new")}}/></Modal>}
-      {popup==="update"&&<Modal title="Family update" onClose={close}><FamilyUpdate tasks={tasks} offline={offline}/></Modal>}
+      {popup === "chat" && (
+        <Modal title="From a message" blocked={blocked} onClose={close}>
+          <OneMessage
+            review={(draft) => {
+              prepare(draft);
+              setPopup("new");
+            }}
+          />
+        </Modal>
+      )}
+      {popup === "update" && (
+        <Modal title="Family update" onClose={close}>
+          <FamilyUpdate tasks={tasks} offline={offline} />
+        </Modal>
+      )}
       {(popup === "new" || popup === "together") && (
         <Modal
           blocked={blocked}
@@ -1678,7 +1769,7 @@ function App({ live }: { live?: Live }) {
               question stays here.
             </div>
           )}
-          {live?.notice&&<p role="alert">{live.notice}</p>}
+          {live?.notice && <p role="alert">{live.notice}</p>}
           <Composer
             requestDraft={requestDraft}
             atSix={chai}

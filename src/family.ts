@@ -57,7 +57,8 @@ const demoLetters: Letter[] = [
     at: morning,
     hearts: [],
     body: "Had my chai on the terrace. The jasmine is blooming again! Anaya, bring a dabba when you come. I made extra poha.",
-    hindi: "छत पर चाय पी। चमेली फिर खिल गई। अनाया, आते वक़्त डब्बा ले आना। पोहा ज़्यादा बन गया।",
+    hindi:
+      "छत पर चाय पी। चमेली फिर खिल गई। अनाया, आते वक़्त डब्बा ले आना। पोहा ज़्यादा बन गया।",
   },
   {
     id: "train",
