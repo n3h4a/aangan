@@ -551,10 +551,25 @@ button:enabled:is(.primary, .love, .miniAdd, .ideas button, .together):hover {
   margin: 6px 0 12px;
   color: inherit;
 }
-.conversation > button {
-  border-bottom: 1px solid #ffffff75;
-  min-height: 44px;
+.conversation .memoryPicker,.conversation .memoryActions{
+display:flex;align-items:center;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;
 }
+.memoryPicker{margin:6px 0 10px;border-top:1px solid #ffffff2e;padding-top:6px}
+.conversation .memoryPicker label{
+position:relative;display:inline-flex;align-items:center;gap:5px;min-height:44px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;margin:0;
+}
+.memoryPicker select{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;height:100%;color:#173830}
+.memoryPicker label:focus-within{outline:2px solid #ffe6ab;outline-offset:3px}
+.conversation .memoryActions{margin-top:20px}
+.conversation .memoryActions button:first-child{background:#fff1cf;color:#27392e;padding:0 16px;border-radius:30px}
+.conversation .memoryActions button:first-child:hover{background:#ffda8f}
+.conversation .memoryActions button+button{border-bottom:1px solid #ffffff66}
+.conversation .returnDaily,.conversation .translateStory,.conversation .memoryPicker button{font-size:15px}
+.conversation .returnDaily{margin-top:6px}
+.conversation p:lang(hi){line-height:1.55;letter-spacing:normal}
+.gentle{font-size:16px;line-height:1.45;color:#fff0cc;max-width:42ch}
+.memoryContext{background:#f7efe2;color:#3c3d2e;padding:16px;border-radius:14px;margin:12px 0 20px;font-size:15px;line-height:1.5}
+.memoryContext strong{display:block;font:500 21px/1.35 var(--serif);margin-bottom:8px}
 .conversation button:hover {
   color: #ffd88f;
 }

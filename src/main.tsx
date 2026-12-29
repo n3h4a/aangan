@@ -1,3 +1,4 @@
+import {StoryCard} from "./StoryCard";
 import {
   useState,
   useEffect,
@@ -238,7 +239,7 @@ function Composer({
   tasks,
   save,
 }: {
-  atSix:boolean;
+  atSix: boolean;
   suggestion: string;
   together?: string;
   person: Helper;
@@ -261,7 +262,7 @@ function Composer({
   const [title, rename] = useState(
     suggestion || (together ? ideas[0].slice(0, 80) : ""),
   );
-  const [time, schedule] = useState(()=>atSix?"18:00":clock());
+  const [time, schedule] = useState(() => (atSix ? "18:00" : clock()));
   const [owner, assign] = useState(person);
   const clash =
     owner &&
@@ -345,115 +346,21 @@ function Composer({
     </form>
   );
 }
-const questions = [
-  [
-    "What did the kitchen smell like when you came home from school?",
-    "स्कूल से लौटते समय रसोई से कैसी खुशबू आती थी?",
-    "Tell me about your favourite after-school snack",
-    "My favourite snack after school was ",
-    "स्कूल के बाद मुझे सबसे ज़्यादा पसंद था ",
-  ],
-  [
-    "Which song always makes you want to dance?",
-    "कौन सा गाना सुनकर आपका नाचने का मन करता है?",
-    "Play a favourite song together",
-    "A song I always dance to is ",
-    "एक गाना जिस पर मैं ज़रूर नाचती हूँ — ",
-  ],
-  [
-    "Who taught you to ride a bicycle?",
-    "आपको साइकिल चलाना किसने सिखाया?",
-    "Share a story about learning to cycle",
-    "I remember learning to ride a bicycle. ",
-    "साइकिल सीखने की एक याद — ",
-  ],
-  [
-    "What was the first thing you bought with your own money?",
-    "अपनी कमाई से आपने पहली बार क्या खरीदा था?",
-    "Talk about your first pay day",
-    "With my first earnings I bought ",
-    "अपनी पहली कमाई से मैंने खरीदा ",
-  ],
-  [
-    "Where did everyone gather on summer evenings?",
-    "गर्मी की शामों में सब कहाँ इकट्ठा होते थे?",
-    "Remember summer evenings together",
-    "On summer evenings we used to ",
-    "गर्मियों की शाम को हम ",
-  ],
-  [
-    "What would you grow if you had a whole garden?",
-    "अपना बगीचा होता तो आप क्या लगाते?",
-    "Plan a little garden together",
-    "In my dream garden I’d grow ",
-    "मेरे बगीचे में होगा ",
-  ],
-  [
-    "Which family recipe should we learn together?",
-    "हम साथ में कौन सी पारिवारिक रेसिपी सीखें?",
-    "Cook a family recipe together",
-    "Let’s cook this together — ",
-    "चलो साथ में बनाते हैं — ",
-  ],
-] as const;
-function StoryCard({
-  hi,
-  parent,
-  offline,
-  choose,
-}: {
-  hi: boolean;
-  parent: boolean;
-  offline: boolean;
-  choose: (text: string) => void;
-}) {
-  const [index, turn] = useState(
-    () => Math.floor((Date.now() + 19800000) / 86400000) % questions.length,
-  );
-  const q = questions[index];
-  return (
-    <section
-      className={"conversation tone" + (index % 3)}
-      aria-label={hi ? "यादों की बातें" : "Conversation starters"}
-    >
-      <div className="row spread">
-        <span className="kicker">
-          <BookOpen size={17} />
-          {hi
-            ? "यादों की बातें"
-            : parent
-              ? "Share a memory"
-              : "For your next call"}
-        </span>
-        <button
-          aria-label={hi ? "अगला सवाल" : "Another question"}
-          onClick={() => turn((index + 1) % questions.length)}
-        >
-          <RotateCcw size={18} />
-        </button>
-      </div>
-      <p aria-live="polite">{q[hi ? 1 : 0]}</p>
-      <button
-        disabled={offline}
-        onClick={() => choose(parent ? q[hi ? 4 : 3] : q[2])}
-      >
-        {hi ? "जवाब लिखें" : parent ? "Tell this story" : "Plan a chat"}
-        <ArrowRight size={17} />
-      </button>
-    </section>
-  );
-}
 function App({ live }: { live?: Live }) {
   const home = live?.home;
   const [demoDay, setDay] = useState(() => (live ? initial : read()));
   const day = home?.day ?? demoDay;
-  const [chai, setChai]=useState(()=>!live&&location.hash==="#chai");
-  useEffect(()=>{if(chai)history.replaceState(null,"",location.pathname+location.search)},[chai]);
+  const [chai, setChai] = useState(() => !live && location.hash === "#chai");
+  useEffect(() => {
+    if (chai)
+      history.replaceState(null, "", location.pathname + location.search);
+  }, [chai]);
   const startParent =
     !live && new URLSearchParams(location.search).get("start") === "parent";
   const [demoPerson, setPerson] = useState<Person>(
-    chai?"Kabir":startParent ? "Ma" : "Anaya",
+    chai ? "Kabir" : startParent ? "Ma" : "Anaya",
   );
+  const [reflection,reflect]=useState("");
   const [suggestion, suggest] = useState("");
   const [personFilter, pickPerson] = useState("");
   const person = home?.person ?? demoPerson;
@@ -465,7 +372,7 @@ function App({ live }: { live?: Live }) {
     focusOn(undefined);
     chooseView(next);
   }
-  const [popup, setPopup] = useState<Popup>(chai?"together":null);
+  const [popup, setPopup] = useState<Popup>(chai ? "together" : null);
   const [selected, select] = useState<Task>();
   const [draft, writeDraft] = useState("");
   const [query, search] = useState("");
@@ -562,6 +469,8 @@ function App({ live }: { live?: Live }) {
     }
   }, [message]);
   function close() {
+    reflect("");
+    writeDraft("");
     setChai(false);
     suggest("");
     setPopup(null);
@@ -633,7 +542,10 @@ function App({ live }: { live?: Live }) {
       owner: (data.get("owner") as Helper) || null,
     };
     setView("All");
-    if(chai){setTab("Plan");window.scrollTo(0,0)}
+    if (chai) {
+      setTab("Plan");
+      window.scrollTo(0, 0);
+    }
     if (tasks.filter((t) => !t.done).length >= 5) {
       setTab("Plan");
       window.scrollTo(0, 0);
@@ -973,7 +885,7 @@ function App({ live }: { live?: Live }) {
                         hi={false}
                         parent={false}
                         offline={offline}
-                        choose={(text) => {
+                        choose={(text,question) => {reflect(question);
                           suggest(text);
                           setPopup("together");
                         }}
@@ -1102,7 +1014,7 @@ function App({ live }: { live?: Live }) {
                   hi={hi}
                   parent={true}
                   offline={offline}
-                  choose={(text) => {
+                  choose={(text,question) => {reflect(question);
                     writeDraft(text);
                     setPopup("note");
                   }}
@@ -1493,6 +1405,7 @@ function App({ live }: { live?: Live }) {
           title={L("Note to family", "परिवार को संदेश")}
           onClose={close}
         >
+          {reflection&&<div className="memoryContext"><strong>{reflection}</strong>{L("Only your answer will be shared. Everyone in your household can read it once you save.","सहेजने पर घर के सभी सदस्य आपका जवाब पढ़ सकेंगे। सवाल नहीं भेजा जाएगा।")}</div>}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -1513,7 +1426,7 @@ function App({ live }: { live?: Live }) {
                 onChange={(e) => writeDraft(e.currentTarget.value)}
               />
             </label>
-            {!draft && (
+            {!draft && !reflection && (
               <div className="ideas">
                 {[
                   L("I’ve had my lunch.", "मैंने खाना खा लिया है।"),
@@ -1530,7 +1443,7 @@ function App({ live }: { live?: Live }) {
                 ))}
               </div>
             )}
-            <button className="primary">{L("Save note", "संदेश सहेजें")}</button>
+            <button className="primary" disabled={!!reflection&&(!draft.trim()||draft.trim()==="I remember"||draft.trim()==="मुझे याद है,")}>{L("Save note", "संदेश सहेजें")}</button>
           </form>
         </Modal>
       )}
@@ -1605,8 +1518,16 @@ function App({ live }: { live?: Live }) {
               call.
             </p>
           )}
-          <Composer atSix={chai}
-            suggestion={chai?"Chai call with Ma":popup === "together" ? suggestion : ""}
+          {reflection&&<div className="memoryContext"><strong>{reflection}</strong>Only the plan below is shared. The question stays here.</div>}
+          <Composer
+            atSix={chai}
+            suggestion={
+              chai
+                ? "Chai call with Ma"
+                : popup === "together"
+                  ? suggestion
+                  : ""
+            }
             together={
               popup === "together"
                 ? home

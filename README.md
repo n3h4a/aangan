@@ -9,12 +9,6 @@
   <a href="https://github.com/n3h4a/aangan/actions">Build checks</a>
 </p>
 
-## Through the courtyard doors
-
-[Play the opening scene](https://aangan-d38.pages.dev/join/). Open the doors, pet Mishti and watch Ma put down her newspaper to read Kabir’s message. Tap the heart to reply inside the story. These interactions are fictional and never send a message to another person.
-
-The scene works in English and Hindi. Pause, skip or replay it at any time. With reduced motion enabled it opens on the last frame. You can enter either demo without waiting for the story.
-
 ## A morning in Lucknow
 
 > Had my chai on the terrace. The jasmine is blooming again!  
@@ -30,7 +24,11 @@ The scene works in English and Hindi. Pause, skip or replay it at any time. With
 
 “What was the first thing you bought with your own money?”
 
-**Home** has a question for each day of the week. As a family member, tap **Plan a chat** to turn that idea into an editable plan. As Ma, try **Tell this story** to start an answer in English or Hindi. Only a saved note replaces the last check-in.
+**What was the first trip you took on your own?** Open Home together and you’ll see the same daily question in English or Hindi. Pick a topic or skip as often as you like. The 64 memories rotate at midnight in India. **Go deeper** opens 24 optional questions about things we often leave unasked, like when help starts to feel like taking over.
+
+**Plan a chat** keeps the question off the shared plan. **Tell this story** opens a draft. Saving shares the answer with the household and replaces the previous note. You can always close it and talk instead.
+
+[Visit the courtyard](https://aangan-d38.pages.dev/join/) to meet Mishti and watch Ma get a message from Kabir. **Plan the 6 pm call** opens an editable demo plan for the two of them.
 
 Use **Family** to catch up with one person. Open **Journal** to find an update by author or keyword. **Plan** is where you can see the full day, including outstanding requests.
 

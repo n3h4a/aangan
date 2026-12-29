@@ -64,7 +64,7 @@ jobs:
       - run: npm run demo:api
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Review story poses
+      - name: Review memory cards
         run: |
           node scripts/pages.mjs
           python3 -m http.server 4199 --directory pages-dist --bind 127.0.0.1 &
@@ -74,17 +74,17 @@ jobs:
           const p=await browser.newPage();
           p.on("pageerror",e=>console.log("Scene error",e.message));
           await p.route("**/health",r=>r.fulfill({json:{mode:"supabase"}}));
-          await p.setViewportSize({width:1200,height:820});
-          await p.goto('http://127.0.0.1:4199/join/');
-          await p.locator("#demo").waitFor();
-          await p.evaluate(()=>document.fonts.ready);
-          const start=Date.now();
-          for (const id of [43,67,95,125,145]){
-            await p.waitForTimeout(Math.max(0,id*100-(Date.now()-start)));
-            if(id===145)await p.setViewportSize({width:390,height:844});
-            const clip=id<125?{x:331,y:37,width:538,height:559}:undefined;
-            const data=(await p.screenshot({clip,type:'jpeg',quality:74})).toString('base64');
-            for(const chunk of data.match(/.{1,1800}/g))console.log('SHOT'+id+' '+chunk);
+          for(const id of [390,1100]){
+            await p.setViewportSize({width:id,height:850});
+            await p.goto('http://127.0.0.1:4199/demo/?start='+(id===390?'parent&lang=hi':'family'));
+            const card=p.locator('.conversation');
+            await card.waitFor({timeout:6000});
+            await p.evaluate(()=>document.fonts.ready);
+            for(const n of [id,id+1]){
+              if(n!==id)await card.locator('.memoryActions button').last().click();
+              const data=(await card.screenshot({type:'jpeg',quality:84})).toString('base64');
+              for(const chunk of data.match(/.{1,1800}/g))console.log('SHOT'+n+' '+chunk);
+            }
           }
           await browser.close();
           JS
