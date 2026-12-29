@@ -9,6 +9,22 @@
   <a href="https://github.com/n3h4a/aangan/actions">Build checks</a>
 </p>
 
+## “फ़ुर्सत मिले तो ज़रा ये फ़ोन देख लेना”
+
+[Ask for help as Ma in Hindi](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#help). Choose **फ़ोन या ऐप**, read the note and tap **घरवालों से पूछें**. Open the [family view](https://aangan-d38.pages.dev/demo/?start=family) in the same browser. Choose **I can help** and confirm a time. [Go back to Ma](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi) to see who said yes. The demo saves fictional changes in this browser. For different devices, use separate signed-in household accounts.
+
+You can ask for help with a phone, a ride, groceries, bills or a recharge. You can also ask for company on an errand or a little time to talk. The questions are ready to send in Hindi and English. There’s no need to put account numbers, addresses or private documents in a note.
+
+A request shows on Home for the current day in India, once per topic per parent. The note stays in the household’s letter history. A later check-in won’t clear an unanswered request from today’s board. An accepted task stays in the shared plan until someone completes it. If two relatives answer simultaneously, compare their commitments before acting. Someone has to open Aangan to see a request. For emergencies, use direct help.
+
+[Make a personal calendar reminder](https://aangan-d38.pages.dev/demo/?start=family#routine) for the next bill, grocery run or family call. Pick one date or twelve daily, weekly or monthly dates in India time. The preview shows the first date in your device’s time zone too. Import the optional calendar file once, then check your calendar’s alerts. Names and family messages stay out of the file. This does not create repeating shared tasks.
+
+### Why these requests?
+
+[Razorpay’s Fix My Itch](https://razorpay.com/m/fix-my-itch/) identifies coordinating care across cities as a problem for working families. [HelpAge India’s 2025 report](https://www.helpageindia.org/wp-content/uploads/2025/06/The-India-Intergenerational-Bonds-INBO-HelpAge-India-Report-2025.pdf#page=99) describes older people needing help with transport, phones, money and shopping. People also describe [hesitating to disturb their children](https://www.reddit.com/r/nri/comments/1t50k20/) and [coordinating bills and groceries from abroad](https://www.reddit.com/r/nri/comments/1kdyrs3/).
+
+These are starting points for design. The test for a family pilot is whether a parent can ask without help, see a real commitment and know whom to call if plans change.
+
 ## “Papa ke liye shaam 6 baje auto book kar dena”
 
 [Try that message](https://aangan-d38.pages.dev/demo/?start=family#from-chat). Choose the first example, review the 6 pm ride and tap **Save task**. It starts without an owner. Open the ride and choose **I’ll do it**. If work runs late, ask someone to take over. You stay responsible until they accept. Switch to Ma’s view to see what your family sees.

@@ -229,9 +229,15 @@ test("three signed-in dashboards converge after offline use and a lost write res
     );
     await parent.getByLabel("Close", { exact: true }).click();
     await expect(parent.getByRole("dialog")).toHaveCount(0);
-    await page.getByRole("dialog").getByRole("button",{name:"Close"}).click();
-    await parent.getByRole("button",{name:/Ask for a hand/}).click();
-    await parent.getByRole("dialog").getByText("A ride",{exact:true}).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Close" })
+      .click();
+    await parent.getByRole("button", { name: /Ask for a hand/ }).click();
+    await parent
+      .getByRole("dialog")
+      .getByText("A ride", { exact: true })
+      .click();
     await parent.getByRole("dialog").getByText("Ask my family").click();
     await page.locator(".helpBoard").getByText("I can help").click();
     await page.getByText("Confirm my time").click();
