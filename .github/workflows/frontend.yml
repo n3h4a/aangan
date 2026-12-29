@@ -55,7 +55,7 @@ jobs:
       - run: npm ci
       - name: Review formatting patch
         run: |
-          npx prettier --write api
+          npx prettier --write api src art/play.js
           git diff --no-color -U0
       - run: npm run lint
       - run: npm run test:api
@@ -82,16 +82,15 @@ jobs:
             const data=(await p.screenshot({clip,type:'jpeg',quality:58})).toString('base64');
             for(const chunk of data.match(/.{1,1800}/g))console.log('SHOT'+id+' '+chunk);
           }
-          await shot(10);
-          const clip={x:350,y:44,width:500,height:518};
-          await p.waitForTimeout(3900);
-          await shot(11,clip);
-          await p.waitForTimeout(2570);
-          await shot(12,clip);
-          await p.waitForTimeout(5400);
-          await shot(13);
-          await p.setViewportSize({width:390,height:840});
-          await shot(14);
+          await p.locator('#advance').click();
+          await p.locator('#advance').click();
+          await p.locator('#reply').click();
+          await p.setViewportSize({width:360,height:800});
+          await shot(15);
+          await p.goto('http://127.0.0.1:4199/demo/?start=family');
+          await p.locator('.mishti').waitFor();
+          await p.waitForTimeout(1200);
+          await shot(16);
           await browser.close();
           JS
       - run: npm test

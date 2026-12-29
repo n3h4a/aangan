@@ -9,6 +9,12 @@
   <a href="https://github.com/n3h4a/aangan/actions">Build checks</a>
 </p>
 
+## Through the courtyard doors
+
+[Play the opening scene](https://aangan-d38.pages.dev/join/). Open the doors, pet Mishti and watch Ma put down her newspaper to read Kabir’s message. Tap the heart to reply inside the story. These interactions are fictional and never send a message to another person.
+
+The scene works in English and Hindi. Pause, skip or replay it at any time. With reduced motion enabled it opens on the last frame. You can enter either demo without waiting for the story.
+
 ## A morning in Lucknow
 
 > Had my chai on the terrace. The jasmine is blooming again!  

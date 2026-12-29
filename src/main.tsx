@@ -31,6 +31,7 @@ import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/fraunces/wght-italic.css";
 import "./style.css";
+import { Mishti } from "./Mishti";
 import { Terrace } from "./Terrace";
 import { coverage } from "./coverage";
 import { connected, useLive, type Live } from "./live";
@@ -161,6 +162,7 @@ function Postcard({
     <section className="postcard" aria-label="A moment from home">
       <div className="panorama">
         <Terrace />
+        <Mishti loved={sent} />
       </div>
       <div className="letter">
         {empty ? (

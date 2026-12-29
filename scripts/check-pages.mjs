@@ -42,8 +42,26 @@ if (origin.startsWith("https:")) {
   try {
     const page = await browser.newPage();
     page.setDefaultTimeout(15000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(origin + "/join/");
     await page.getByLabel("Email").waitFor();
+    await page.locator("#reply").waitFor();
+    assert.equal(await page.locator("#doors").getAttribute("opacity"), "0");
+    assert.equal(await page.locator("#message").getAttribute("opacity"), "1");
+    await page.locator("#reply").click();
+    assert.match(await page.locator("#result").innerText(), /Love sent/);
+    await page.locator("#play").click();
+    await page.locator("#advance").click();
+    await page.locator("#play").click();
+    assert.match(await page.locator("#play").innerText(), /Play/);
+    const paused = await page.locator("#west").getAttribute("transform");
+    await wait(160);
+    assert.equal(await page.locator("#west").getAttribute("transform"), paused);
+    await page.locator("#advance").click();
+    await page.locator("#reply").waitFor();
+    await page.locator("#pet").click();
+    await page.locator("#reply").click();
+    console.log("Courtyard motion preference, replay, pause, skip and reply passed");
     for (const width of [320, 390, 461, 710, 1024, 1440]) {
       await page.setViewportSize({ width, height: 820 });
       for (const language of ["हिन्दी", "English"]) {
