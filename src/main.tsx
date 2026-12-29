@@ -192,6 +192,27 @@ function Shared() {
     );
   return <App live={live} />;
 }
+function Composer({person,helpers,tasks,save}:{person:Helper;helpers:Helper[];tasks:Task[];save:(event:FormEvent<HTMLFormElement>)=>void}){
+ const [title,rename]=useState("");
+ const [time,schedule]=useState(clock);
+ const [owner,assign]=useState(person);
+ const clash=owner&&tasks.find(t=>!t.done&&t.time===time&&(t.owner===owner||t.offer?.to===owner));
+ const duplicate=tasks.find(t=>!t.done&&t.title.trim().toLowerCase()===title.trim().toLowerCase());
+ return <form onSubmit={save}>
+ <label>What needs doing?
+ <input autoFocus required name="title" maxLength={80} pattern=".*\S.*" placeholder="e.g. Pick up Ma’s glasses" value={title} onChange={e=>rename(e.currentTarget.value)}/>
+ </label>
+ <div className="ideas">{["Pick up groceries","Book a ride","Call home","Collect a prescription"].map(idea=><button type="button" key={idea} onClick={()=>rename(idea)}>{idea}</button>)}</div>
+ {duplicate&&<p className="caution" role="status">Already planned for {pretty(duplicate.time)} IST · {duplicate.owner||"Unassigned"}. Save only if you need another.</p>}
+ <label>Today’s time (IST)<input name="time" required type="time" value={time} onChange={e=>schedule(e.currentTarget.value)}/></label>
+ <label>Responsible person<select name="owner" value={owner} onChange={e=>assign(e.currentTarget.value)}>
+ <option value="">Unassigned</option>
+ {helpers.map(p=><option key={p}>{p}</option>)}
+ </select></label>
+ {clash&&<div className="caution" role="status">{owner} {clash.owner===owner?"already has":"has a request for"} “{clash.title}” at this time. <button type="button" className="link" onClick={()=>assign("")}>Leave unassigned</button></div>}
+ <button className="primary">Save task</button>
+ </form>
+}
 function App({ live }: { live?: Live }) {
   const home = live?.home;
   const [demoDay, setDay] = useState(() => (live ? initial : read()));
@@ -208,6 +229,9 @@ function App({ live }: { live?: Live }) {
   }
   const [popup, setPopup] = useState<Popup>(null);
   const [selected, select] = useState<Task>();
+  const [query, search]=useState("");
+  const [writer, filterWriter]=useState("");
+  const entries=day.entries.filter(e=>(!writer||e.who===writer)&&(e.who+" "+e.text).toLowerCase().includes(query.trim().toLowerCase()));
   const [hindi, lang] = useState(false);
   const [warn, setWarn] = useState(false);
   const [message, setMessage] = useState("");
@@ -246,7 +270,7 @@ function App({ live }: { live?: Live }) {
       setMessage("This task changed. Please review the latest plan.");
     }
   }, [stale, popup]);
-  const lists = { All: tasks, Mine: mine, Unassigned: open, Done: done };
+  const lists = { All: [...tasks.filter(t=>!t.done),...done], Mine: mine, Unassigned: open, Done: done };
   const circle = coverage(tasks, available);
   const gaps = tasks.filter((t) => !t.done && (!t.owner || t.offer));
   const member =
@@ -291,7 +315,7 @@ function App({ live }: { live?: Live }) {
     setPopup(next);
   }
   function switchTo(who: Person) {
-    setPerson(who);
+    search("");filterWriter("");setPerson(who);
     setTab("Today");
     setView("All");
     close();
@@ -450,11 +474,11 @@ function App({ live }: { live?: Live }) {
           </button>
         ) : (
           <button
-            className="tick"
+            className="tick passive"
             aria-label={"Details for " + t.title}
             onClick={() => show(t)}
           >
-            <span>{t.done && <Check size={15} />}</span>
+            {t.done?<span><Check size={15}/></span>:t.owner?<Clock3 size={19}/>:<Plus size={20}/>}
           </button>
         )}
         <button className="detail" onClick={() => show(t)}>
@@ -594,7 +618,8 @@ function App({ live }: { live?: Live }) {
         )}
         {tab === "Today" && (
           <>
-            <section className="scene">
+            {!parent && <div className="priority">{alerts}</div>}
+            <section className={parent?"scene":"scene compact"}>
               <div className="intro">
                 <div className="date">
                   <CalendarDays size={16} />
@@ -651,7 +676,7 @@ function App({ live }: { live?: Live }) {
                   </button>
                 </fieldset>
                 {request && (
-                  <p aria-live="polite">
+                  <p className="callReceipt" aria-live="polite"><Phone size={20}/> <span>
                     {request.owner
                       ? L(
                           request.owner + " will call you.",
@@ -661,7 +686,7 @@ function App({ live }: { live?: Live }) {
                           "Your call request is waiting for someone to take it.",
                           "आपके फ़ोन के अनुरोध की पुष्टि अभी बाकी है।",
                         )}
-                  </p>
+                  </span></p>
                 )}
                 {day.note && (
                   <p>
@@ -684,7 +709,8 @@ function App({ live }: { live?: Live }) {
                   </p>
                 )}
                 <h2>{L("Today’s plan", "आज की योजना")}</h2>
-                {tasks.map((t) => (
+                {!tasks.length&&<p>{L("No plans yet today.","आज अभी कोई काम नहीं है।")}</p>}
+                {lists.All.map((t) => (
                   <div key={t.id} className="member">
                     <span>{pretty(t.time)}</span>
                     <b>{hi ? t.hindi || t.title : t.title}</b>
@@ -776,30 +802,7 @@ function App({ live }: { live?: Live }) {
                       </button>
                     ))}
                   </div>
-                  {waiting.map((t) => (
-                    <button
-                      className="alert"
-                      key={t.id}
-                      onClick={() => show(t)}
-                    >
-                      <ArrowLeftRight size={18} />
-                      {t.owner} asked you to take over “{t.title}”
-                      <ChevronRight />
-                    </button>
-                  ))}
-                  {calls
-                    .filter((c) => !c.owner)
-                    .map((c) => (
-                      <button
-                        key={c.id}
-                        className="alert"
-                        onClick={() => show(c)}
-                      >
-                        <Phone />
-                        {c.requestedBy ?? "Ma"} asked for a call{" "}
-                        <ChevronRight />
-                      </button>
-                    ))}
+
                   {(member || focus === "gaps") && (
                     <div className="scope" role="status">
                       <span>
@@ -902,11 +905,15 @@ function App({ live }: { live?: Live }) {
             <p>
               {home?.name ?? "Recent activity in this demo"} · Times in India
             </p>
-            {day.entries.length ? (
-              <Updates items={day.entries} />
-            ) : (
-              <p>Notes and changes to the plan will appear here.</p>
-            )}
+<div className="journalTools">
+  <input type="search" placeholder="Search family updates" aria-label="Search family updates" value={query} onChange={e=>search(e.currentTarget.value)}/>
+  <select aria-label="Updates by" value={writer} onChange={e=>filterWriter(e.currentTarget.value)}>
+    <option value="">Everyone</option>
+    {[...new Set(day.entries.map(e=>e.who))].map(w=><option key={w}>{w}</option>)}
+  </select>
+  {(writer||query)&& <button className="link" onClick={()=>{search("");filterWriter("")}}>Clear filters</button>}
+</div>
+{entries.length?<Updates items={entries}/>:<p role="status">{day.entries.length?"No matching updates. Try another name or word.":"Notes and changes to the plan will appear here."}</p>}
           </section>
         )}
         <footer className="row spread">
@@ -1073,33 +1080,7 @@ function App({ live }: { live?: Live }) {
       )}
       {popup === "new" && (
         <Modal blocked={blocked} title="Add a task" onClose={close}>
-          <form onSubmit={add}>
-            <label>
-              What needs doing?
-              <input
-                autoFocus
-                required
-                name="title"
-                maxLength={80}
-                pattern=".*\S.*"
-                placeholder="e.g. Pick up Ma’s glasses"
-              />
-            </label>
-            <label>
-              Today’s time (IST)
-              <input name="time" required type="time" defaultValue="16:00" />
-            </label>
-            <label>
-              Responsible person
-              <select name="owner" defaultValue={person}>
-                <option value="">Unassigned</option>
-                {available.map((p) => (
-                  <option key={p}>{p}</option>
-                ))}
-              </select>
-            </label>
-            <button className="primary">Save task</button>
-          </form>
+<Composer person={person} helpers={available} tasks={tasks} save={add}/>
         </Modal>
       )}
       {popup === "task" && chosen && (

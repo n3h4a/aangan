@@ -109,3 +109,24 @@ test("the family can look for gaps and choose a backup", async ({ page }) => {
   await expect(page.locator(".task")).toHaveCount(2);
   await expect(page.locator(".task").first()).toContainText("Awaiting Riya");
 });
+
+test("task planning warns about conflicts and repeated errands",async({page})=>{
+ await page.goto("/");
+ await page.getByText("Add task").click();
+ await page.getByText("Book a ride",{exact:true}).click();
+ await expect(page.getByLabel("What needs doing?")).toHaveValue("Book a ride");
+ await page.getByLabel("Today’s time").fill("11:00");
+ await page.getByText("Leave unassigned").click();
+ await expect(page.getByLabel("Responsible person")).toHaveValue("");
+ await page.getByLabel("What needs doing?").fill("Pick up the prescriptions");
+ await expect(page.getByText(/Already planned for/)).toBeVisible();
+});
+test("find a family update by author and keyword",async({page})=>{
+ await page.goto("/");
+ await page.getByRole("button",{name:"Journal",exact:true}).click();
+ await page.getByLabel("Updates by").selectOption("Kabir");
+ await page.getByLabel("Search family updates").fill("flowers");
+ await expect(page.getByText(/No matching/)).toBeVisible();
+ await page.getByText("Clear filters").click();
+ await expect(page.locator(".events li")).toHaveCount(3);
+});
