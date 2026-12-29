@@ -111,6 +111,7 @@ console.log("Pages routing, assets and private API checks passed");
     assert.equal(await page.getByLabel("Responsible person").inputValue(), "");
     await page.getByLabel("Close", { exact: true }).click();
     await page.getByRole("button", { name: "Plan", exact: true }).click();
+    await page.locator(".circle").waitFor();
     for (const width of [320, 390, 620]) {
       await page.setViewportSize({ width, height: 820 });
       assert.ok(await page.locator(".circle").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "All demo portraits fit at " + width);

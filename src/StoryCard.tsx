@@ -38,7 +38,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
   const [step, turn] = useState(0);
   const [extra, skip] = useState(0);
   const [translate, toggle] = useState(false);
-  const L=translator(hi);
+  const L = translator(hi);
   const lang = hi || translate ? 1 : 0;
   const pool =
     filter === -1 ? daily : daily.filter((item) => item.group === filter);
@@ -85,7 +85,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
       <div className="row spread">
         <span className="kicker">
           <BookOpen size={17} />
-          {parent ? L("shareMemory"):"For your next call"}
+          {parent ? L("shareMemory") : "For your next call"}
         </span>
         {!parent && (
           <button
@@ -136,12 +136,14 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
       </p>
       {deep && (
         <div className="gentle">
-          {parent ? L("gentlePrompt") : "Ask first, “Is now a good time?” It’s okay to just listen."}
+          {parent
+            ? L("gentlePrompt")
+            : "Ask first, “Is now a good time?” It’s okay to just listen."}
         </div>
       )}
       <div className="memoryActions">
         <button disabled={offline} onClick={begin}>
-          {parent?L("tellStory"):"Plan a chat"}
+          {parent ? L("tellStory") : "Plan a chat"}
           <ArrowRight size={17} />
         </button>
         <button onClick={() => setDeep(!deep)}>

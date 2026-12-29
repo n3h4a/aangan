@@ -1,5 +1,5 @@
-import en from "./en.json";
-import hi from "./hi.json";
+import en from "./en.json" with { type: "json" };
+import hi from "./hi.json" with { type: "json" };
 
 type Message = keyof typeof en;
 export type Translate = (

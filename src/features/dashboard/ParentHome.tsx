@@ -136,7 +136,11 @@ export function ParentHome({
             )}
           </b>
           <span>
-            {t.owner ? (hi && !live ? hindiName(t.owner) : t.owner) : L("unassigned")}
+            {t.owner
+              ? hi && !live
+                ? hindiName(t.owner)
+                : t.owner
+              : L("unassigned")}
             {t.done ? " ✓" : ""}
           </span>
         </div>

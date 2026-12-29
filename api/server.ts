@@ -9,7 +9,10 @@ import { readFile } from "node:fs/promises";
 
 const pages = new Map([
   ["/join/", ["./join.html", "text/html; charset=utf-8"]],
-  ["/join/access.js", ["../src/locales/access.js", "text/javascript; charset=utf-8"]],
+  [
+    "/join/access.js",
+    ["../src/locales/access.js", "text/javascript; charset=utf-8"],
+  ],
   ["/join/app.js", ["./join.js", "text/javascript; charset=utf-8"]],
   ["/join/style.css", ["./join.css", "text/css"]],
   ["/join/sun.svg", ["../public/sun.svg", "image/svg+xml"]],

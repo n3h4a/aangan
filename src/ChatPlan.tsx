@@ -101,7 +101,7 @@ export function FamilyUpdate({
 }) {
   const [picked, set] = useState<string[]>([]);
   const [hi, hindi] = useState(false);
-  const L=translator(hi);
+  const L = translator(hi);
   const [status, tell] = useState("");
   const [stamp, refresh] = useState(() => Date.now());
   const token = (t: Task) =>
@@ -187,9 +187,7 @@ export function FamilyUpdate({
               {localTitle(t, hi)}
               <small>
                 {taskTime(t, hi)} ·{" "}
-                {t.done
-                  ? L("done")
-                  : t.owner || L("stillOpen")}
+                {t.done ? L("done") : t.owner || L("stillOpen")}
               </small>
             </span>
           </label>

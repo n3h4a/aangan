@@ -4,8 +4,8 @@ import { routeFor } from "../src/app/router";
 import { initialPopup } from "../src/app/dialogs";
 import { readTask, readNote } from "../src/lib/forms";
 import { translator } from "../src/locales";
-import english from "../src/locales/en.json";
-import hindi from "../src/locales/hi.json";
+import english from "../src/locales/en.json" with { type: "json" };
+import hindi from "../src/locales/hi.json" with { type: "json" };
 
 test("language catalogs have identical keys and named values", () => {
   expect(Object.keys(hindi).sort()).toEqual(Object.keys(english).sort());

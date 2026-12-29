@@ -53,10 +53,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Check formatting for the feature split
-        run: |
-          npx prettier --write src tests api *.ts
-          git diff -U0 -- src tests api '*.ts'
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db
@@ -64,7 +60,6 @@ jobs:
       - run: npm run demo:api
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm test
       - name: Exercise Cloudflare Pages routing with fictional bindings
         env:
           WRANGLER_SEND_METRICS: "false"
@@ -75,6 +70,8 @@ jobs:
           pid=$!
           trap 'kill "$pid" || true' EXIT
           node scripts/check-pages.mjs
+      - run: npm test
+        if: success() || failure()
       - name: Check configured live preview
         if: github.ref == 'refs/heads/phase-18-preview'
         env:

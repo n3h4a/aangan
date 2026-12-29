@@ -4,7 +4,9 @@ let mode;
 const params = new URLSearchParams(location.search);
 const entryRoute = params.get("access");
 const requestedView = params.get("view");
-const destination = ["home", "plan", "memories", "family", "settings"].includes(requestedView)
+const destination = ["home", "plan", "memories", "family", "settings"].includes(
+  requestedView,
+)
   ? "/app/#/" + requestedView
   : "/app/";
 const invitation = location.hash.slice(1);
@@ -13,10 +15,9 @@ window.addEventListener("hashchange", () => location.reload());
 
 let hindi = false;
 function accessText(key) {
- return accessCopy[key][hindi ? 1 : 0];
+  return accessCopy[key][hindi ? 1 : 0];
 }
 function translateLogin() {
-
   document.documentElement.lang = accessText("languageCode");
   el("language").textContent = accessText("languageToggle");
   el("jump").textContent = accessText("jump");
@@ -25,9 +26,9 @@ function translateLogin() {
   el("guideTitle").textContent = accessText("guide");
   el("steps").replaceChildren(
     ...[
-      ["08:45",accessText("example0845")],
-      ["11:00",accessText("example1100")],
-      ["19:00",accessText("example1900")],
+      ["08:45", accessText("example0845")],
+      ["11:00", accessText("example1100")],
+      ["19:00", accessText("example1900")],
     ].map(([time, text]) => {
       const item = document.createElement("li");
       const clock = document.createElement("time");
@@ -42,13 +43,11 @@ function translateLogin() {
     el("headline").replaceChildren(accessText("titleStart"), end);
     el("promise").textContent = accessText("promise");
   }
-  if (el("demo"))
-    el("demo").textContent = accessText("familyDemo");
+  if (el("demo")) el("demo").textContent = accessText("familyDemo");
   if (el("parentDemo")) {
     el("parentDemo").textContent = accessText("parentDemo");
     el("parentDemo").href = "/demo/?start=parent" + (hindi ? "&lang=hi" : "");
-    if (!el("courtyard"))
-      el("sample").textContent = accessText("sample");
+    if (!el("courtyard")) el("sample").textContent = accessText("sample");
   }
   el("who").textContent = accessText("access");
   el("welcome").textContent = accessText("welcome");
@@ -59,9 +58,7 @@ function translateLogin() {
   el("secretLabel").textContent = accessText("password");
   el("enter").textContent = accessText("signIn");
   el("reveal").textContent =
-    el("secret").type === "password"
-      ? accessText("show")
-      : accessText("hide");
+    el("secret").type === "password" ? accessText("show") : accessText("hide");
   el("help").textContent = accessText("help");
   el("answer").textContent = accessText("answer");
   document.querySelector("footer").textContent = accessText("footer");
@@ -109,7 +106,8 @@ function login() {
   if (mode === "supabase") {
     translateLogin();
     if (entryRoute === "signup") el("help").closest("details").open = true;
-    if (invitation || entryRoute === "login" || entryRoute === "signup") showAccess();
+    if (invitation || entryRoute === "login" || entryRoute === "signup")
+      showAccess();
     el("reveal").onclick = () => {
       const field = el("secret");
       field.type = field.type === "password" ? "text" : "password";
@@ -131,8 +129,7 @@ async function api(path, method = "GET", data) {
   const body = await response.json();
   if (current !== session) throw Error("Sign in again.");
   if (response.status === 401) {
-    if (!current && el("secret"))
-      throw Error(accessText("badLogin"));
+    if (!current && el("secret")) throw Error(accessText("badLogin"));
     login();
     throw Error(
       current

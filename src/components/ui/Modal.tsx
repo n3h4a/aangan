@@ -18,7 +18,8 @@ export function Modal({
     d.showModal();
     return () => {
       d.close();
-      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({preventScroll:true});
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus({ preventScroll: true });
     };
   }, []);
   return (
