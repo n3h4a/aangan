@@ -96,8 +96,9 @@ test("service worker never caches journal, API, or query data", async ({
   });
   expect(paths).toContain("/index.html");
   expect(paths).toContain("/terrace.webp");
+  expect(paths).toContain("/window.svg");
   for (const path of paths)
     expect(path).toMatch(
-      /^\/(index\.html|manifest\.webmanifest|sun\.svg|courtyard\.svg|icon-\d+\.png|(?:paper|terrace|family)\.webp|assets\/[\w.-]+\.(?:js|css|woff2))$/,
+      /^\/(index\.html|manifest\.webmanifest|sun\.svg|courtyard\.svg|window\.svg|icon-\d+\.png|(?:paper|terrace|family)\.webp|assets\/[\w.-]+\.(?:js|css|woff2))$/,
     );
 });
