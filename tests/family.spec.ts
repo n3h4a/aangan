@@ -132,14 +132,16 @@ test("find a family update by author and keyword", async ({ page }) => {
   await page.getByText("Clear filters").click();
   await expect(page.locator(".events li")).toHaveCount(3);
 });
-test("a parent can choose and edit a Hindi note before sharing", async({page})=>{
-await page.goto("/");
-await switchTo(page,"Ma");
-await page.getByText("हिन्दी").click();
-await page.getByText("संदेश लिखें").click();
-await page.getByText("अब मैं घर पर हूँ।").click();
-await expect(page.locator("textarea")).toHaveValue("अब मैं घर पर हूँ।");
-await page.getByText("संदेश सहेजें").click();
-await switchTo(page,"Anaya");
-await expect(page.locator(".postcard")).toContainText("अब मैं घर पर हूँ।")
+test("a parent can choose and edit a Hindi note before sharing", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await switchTo(page, "Ma");
+  await page.getByText("हिन्दी").click();
+  await page.getByText("संदेश लिखें").click();
+  await page.getByText("अब मैं घर पर हूँ।").click();
+  await expect(page.locator("textarea")).toHaveValue("अब मैं घर पर हूँ।");
+  await page.getByText("संदेश सहेजें").click();
+  await switchTo(page, "अनाया");
+  await expect(page.locator(".postcard")).toContainText("अब मैं घर पर हूँ।");
 });

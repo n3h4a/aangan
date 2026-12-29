@@ -1547,3 +1547,47 @@ button.primary:hover,
     padding: 13px 0;
   }
 }
+.owner:has(.take) {
+  width: auto;
+}
+.take {
+  padding: 7px 10px;
+  background: #ffe5c6;
+  color: #75311c;
+  border-radius: 18px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+@media (max-width: 620px) {
+  .circle {
+    gap: 3px;
+  }
+  .circle button {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1 0 51px;
+    padding: 6px 2px;
+    min-width: 0;
+  }
+  .circle button:first-child {
+    flex-basis: 105px;
+  }
+  .circle b,
+  .circle small {
+    align-self: center;
+    font-size: 12px;
+    max-width: 100%;
+  }
+  .circle .face,
+  .circle .life {
+    margin-bottom: 5px;
+  }
+  .detail {
+    gap: 7px;
+  }
+  .take {
+    font-size: 12px;
+    padding: 6px;
+  }
+}

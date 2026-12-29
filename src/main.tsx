@@ -303,7 +303,7 @@ function App({ live }: { live?: Live }) {
   }
   const [popup, setPopup] = useState<Popup>(null);
   const [selected, select] = useState<Task>();
-  const [draft,writeDraft]=useState("");
+  const [draft, writeDraft] = useState("");
   const [query, search] = useState("");
   const [writer, filterWriter] = useState("");
   const entries = day.entries.filter(
@@ -571,7 +571,7 @@ function App({ live }: { live?: Live }) {
             ) : t.owner ? (
               <Clock3 size={19} />
             ) : (
-              <Plus size={20} />
+              <CircleDashed size={20} />
             )}
           </button>
         )}
@@ -606,10 +606,7 @@ function App({ live }: { live?: Live }) {
                 {own ? "You" : t.owner}
               </>
             ) : (
-              <>
-                <CircleDashed size={22} />
-                Open
-              </>
+              <b className="take">Take task</b>
             )}
           </span>
           <ChevronRight className="go" size={18} />
@@ -712,30 +709,30 @@ function App({ live }: { live?: Live }) {
         )}
         {tab === "Today" && (
           <>
-            {!parent && <div className="priority">                  {waiting.map((t) => (
+            {!parent && (
+              <div className="priority">
+                {" "}
+                {waiting.map((t) => (
+                  <button className="alert" key={t.id} onClick={() => show(t)}>
+                    <ArrowLeftRight size={18} />
+                    {t.owner} asked you to take over “{t.title}”
+                    <ChevronRight />
+                  </button>
+                ))}
+                {calls
+                  .filter((c) => !c.owner)
+                  .map((c) => (
                     <button
+                      key={c.id}
                       className="alert"
-                      key={t.id}
-                      onClick={() => show(t)}
+                      onClick={() => show(c)}
                     >
-                      <ArrowLeftRight size={18} />
-                      {t.owner} asked you to take over “{t.title}”
-                      <ChevronRight />
+                      <Phone />
+                      {c.requestedBy ?? "Ma"} asked for a call <ChevronRight />
                     </button>
                   ))}
-                  {calls
-                    .filter((c) => !c.owner)
-                    .map((c) => (
-                      <button
-                        key={c.id}
-                        className="alert"
-                        onClick={() => show(c)}
-                      >
-                        <Phone />
-                        {c.requestedBy ?? "Ma"} asked for a call{" "}
-                        <ChevronRight />
-                      </button>
-                    ))}</div>}
+              </div>
+            )}
             <section className={parent ? "scene" : "scene compact"}>
               <div className="intro">
                 <div className="date">
@@ -787,7 +784,13 @@ function App({ live }: { live?: Live }) {
                       ? L("Cancel call request", "अनुरोध रद्द करें")
                       : L("Please call me", "मुझे फ़ोन करें")}
                   </button>
-                  <button className="outline" onClick={() => {writeDraft("");setPopup("note")}}>
+                  <button
+                    className="outline"
+                    onClick={() => {
+                      writeDraft("");
+                      setPopup("note");
+                    }}
+                  >
                     <PenLine />
                     {L("Write a note", "संदेश लिखें")}
                   </button>
@@ -1165,9 +1168,32 @@ function App({ live }: { live?: Live }) {
           >
             <label>
               {L("Replaces your previous note", "पुराने संदेश की जगह दिखेगा")}
-              <textarea required name="note" maxLength={140} rows={4} value={draft} onChange={e=>writeDraft(e.currentTarget.value)}/>
+              <textarea
+                required
+                name="note"
+                maxLength={140}
+                rows={4}
+                value={draft}
+                onChange={(e) => writeDraft(e.currentTarget.value)}
+              />
             </label>
-            {!draft&&<div className="ideas">{[L("I’ve had my lunch.", "मैंने खाना खा लिया है।"),L("I’m back home.", "अब मैं घर पर हूँ।"),L("Thinking of you all.", "आप सबकी याद आ रही है।")].map(line=><button type="button" key={line} onClick={()=>writeDraft(line)}>{line}</button>)}</div>}
+            {!draft && (
+              <div className="ideas">
+                {[
+                  L("I’ve had my lunch.", "मैंने खाना खा लिया है।"),
+                  L("I’m back home.", "अब मैं घर पर हूँ।"),
+                  L("Thinking of you all.", "आप सबकी याद आ रही है।"),
+                ].map((line) => (
+                  <button
+                    type="button"
+                    key={line}
+                    onClick={() => writeDraft(line)}
+                  >
+                    {line}
+                  </button>
+                ))}
+              </div>
+            )}
             <button className="primary">{L("Save note", "संदेश सहेजें")}</button>
           </form>
         </Modal>

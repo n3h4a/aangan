@@ -25,6 +25,12 @@ In Aangan, **asking and accepting are separate steps**. Anaya stays responsible 
 
 **Public preview** · The demo uses fictional people and saves changes in this browser. Use sample details only. Aangan is for everyday coordination and cannot dispatch urgent help.
 
+## Three things to try on a phone
+
+- **Share a note without typing.** Switch to Ma, choose हिन्दी, then संदेश लिखें. Pick a phrase and edit it before saving. Try asking for a call and switch back to Anaya to see the request above the plan.
+- **Spot a double booking.** As Anaya in a fresh demo, choose Add task → Book a ride. Set the time to 11 AM IST. Aangan flags the prescription pickup and offers to leave the ride unassigned. Repeating the title of an open errand also shows a warning.
+- **Find a promise.** Open Journal, choose Kabir and search for “cab”. The filters work together on the updates currently loaded for this household.
+
 ## A morning in Lucknow
 
 > Had my chai on the terrace. The jasmine is blooming again!  
