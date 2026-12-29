@@ -469,7 +469,7 @@ function App({ live }: { live?: Live }) {
     (e) =>
       (kind === "All updates" ||
         (kind === "Notes & love") ===
-          /note|check.in|sent love/i.test(e.text)) &&
+          /left a note|check.in|sent love/i.test(e.text)) &&
       (!writer || e.who === writer) &&
       (e.who + " " + e.text).toLowerCase().includes(query.trim().toLowerCase()),
   );
@@ -626,7 +626,10 @@ function App({ live }: { live?: Live }) {
       owner: (data.get("owner") as Helper) || null,
     };
     setView("All");
-    if (tasks.filter(t=>!t.done).length>=5){setTab("Plan");window.scrollTo(0,0)}
+    if (tasks.filter((t) => !t.done).length >= 5) {
+      setTab("Plan");
+      window.scrollTo(0, 0);
+    }
     if (live) {
       live.save("tasks", {
         title,
@@ -808,7 +811,9 @@ function App({ live }: { live?: Live }) {
                     aria-current={tab === name ? "page" : undefined}
                     onClick={() => {
                       setView("All");
-                      if(name==="Family")pickPerson(home?.author??(live?person:"Ma"));setTab(name);
+                      if (name === "Family")
+                        pickPerson(home?.author ?? (live ? person : "Ma"));
+                      setTab(name);
                       window.scrollTo(0, 0);
                     }}
                   >
@@ -1259,9 +1264,17 @@ function App({ live }: { live?: Live }) {
             <h1>
               Our family<span>.</span>
             </h1>
-<p>{home?<>{home.name} · <a href="/join/">Manage household</a></>:"Choose someone to catch up or try their side of the demo."}</p>
- <div className="familyDetail">
- <div className="people">
+            <p>
+              {home ? (
+                <>
+                  {home.name} · <a href="/join/">Manage household</a>
+                </>
+              ) : (
+                "Choose someone to catch up or try their side of the demo."
+              )}
+            </p>
+            <div className="familyDetail">
+              <div className="people">
                 {(home?.roster ?? faces).map((name) => (
                   <button
                     key={name}
@@ -1271,15 +1284,33 @@ function App({ live }: { live?: Live }) {
                     }
                   >
                     <Face name={name} />
-                    <span>{name}<small>{home?(available.includes(name)?"Helper":"Parent"):family[name]?.place}</small></span>
+                    <span>
+                      {name}
+                      <small>
+                        {home
+                          ? available.includes(name)
+                            ? "Helper"
+                            : "Parent"
+                          : family[name]?.place}
+                      </small>
+                    </span>
                   </button>
                 ))}
               </div>
               {personFilter &&
                 (home?.roster ?? faces).includes(personFilter) && (
                   <div>
-<div className="row spread"><h2>With {personFilter}</h2>
-{!home&&person!==personFilter&&<button className="primary" onClick={()=>switchTo(personFilter)}>Try as {personFilter}</button>}</div>
+                    <div className="row spread">
+                      <h2>With {personFilter}</h2>
+                      {!home && person !== personFilter && (
+                        <button
+                          className="primary"
+                          onClick={() => switchTo(personFilter)}
+                        >
+                          Try as {personFilter}
+                        </button>
+                      )}
+                    </div>
                     {available.includes(personFilter) && (
                       <button
                         className="link"

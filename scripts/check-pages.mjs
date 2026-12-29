@@ -74,7 +74,7 @@ if (origin.startsWith("https:")) {
     await page.getByRole("button", { name: "Leave unassigned" }).click();
     assert.equal(await page.getByLabel("Responsible person").inputValue(), "");
     await page.getByLabel("Close", { exact: true }).click();
-    await page.getByRole("button",{name:"Plan", exact:true}).click();
+    await page.getByRole("button", { name: "Plan", exact: true }).click();
     for (const width of [320, 390, 620]) {
       await page.setViewportSize({ width, height: 820 });
       assert.ok(await page.locator(".circle").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "All demo portraits fit at " + width);
@@ -90,7 +90,15 @@ if (origin.startsWith("https:")) {
     await page.context().setOffline(true);
     await page.reload();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();
-    console.log("Live sign-in page, demo navigation and offline reload passed");
+    for (const suffix of ["?start=parent", "?start=parent&lang=hi"]) {
+      await page.goto(origin + "/demo/" + suffix);
+      await page.getByRole("button", { name: suffix.endsWith("hi") ? "मुझे फ़ोन करें" : "Please call me" }).waitFor();
+      assert.ok(await page.locator(".parentWelcome img").evaluate(async img => {
+        await img.decode();
+        return img.naturalWidth > 0;
+      }));
+    }
+    console.log("Live sign-in, family demo and offline parent views with artwork passed");
   } finally {
     await browser.close();
   }

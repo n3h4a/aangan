@@ -23,6 +23,7 @@ export default defineConfig({
           "paper.webp",
           "terrace.webp",
           "courtyard.svg",
+          "window.svg",
           ...Object.keys(bundle)
             .filter((file) => /^assets\/[^/]+\.(js|css|woff2)$/.test(file))
             .sort(),

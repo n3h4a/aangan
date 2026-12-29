@@ -47,7 +47,11 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   // A stable demo entry lets older clients fetch the current shell on first visit.
   // Only the public shell is cached, never a response carrying query data.
-  const demoEntry = base.endsWith("/demo/") && request.url === base + "?start=family";
+  const demoEntry = base.endsWith("/demo/") && [
+    "?start=family",
+    "?start=parent",
+    "?start=parent&lang=hi",
+  ].some((suffix) => request.url === base + suffix);
   const target = request.url === base || demoEntry ? home : request.url;
   if (!assets.has(target)) return;
   event.respondWith(

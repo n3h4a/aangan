@@ -53,10 +53,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Review formatting patch
-        run: |
-          npx prettier --write src tests api supabase/checks/*.ts *.ts
-          git diff --no-color -U0
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db
@@ -64,28 +60,6 @@ jobs:
       - run: npm run demo:api
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Inspect fictional family
-        run: |
-          node scripts/pages.mjs
-          python3 -m http.server 4199 --directory pages-dist --bind 127.0.0.1 &
-          node --input-type=module <<'JS'
-          import {chromium} from '@playwright/test';
-          const browser=await chromium.launch();
-          const p=await browser.newPage({serviceWorkers:"block"});
-          await p.route("**/health",r=>r.fulfill({json:{mode:"supabase"}}));
-          for(const [id,width,url] of [[320,320,"demo/"],[401,390,"demo/"],[402,390,"demo/"],[403,390,"demo/"],[404,390,"demo/?start=parent&lang=hi"],[405,390,"join/"],[1201,1200,"join/"]]){
-            await p.setViewportSize({width,height:840});
-            await p.goto('http://127.0.0.1:4199/'+url);
-            await p.locator("h1").first().waitFor({timeout:5000});
-            if(id>=401&&id<=403)await p.getByRole('button',{name:['Plan','Family','Journal'][id-401],exact:true}).click();
-            if(id===405)await p.locator('#language').click();
-            await p.evaluate(()=>document.fonts.ready);
-            await p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished)));
-            const data=(await p.screenshot({type:'jpeg',quality:54})).toString('base64');
-            for(const chunk of data.match(/.{1,2000}/g))console.log('SHOT'+id+' '+chunk);
-          }
-          await browser.close();
-          JS
       - run: npm test
       - name: Exercise Cloudflare Pages routing with fictional bindings
         env:
