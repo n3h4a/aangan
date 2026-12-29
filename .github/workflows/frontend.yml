@@ -55,8 +55,8 @@ jobs:
       - run: npm ci
       - name: Check formatting for the feature split
         run: |
-          npx prettier --write src tests *.ts
-          git diff -U0 -- src tests '*.ts'
+          npx prettier --write src tests api *.ts
+          git diff -U0 -- src tests api '*.ts'
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db

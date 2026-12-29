@@ -4,7 +4,7 @@ import { pretty, type Task, type Day } from "../../family";
 import { type Live } from "../../live";
 import { StoryCard } from "../../StoryCard";
 import { Updates } from "../../components/feedback/Updates";
-import { Postcard } from "../../features/dashboard/Postcard";
+import { Postcard } from "./Postcard";
 import { type Plan, type View } from "../../features/tasks/plan";
 import { type Tab } from "../../app/router";
 import { type Popup } from "../../app/dialogs";

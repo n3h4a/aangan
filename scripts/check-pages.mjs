@@ -21,6 +21,7 @@ assert.equal(home?.status, 302);
 const destination = new URL(home.headers.get("location"), origin).href;
 assert.ok([origin + "/join/", origin + "/demo/"].includes(destination));
 if (origin.startsWith("http:")) {
+  assert.equal((await get("/join/access.js")).status, 200);
   const example = "12345678-1234-1234-1234-123456789abc";
   for (const [path, target] of [
     ["/login", "/join/?access=login"],

@@ -101,9 +101,9 @@ export function ParentHome({
           {L("yourLastNote")} · {home?.noteDate && home.noteDate + " · "}
           {pretty(day.stamp)} —{" "}
           {hi && day.sampleNote
-            ? "छत पर चाय पी। चमेली फिर खिल गई। अनाया, आते वक़्त डब्बा ले आना। पोहा ज़्यादा बन गया।"
+            ? L("welcomeNote")
             : hi && (home?.okay || day.okay)
-              ? "मैं आज ठीक हूँ।"
+              ? L("imDoingWellToday")
               : day.note}
         </p>
       )}
@@ -136,7 +136,7 @@ export function ParentHome({
             )}
           </b>
           <span>
-            {t.owner ? (hi ? hindiName(t.owner) : t.owner) : L("unassigned")}
+            {t.owner ? (hi && !live ? hindiName(t.owner) : t.owner) : L("unassigned")}
             {t.done ? " ✓" : ""}
           </span>
         </div>

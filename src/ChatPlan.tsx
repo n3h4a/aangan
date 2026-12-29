@@ -101,6 +101,7 @@ export function FamilyUpdate({
 }) {
   const [picked, set] = useState<string[]>([]);
   const [hi, hindi] = useState(false);
+  const L=translator(hi);
   const [status, tell] = useState("");
   const [stamp, refresh] = useState(() => Date.now());
   const token = (t: Task) =>
@@ -116,7 +117,7 @@ export function FamilyUpdate({
   const selected = tasks.filter((t) => picked.includes(token(t)));
   const lines = selected.map((t) => summaryLine(t, hi));
   const preview = [
-    translator(hi)("familyUpdate") +
+    L("familyUpdate") +
       new Date(stamp).toLocaleString(hi ? "hi-IN" : "en-IN", {
         dateStyle: "medium",
         timeStyle: "short",
@@ -187,8 +188,8 @@ export function FamilyUpdate({
               <small>
                 {taskTime(t, hi)} ·{" "}
                 {t.done
-                  ? translator(hi)("done")
-                  : t.owner || translator(hi)("stillOpen")}
+                  ? L("done")
+                  : t.owner || L("stillOpen")}
               </small>
             </span>
           </label>
@@ -203,7 +204,7 @@ export function FamilyUpdate({
         <div className="previewChat" lang={hi ? "hi" : "en"}>
           <b>
             <UsersRound size={17} />
-            {translator(hi)("checkBeforeSharing")}
+            {L("checkBeforeSharing")}
           </b>
           <div dir="auto">{preview}</div>
         </div>

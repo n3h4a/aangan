@@ -6,6 +6,7 @@ await cp("dist", root + "/app", { recursive: true });
 for (const [source, target] of [
   ["api/join.html", "index.html"],
   ["api/join.css", "style.css"],
+  ["src/locales/access.js", "access.js"],
   ["api/join.js", "app.js"],
   ["art/play.js", "play.js"],
   ["public/window.svg", "window.svg"],

@@ -142,10 +142,13 @@ export function useLive() {
   function exit() {
     sessionStorage.removeItem("aangan.live");
     setHome(undefined);
-    const route=location.hash.slice(2);
-    location.replace(location.hash.startsWith("#/")&&["home","plan","family","memories","settings"].includes(route)
-      ? "/join/?access=login&view="+route
-      : "/join/");
+    const route = location.hash.slice(2);
+    location.replace(
+      location.hash.startsWith("#/") &&
+        ["home", "plan", "family", "memories", "settings"].includes(route)
+        ? "/join/?access=login&view=" + route
+        : "/join/",
+    );
   }
   async function sync() {
     if (!credentials || running.current || read.current || !navigator.onLine)

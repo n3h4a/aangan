@@ -78,7 +78,7 @@ export function NoteDialog({
           disabled={
             !draft.trim() ||
             (!!reflection &&
-              (draft.trim() === "I remember" || draft.trim() === "मुझे याद है,"))
+              draft.trim() === L("iRemember").trim())
           }
         >
           {L("saveNote")}
