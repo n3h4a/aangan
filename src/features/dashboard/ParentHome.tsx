@@ -79,7 +79,7 @@ export function ParentHome({
         <HandHeart size={28} />
         <span>
           {L("askForAHand")}
-          <small>{L("phoneTroubleARideOrA")}</small>
+          <small>{L("helpExamples")}</small>
         </span>
         <ChevronRight size={19} />
       </button>
@@ -92,7 +92,7 @@ export function ParentHome({
               ? L("callback", {
                   owner: hi && !live ? hindiName(request.owner) : request.owner,
                 })
-              : L("yourCallRequestIsWaitingFor")}
+              : L("callAwaitingHelper")}
           </span>
         </p>
       )}

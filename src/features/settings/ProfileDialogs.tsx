@@ -77,14 +77,14 @@ export function ProfileDialogs({
       )}
       {popup === "profile" && !live && (
         <Modal title={L("switchProfile")} onClose={close}>
-          <p>{L("tryAnotherViewOfTheSame")}</p>
+          <p>{L("profileSwitchHint")}</p>
           {members}
           {installButton}
         </Modal>
       )}
       {popup === "reset" && (
         <Modal blocked={blocked} title={L("confirmResetDemo")} onClose={close}>
-          <p>{L("yourLocalChangesWillBeLost")}</p>
+          <p>{L("resetWarning")}</p>
           <button className="primary" onClick={reset}>
             {L("reset")}
           </button>

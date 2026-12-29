@@ -33,7 +33,7 @@ export function Ask({
   const topic = topics[choice];
   return (
     <div className="ask">
-      <p>{L("whatWouldMakeTodayALittle")}</p>
+      <p>{L("helpPrompt")}</p>
       <div className="whatHelp">
         {topics.map((t, i) => {
           const Icon = art[i];
@@ -62,8 +62,8 @@ export function Ask({
       )}
       <p className="helpFine">
         {shared
-          ? L("yourHouseholdCanReadThisNote")
-          : L("thisStaysInTheDemoSwitch")}
+          ? L("sharedRequestAudience")
+          : L("demoRequestAudience")}
       </p>
       <button
         className="primary"
@@ -115,7 +115,7 @@ export function HelpBoard({
           <h3>{hi ? topic.hi : topic.name}</h3>
           {!parent && !plans.length && <p dir="auto">{letter.body}</p>}
           <div aria-live="polite">
-            {plans.length > 1 && <p>{L("twoPeopleRepliedCheckWithEach")}</p>}
+            {plans.length > 1 && <p>{L("multipleResponses")}</p>}
             {plans.map((t) => (
               <div className="helpAnswer" key={t.id}>
                 <span>
@@ -134,7 +134,7 @@ export function HelpBoard({
             {!plans.length &&
               (parent ? (
                 <div className="helpWaiting">
-                  {L("waitingForAReplyCheckThe")}
+                  {L("waitingForReply")}
                 </div>
               ) : (
                 <button

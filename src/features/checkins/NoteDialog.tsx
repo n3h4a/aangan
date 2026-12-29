@@ -27,7 +27,7 @@ export function NoteDialog({
       {reflection && (
         <div className="memoryContext">
           <strong>{reflection}</strong>
-          {L("theQuestionStaysHereWriteOnly")}
+          {L("privatePromptHint")}
         </div>
       )}
       <form
@@ -54,8 +54,8 @@ export function NoteDialog({
         </small>
         <p className="whoReads">
           {live
-            ? L("everyoneInThisHouseholdCanRead")
-            : L("demoOnlyNotesStayInThis")}
+            ? L("sharedNoteAudience")
+            : L("demoNoteAudience")}
         </p>
         {live?.notice && <p role="alert">{live.notice}</p>}
         {!draft && !reflection && (

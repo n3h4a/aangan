@@ -132,3 +132,17 @@ test("Hindi parent routes have labelled controls and keyboard-friendly dialogs",
   for (const button of await page.getByRole("button").all())
     await expect(button).toHaveAccessibleName(/\S/);
 });
+
+test("a missing page chunk leaves Home and the family controls usable",async({browser,baseURL})=>{
+ const context=await browser.newContext({serviceWorkers:"block",baseURL});
+ try{
+ const page=await context.newPage();
+ await page.route("**/assets/PlanPage-*.js",r=>r.abort());
+ await page.goto("/?start=family");
+ const nav=page.getByRole("navigation");
+ await nav.getByRole("button",{name:"Plan",exact:true}).click();
+ await expect(page.getByRole("alert")).toContainText("couldn't open");
+ await nav.getByRole("button",{name:"Home",exact:true}).click();
+ await expect(page.getByRole("heading",{name:/Namaste/})).toBeVisible();
+ }finally{await context.close()}
+});

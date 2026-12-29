@@ -20,7 +20,8 @@ for (let attempt = 0; attempt < 60; attempt++) {
 assert.equal(home?.status, 302);
 const destination = new URL(home.headers.get("location"), origin).href;
 assert.ok([origin + "/join/", origin + "/demo/"].includes(destination));
-if (origin.startsWith("http:")) {
+const currentBuild = origin.startsWith("http:") || process.env.GITHUB_REF === "refs/heads/main";
+if (currentBuild) {
   assert.equal((await get("/join/access.js")).status, 200);
   const example = "12345678-1234-1234-1234-123456789abc";
   for (const [path, target] of [
@@ -58,6 +59,13 @@ console.log("Pages routing, assets and private API checks passed");
     const page = await browser.newPage();
     page.setDefaultTimeout(15000);
     await page.emulateMedia({ reducedMotion: "reduce" });
+    if (currentBuild) {
+      await page.goto(origin + "/signup");
+      await page.getByText(/Ask the preview organiser/).waitFor();
+      await page.goto(origin + "/plan");
+      await page.getByLabel("Email").waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("view"), "plan");
+    }
     await page.goto(origin + "/join/");
     await page.getByLabel("Email").waitFor();
     await page.locator("#reply").waitFor();
@@ -130,7 +138,7 @@ console.log("Pages routing, assets and private API checks passed");
     await page.context().setOffline(true);
     await page.reload();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();
-    if (origin.startsWith("http:")) {
+    if (currentBuild) {
       await page.getByRole("button", { name: "Journal", exact: true }).click();
       await page.getByRole("searchbox").waitFor();
       await page.reload();

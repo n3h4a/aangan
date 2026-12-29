@@ -82,7 +82,7 @@ export function LetterDoor({
         <b>{L("lettersFromHome")}</b>
         <small>
           {count === 0
-            ? L("yourFamilysNotesWillGatherHere")
+            ? L("emptyLetterShelf")
             : count === 1
               ? L("oneNote")
               : L("noteCount", { count: String(count) })}

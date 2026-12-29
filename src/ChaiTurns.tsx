@@ -147,8 +147,8 @@ export function ChaiTurns({
       </div>
       <div className="gentle">
         {group === 8
-          ? label("checkThatYouBothWantTo")
-          : label("takeTurnsOutLoudInPerson")}
+          ? label("turnsConsent")
+          : label("turnsPrivacy")}
       </div>
       <div className="row spread">
         <button onClick={() => (step ? set(step - 1) : exit())}>

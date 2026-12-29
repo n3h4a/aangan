@@ -92,8 +92,8 @@ export function OfflineNotice({
     <div role="status" className="offline">
       <WifiOff size={20} />
       {shared
-        ? L("offlineViewOnlyKeepThisTab")
-        : L("offlineViewOnlyReconnectToMake")}
+        ? L("sharedOffline")
+        : L("demoOffline")}
     </div>
   );
 }
@@ -116,7 +116,7 @@ export function InstallGuide({
         </div>
       </div>
       {app.running ? (
-        <p>{L("aanganIsInstalledOpenItFrom")}</p>
+        <p>{L("installedHint")}</p>
       ) : (
         <>
           {app.install && (
@@ -135,7 +135,7 @@ export function InstallGuide({
               <div>
                 <b>Android · Chrome</b>
                 <br />
-                {L("openAndChooseAddToHome")}
+                {L("androidInstall")}
               </div>
             </li>
             <li>
@@ -143,7 +143,7 @@ export function InstallGuide({
               <div>
                 <b>iPhone · Safari</b>
                 <br />
-                {L("tapShareThenAddToHome")}
+                {L("iosInstall")}
               </div>
             </li>
             <li>
@@ -151,14 +151,14 @@ export function InstallGuide({
               <div>
                 <b>Chrome · Edge</b>
                 <br />
-                {L("useTheInstallIconInThe")}
+                {L("desktopInstall")}
               </div>
             </li>
           </ul>
         </>
       )}
       {shared ? (
-        <small>{L("reopeningTheSharedPlanRequiresA")}</small>
+        <small>{L("sharedReconnect")}</small>
       ) : (
         <small>
           {app.status === "ready"

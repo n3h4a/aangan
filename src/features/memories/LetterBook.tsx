@@ -104,11 +104,11 @@ function Reply({
       if (native) await navigator.share({ text });
       else {
         await navigator.clipboard.writeText(text);
-        tell(L("copiedPasteItIntoYourConversation"));
+        tell(L("replyCopied"));
       }
     } catch (e) {
       if ((e as Error).name !== "AbortError")
-        tell(L("selectTheReplyAndCopyIt"));
+        tell(L("manualReplyCopy"));
     }
   }
   return (
@@ -132,7 +132,7 @@ function Reply({
           placeholder={L("iNeverKnewThatAboutYou")}
         />
       </label>
-      <p>{L("onlyYourWordsLeaveThisScreen")}</p>
+      <p>{L("replyPrivacy")}</p>
       <div className="bookTools">
         {copy && (
           <button disabled={!draft.trim()} onClick={() => send(false)}>
@@ -150,7 +150,7 @@ function Reply({
             {L("chooseApp")}
           </button>
         )}
-        {!share && !copy && L("selectAndCopyYourWordsTo")}
+        {!share && !copy && L("manualReplyShare")}
       </div>
       <div role="status">{status}</div>
     </div>
@@ -208,8 +208,8 @@ export function LetterBook({
         <h3>{L("theFirstPageIsYours")}</h3>
         <p>
           {parent
-            ? L("writeAboutALittleThingYou")
-            : L("whenAParentWritesANote")}
+            ? L("emptyParentLetters")
+            : L("emptyFamilyLetters")}
         </p>
         <button
           className="primary"
@@ -332,8 +332,8 @@ export function LetterBook({
       )}
       <small className="bookFoot">
         {shared
-          ? L("sharedWithYourHouseholdNotesFrom")
-          : L("demoLettersStayInThisBrowser")}
+          ? L("sharedLettersHistory")
+          : L("demoLettersHistory")}
       </small>
     </div>
   );

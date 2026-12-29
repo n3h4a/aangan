@@ -20,8 +20,8 @@ export function Footer({
     <footer className="row spread">
       <span>
         {live
-          ? L("sharedTestHouseholdTimesInIst")
-          : L("demoHouseholdSavedOnThisBrowser")}
+          ? L("sharedFooter")
+          : L("demoFooter")}
       </span>
       {!live && location.pathname.startsWith("/demo/") && (
         <a href="/join/">{L("backToAangan")}</a>
