@@ -356,12 +356,12 @@ function App({ live }: { live?: Live }) {
   const home = live?.home;
   const [demoDay, setDay] = useState(() => (live ? initial : read()));
   const day = home?.day ?? demoDay;
-  const [openLetters]=useState(()=>!live&&location.hash==="#letters");
+  const [openLetters] = useState(() => !live && location.hash === "#letters");
   const [chai, setChai] = useState(() => !live && location.hash === "#chai");
   useEffect(() => {
-    if (chai||openLetters)
+    if (chai || openLetters)
       history.replaceState(null, "", location.pathname + location.search);
-  }, [chai,openLetters]);
+  }, [chai, openLetters]);
   const startParent =
     !live && new URLSearchParams(location.search).get("start") === "parent";
   const [demoPerson, setPerson] = useState<Person>(
@@ -380,7 +380,9 @@ function App({ live }: { live?: Live }) {
     focusOn(undefined);
     chooseView(next);
   }
-  const [popup, setPopup] = useState<Popup>(chai ? "together" : openLetters?"letters":null);
+  const [popup, setPopup] = useState<Popup>(
+    chai ? "together" : openLetters ? "letters" : null,
+  );
   const [selected, select] = useState<Task>();
   const [draft, writeDraft] = useState("");
   const [query, search] = useState("");

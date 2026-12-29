@@ -24,7 +24,7 @@ test("three signed-in dashboards converge after offline use and a lost write res
   const sibling = await browser.newPage({
     viewport: { width: 760, height: 880 },
   });
-  for(const screen of [page,parent,sibling])screen.setDefaultTimeout(10000);
+  for (const screen of [page, parent, sibling]) screen.setDefaultTimeout(10000);
   try {
     if (!server.listening) await once(server, "listening");
     const address = server.address();
@@ -214,8 +214,9 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await expect(page.locator("dialog article")).toContainText(
       "Anaya sent love",
     );
-    await page.keyboard.press("Escape");
-    await parent.getByRole("button",{name:"I’m okay"}).click();
+    await page.getByLabel("Close", { exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await parent.getByRole("button", { name: "I’m okay" }).click();
     await expect(page.locator(".postcard")).toContainText("doing well");
     await page.getByRole("button", { name: "Letters from home" }).click();
     await page.getByRole("dialog").getByText("Send love").click();
@@ -226,7 +227,8 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await expect(parent.locator("dialog article")).toContainText(
       "First rain in Jaipur",
     );
-    await parent.keyboard.press("Escape");
+    await parent.getByLabel("Close", { exact: true }).click();
+    await expect(parent.getByRole("dialog")).toHaveCount(0);
     const snapshot = parent.waitForResponse((response) =>
       /\/api\/v1\/households\/[\da-f-]+$/.test(response.url()),
     );
