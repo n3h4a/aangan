@@ -1,3 +1,4 @@
+import {translator} from "./locales";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -115,7 +116,7 @@ export function FamilyUpdate({
   const selected = tasks.filter((t) => picked.includes(token(t)));
   const lines = selected.map((t) => summaryLine(t, hi));
   const preview = [
-    (hi ? "घर की बात · " : "Family update · ") +
+    (translator(hi)("familyUpdate")) +
       new Date(stamp).toLocaleString(hi ? "hi-IN" : "en-IN", {
         dateStyle: "medium",
         timeStyle: "short",
@@ -186,10 +187,8 @@ export function FamilyUpdate({
               <small>
                 {taskTime(t, hi)} ·{" "}
                 {t.done
-                  ? hi
-                    ? "हो गया"
-                    : "Done"
-                  : t.owner || (hi ? "अभी तय नहीं" : "Still open")}
+                  ? translator(hi)("done")
+                  : t.owner || (translator(hi)("stillOpen"))}
               </small>
             </span>
           </label>
@@ -204,7 +203,7 @@ export function FamilyUpdate({
         <div className="previewChat" lang={hi ? "hi" : "en"}>
           <b>
             <UsersRound size={17} />
-            {hi ? "भेजने से पहले देख लें" : "Check before sharing"}
+            {translator(hi)("checkBeforeSharing")}
           </b>
           <div dir="auto">{preview}</div>
         </div>

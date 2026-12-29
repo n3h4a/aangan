@@ -105,6 +105,7 @@ if (origin.startsWith("https:")) {
     assert.equal(await page.locator(".task").count(), 1);
     await page.getByRole("button", { name: "Show tasks for Anaya" }).click();
     assert.equal(await page.locator(".task").count(), 2);
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await page.reload();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();

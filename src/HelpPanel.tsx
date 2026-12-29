@@ -13,7 +13,7 @@ import {
 import { type Task, clock, pretty } from "./family";
 import { topics, type Need } from "./help";
 import "./help.css";
-type L = (en: string, hi: string) => string;
+import type {Translate as L} from "./locales";
 const art = [Smartphone, Car, ReceiptText, ShoppingBasket, Footprints, Coffee];
 
 export function Ask({
@@ -34,10 +34,7 @@ export function Ask({
   return (
     <div className="ask">
       <p>
-        {L(
-          "What would make today a little easier?",
-          "आज किस काम में थोड़ी मदद चाहिए?",
-        )}
+        {L("whatWouldMakeTodayALittle")}
       </p>
       <div className="whatHelp">
         {topics.map((t, i) => {
@@ -52,8 +49,8 @@ export function Ask({
             >
               <Icon size={23} />
               <span>
-                {L(t.name, t.hi)}
-                {asked && <small>{L("Asked today", "आज पूछ लिया है")}</small>}
+                {hi ? t.hi : t.name}
+                {asked && <small>{L("askedToday")}</small>}
               </span>
             </button>
           );
@@ -61,27 +58,21 @@ export function Ask({
       </div>
       {topic && (
         <div className="askPreview" aria-live="polite">
-          <b>{L("Your message", "आपका संदेश")}</b>
-          <blockquote>{L(topic.request, topic.hindi)}</blockquote>
+          <b>{L("yourMessage")}</b>
+          <blockquote>{hi ? topic.hindi : topic.request}</blockquote>
         </div>
       )}
       <p className="helpFine">
         {shared
-          ? L(
-              "Your household can read this note in Letters. For everyday help only. Replies depend on someone opening Aangan.",
-              "यह चिट्ठी घर के सभी सदस्य पढ़ सकेंगे। जवाब आँगन खोलने पर ही मिलेगा। ज़रूरी मदद के लिए सीधे फ़ोन करें।",
-            )
-          : L(
-              "This stays in the demo. Switch to a family member to answer it.",
-              "यह डेमो है। जवाब देने के लिए किसी और सदस्य की प्रोफ़ाइल चुनें।",
-            )}
+          ? L("yourHouseholdCanReadThisNote")
+          : L("thisStaysInTheDemoSwitch")}
       </p>
       <button
         className="primary"
         disabled={!topic || needs.some((n) => n.topic === topic)}
         onClick={() => send(hi ? topic.hindi : topic.request)}
       >
-        {L("Ask my family", "घरवालों से पूछें")}
+        {L("askMyFamily")}
       </button>
     </div>
   );
@@ -112,7 +103,7 @@ export function HelpBoard({
   return (
     <div
       className="helpBoard"
-      aria-label={L("Today’s requests", "आज की मदद")}
+      aria-label={L("todaysRequests")}
       role="region"
     >
       {items.map(({ letter, topic, plans }) => (
@@ -120,7 +111,7 @@ export function HelpBoard({
           <div className="helpWho">
             <HandHeart size={19} />
             {parent
-              ? L("You asked", "आपने पूछा")
+              ? L("youAsked")
               : letter.author + " asked"} ·{" "}
             {new Date(letter.at).toLocaleTimeString(hi ? "hi-IN" : "en-IN", {
               hour: "numeric",
@@ -129,15 +120,12 @@ export function HelpBoard({
             })}{" "}
             IST
           </div>
-          <h3>{L(topic.name, topic.hi)}</h3>
+          <h3>{hi ? topic.hi : topic.name}</h3>
           {!parent && !plans.length && <p dir="auto">{letter.body}</p>}
           <div aria-live="polite">
             {plans.length > 1 && (
               <p>
-                {L(
-                  "Two people replied. Check with each other first.",
-                  "एक से ज़्यादा जवाब आए हैं। पहले आपस में बात कर लें।",
-                )}
+                {L("twoPeopleRepliedCheckWithEach")}
               </p>
             )}
             {plans.map((t) => (
@@ -146,8 +134,8 @@ export function HelpBoard({
                   {t.done ? <Check size={18} /> : null}
                   {t.owner
                     ? name(t.owner)
-                    : L("Still open", "अभी तय नहीं")} ·{" "}
-                  {t.done ? L("Done", "हो गया") : pretty(t.time) + " IST"}
+                    : L("stillOpen")} ·{" "}
+                  {t.done ? L("done") : pretty(t.time) + " IST"}
                 </span>
                 {!parent && (
                   <button onClick={() => show(t)}>
@@ -160,10 +148,7 @@ export function HelpBoard({
             {!plans.length &&
               (parent ? (
                 <div className="helpWaiting">
-                  {L(
-                    "Waiting for a reply. Check the plan again later.",
-                    "अभी जवाब नहीं आया है। थोड़ी देर बाद फिर देखें।",
-                  )}
+                  {L("waitingForAReplyCheckThe")}
                 </div>
               ) : (
                 <button

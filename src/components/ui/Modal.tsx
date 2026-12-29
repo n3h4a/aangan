@@ -1,0 +1,41 @@
+import {useRef,useEffect,type ReactNode} from "react";
+ import {X} from "lucide-react";
+ export function Modal({
+  blocked,
+  title,
+  onClose,
+  children,
+}: {
+  blocked?: ReactNode;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current!;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose();
+      }}
+    >
+      <section>
+        <div className="row spread">
+          <h2>{title}</h2>
+          <button className="icon" aria-label="Close" onClick={onClose}>
+            <X />
+          </button>
+        </div>
+        {blocked}
+        <fieldset disabled={!!blocked}>{children}</fieldset>
+      </section>
+    </dialog>
+  );
+}

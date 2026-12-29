@@ -53,6 +53,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Check formatting for the feature split
+        run: |
+          npx prettier --write src tests *.ts
+          git diff -U0 -- src tests '*.ts'
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db

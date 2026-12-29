@@ -1,3 +1,4 @@
+import {translator} from "./locales";
 import { Cups, ChaiTurns } from "./ChaiTurns";
 import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, RotateCcw, ChevronDown } from "lucide-react";
@@ -53,7 +54,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
       ? skip((extra + 1) % deeper.cards.length)
       : turn((step + 1) % pool.length);
   const begin = () => {
-    const starter = deep ? "" : hi ? "मुझे याद है, " : "I remember ";
+    const starter = deep ? "" : translator(hi)("iRemember");
     const title = deep
       ? "Make time to talk"
       : "Share stories · " + topic.label[0];
@@ -64,7 +65,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
       <section
         id="memories"
         className={"conversation tone" + (deep ? 1 : item.group % 3)}
-        aria-label={hi ? "बारी-बारी से" : "Take turns"}
+        aria-label={translator(hi)("takeTurns")}
       >
         <ChaiTurns
           question={question}
@@ -78,7 +79,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
     <section
       id="memories"
       className={"conversation tone" + (deep ? 1 : item.group % 3)}
-      aria-label={hi ? "यादों की बातें" : "Conversation starters"}
+      aria-label={translator(hi)("conversationStarters")}
     >
       <div className="row spread">
         <span className="kicker">
@@ -103,16 +104,16 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
       </div>
       <div className="memoryPicker">
         {deep ? (
-          <strong>{hi ? "मन की बात" : "A deeper question"}</strong>
+          <strong>{translator(hi)("aDeeperQuestion")}</strong>
         ) : (
           <label>
             <span>
-              {today ? (hi ? "आज · " : "Today · ") : ""}
+              {today ? (translator(hi)("today")) : ""}
               {topic.label[hi ? 1 : 0]}
             </span>
             <ChevronDown size={16} />
             <select
-              aria-label={hi ? "विषय चुनें" : "Choose a topic"}
+              aria-label={translator(hi)("chooseATopic")}
               value={filter}
               onChange={(e) => {
                 setFilter(Number(e.target.value));
@@ -120,7 +121,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
               }}
             >
               <option value={-1}>
-                {hi ? "आज का सवाल" : "Today’s question"}
+                {translator(hi)("todaysQuestion")}
               </option>
               {topics.map((t, i) => (
                 <option key={i} value={i}>
@@ -131,11 +132,11 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
           </label>
         )}
         <button
-          aria-label={hi ? "अगला सवाल" : "Another question"}
+          aria-label={translator(hi)("anotherQuestion")}
           onClick={next}
         >
           <RotateCcw size={16} />
-          {hi ? "बदलें" : "Skip"}
+          {translator(hi)("skip")}
         </button>
       </div>
       <p aria-live="polite" lang={lang ? "hi" : "en"}>
@@ -157,17 +158,13 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
         </button>
         <button onClick={() => setDeep(!deep)}>
           {deep
-            ? hi
-              ? "हल्की बातें"
-              : "Back to memories"
-            : hi
-              ? "मन की बात"
-              : "Go deeper"}
+            ? translator(hi)("backToMemories")
+            : translator(hi)("goDeeper")}
         </button>
       </div>
       <button className="takeTurns" onClick={() => play(true)}>
         <Cups />
-        {hi ? "बारी-बारी से खेलें" : "Take turns over chai"}
+        {translator(hi)("takeTurnsOverChai")}
         <ArrowRight size={16} />
       </button>
       {!today && !deep && (
@@ -178,7 +175,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
             turn(0);
           }}
         >
-          {hi ? "आज का सवाल" : "Today’s question"}
+          {translator(hi)("todaysQuestion")}
         </button>
       )}
     </section>

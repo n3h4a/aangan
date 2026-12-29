@@ -1489,3 +1489,17 @@ ol {
     }
   }
 }
+
+.loadingCard {
+ display:grid;
+ gap:12px;
+ padding:20px;
+ color:var(--ink);
+}
+.loadingCard i {
+ display:block;
+ height:20px;
+ border-radius:8px;
+ background:var(--line);
+}
+.loadingCard i:last-child { width:65%; }

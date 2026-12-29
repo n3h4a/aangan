@@ -1,0 +1,448 @@
+import {useEffect,useState,lazy,Suspense} from "react";
+import {CalendarDays,Download} from "lucide-react";
+import {clock,helpers,initial,type Person,type Task,type Day} from "../family";
+import {type Live,useLive} from "../live";
+import {InstallGuide,OfflineNotice,useInstallation} from "../install";
+import {HelpBoard,Ask,CommitHelp} from "../HelpPanel";
+import {todayNeeds} from "../help";
+import {localTitle} from "../groupPlan";
+import {LetterDoor} from "../Letters";
+import {ChatBar,OneMessage,FamilyUpdate} from "../ChatPlan";
+import {hindiName} from "../components/ui/Face";
+import {Modal} from "../components/ui/Modal";
+import {Loading,Boundary} from "../components/feedback/Boundary";
+import {buildPlan} from "../features/tasks/plan";
+import {usePlan} from "../features/tasks/usePlan";
+import {useJournal} from "../features/memories/useJournal";
+import {useNavigation} from "./router";
+import {useDemoDay} from "../hooks/useDemoDay";
+import {translator} from "../locales";
+import {TaskRow} from "../features/tasks/TaskRow";
+import {Header} from "../components/layout/Header";
+import {Requests} from "../features/dashboard/Requests";
+import {FamilyHome} from "../features/dashboard/FamilyHome";
+import {ParentHome} from "../features/dashboard/ParentHome";
+import {Footer} from "../components/layout/Footer";
+import {ProfileDialogs} from "../features/settings/ProfileDialogs";
+import {NoteDialog} from "../features/checkins/NoteDialog";
+import {Inbox} from "../features/notifications/Inbox";
+import {TaskDialog} from "../features/tasks/TaskDialog";
+import {HandoffDialog} from "../features/handoffs/HandoffDialog";
+import {useDialogs} from "../hooks/useDialogs";
+import {taskActions} from "../features/tasks/actions";
+import {checkinActions} from "../features/checkins/actions";
+import {callRequest} from "../features/calls/request";
+
+const LetterBook=lazy(()=>import("../features/memories/LetterBook").then(m=>({default:m.LetterBook})));
+const PlanPage=lazy(()=>import("../features/tasks/PlanPage"));
+const FamilyPage=lazy(()=>import("../features/household/FamilyPage"));
+const JournalPage=lazy(()=>import("../features/memories/JournalPage"));
+const Reminder=lazy(()=>import("../Reminder").then(m=>({default:m.Reminder})));
+const Composer=lazy(()=>import("../features/tasks/Composer").then(m=>({default:m.Composer})));
+export function Shared() {
+  const live = useLive();
+  if (!live.home)
+    return (
+      <main className="wrap page">
+        <h1>
+          Aangan<span>.</span>
+        </h1>
+        <p role="status">
+          {live.signedOut
+            ? "Signed out of this tab. Reconnect to sign in again."
+            : live.down
+              ? "Reconnect to load your household."
+              : "Opening your household…"}
+        </p>
+        <a href="/join/">Household access</a>
+      </main>
+    );
+  return <App live={live} />;
+}
+export function App({ live }: { live?: Live }) {
+  const home = live?.home;
+const {day:demoDay,setDay,warn}=useDemoDay(!!live);
+  const day = home?.day ?? demoDay;
+
+  const startParent =
+    !live && new URLSearchParams(location.search).get("start") === "parent";
+  const [demoPerson, setPerson] = useState<Person>(
+!live&&location.hash==="#chai" ? "Kabir" : startParent ? "Ma":"Anaya",
+  );
+
+  const [personFilter, pickPerson] = useState("");
+  const person = home?.person ?? demoPerson;
+  const available = home?.helpers ?? helpers;
+
+ const parent = home?.parent ?? person === "Ma";
+ const {requestDraft,prepare,responding,respondTo,chai,forWhom,dedicate,reflection,reflect,suggestion,suggest,popup,setPopup,selected,show,draft,writeDraft,close,finish}=useDialogs(!!live,parent);
+ const {tab,setTab}=useNavigation(parent,close);
+ const filter=usePlan();
+ const {setView,focusOn}=filter;
+ const journal=useJournal(day);
+
+  const [hindi, lang] = useState(
+    startParent && new URLSearchParams(location.search).get("lang") === "hi",
+  );
+
+  const [message, setMessage] = useState("");
+
+  const hi = parent && hindi;
+const L=translator(hi);
+  const app = useInstallation();
+  const offline = app.offline || !!live?.locked;
+  const blocked =
+    app.offline || live?.down ? (
+      <OfflineNotice L={L} shared={!!live} />
+    ) : live?.locked ? (
+      <p role="status">{L("syncing")}</p>
+    ) : null;
+  const installButton = app.canInstall && (
+    <button className="link" onClick={() => setPopup("install")}>
+      <Download size={17} />
+      {L("installAangan")}
+    </button>
+  );
+const plan=buildPlan(day.tasks,available,person,!!home&&parent);const {tasks,request}=plan;
+
+  const chatBar = (
+    <ChatBar
+      disabled={offline}
+      empty={!tasks.length}
+      start={() => setPopup("chat")}
+      update={() => setPopup("update")}
+    />
+  );
+
+  const current = tasks.find((t) => t.id === selected?.id);
+  const stale = !!live && selected?.version !== current?.version;
+  const chosen = stale ? undefined : current;
+  useEffect(() => {
+    if (stale && (popup === "transfer" || popup === "task")) {
+      close();
+      setMessage("This task changed. Please review the latest plan.");
+    }
+  }, [stale, popup, close]);
+
+  const date = new Date().toLocaleDateString(hi ? "hi-IN" : "en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "Asia/Kolkata",
+  });
+
+  useEffect(() => {
+    document.documentElement.lang = hi ? "hi" : "en";
+  }, [hi]);
+  useEffect(() => {
+    if (message) {
+      const timer = setTimeout(() => setMessage(""), 3300);
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
+
+  function switchTo(who: Person) {
+journal.clear();
+
+    suggest("");
+    pickPerson("");
+    setPerson(who);
+    setTab("Home");
+    setView("All");
+    close();
+    setMessage("");
+    window.scrollTo(0, 0);
+  }
+  function log(patch: Partial<Day>, text: string, feedback: string) {
+    if (!navigator.onLine) return;
+    const entry = { who: person, text, time: clock() };
+    setDay({ ...day, ...patch, entries: [entry, ...day.entries].slice(0, 80) });
+    setMessage(feedback);
+    close();
+  }
+
+  const letters = day.letters ?? [];
+  const needs = todayNeeds(letters, tasks).filter(
+    (n) => !parent || n.letter.author === person,
+  );
+  const displayTask = (t: Task) => {
+    const linked = needs.find((n) => n.plans.some((plan) => plan.id === t.id));
+    return linked
+      ? hi
+        ? linked.topic.hi
+        : linked.topic.action + " · " + linked.letter.author
+      : localTitle(t, hi);
+  };
+  const answering = needs.find((n) => n.letter.id === responding);
+  const helpBoard = (
+    <HelpBoard
+      items={needs}
+      parent={parent}
+      hi={hi}
+      L={L}
+      name={(name) => (hi && !live ? hindiName(name) : name)}
+      open={(id) => {
+        respondTo(id);
+        setPopup("commit");
+      }}
+      show={(t) => show(t)}
+      offline={offline}
+      person={person}
+    />
+  );
+  const reminder = (
+    <button className="remindLink" onClick={() => setPopup("calendar")}>
+      <CalendarDays size={17} />
+      Make a calendar reminder
+    </button>
+  );
+
+ const writes={live,log,finish};
+ const {act,add,promiseHelp}=taskActions(writes,{person,parent,tasks,available,offline,answering,close,setMessage,setDay,reviewPlan(){
+ setView("All");
+ if(chai||requestDraft||tasks.filter(t=>!t.done).length>=5)setTab("Plan");
+ }});
+ const {sendLove,note}=checkinActions(writes,{person,day,L,offline,parent,setDay,setMessage});
+ const call=callRequest(writes,request,tasks,L);
+
+  const shelf = (
+    <LetterDoor L={L} count={letters.length} open={() => setPopup("letters")} />
+  );
+
+function taskRow(t:Task){return <TaskRow key={t.id} t={t} person={person} offline={offline} act={act} show={show} displayTask={displayTask} />;}
+
+  return (
+    <>
+<Header tab={tab} setView={setView} setTab={setTab} parent={parent} live={live} home={home} person={person} hi={hi} hindi={hindi} lang={lang} L={L} setPopup={setPopup} pickPerson={pickPerson} plan={plan} />
+
+      <main className="wrap">
+        {live && home && (
+          <section className="syncbar">
+            <b>{home.name}</b>
+            <small>
+              {live.stamp && L("lastSync")} {live.stamp} IST
+            </small>
+            <button
+              className="link"
+              disabled={offline}
+              onClick={() => void live.sync()}
+            >
+              {L("refresh")}
+            </button>
+            {live.notice && <span role="alert">{live.notice}</span>}
+          </section>
+        )}
+        {blocked}
+        {warn && (
+          <p role="alert">
+            Storage unavailable. Changes will be lost on reload.
+          </p>
+        )}
+<Boundary key={tab}><Suspense fallback={<Loading/>}>
+        {(tab === "Home" || tab === "Plan") && (
+          <>
+<Requests plan={plan} show={show} parent={parent} />
+
+            {!parent && helpBoard}
+            {tab === "Home" && (
+              <>
+                <div className="welcome">
+                  <h1>
+                    {L("namaste")}
+                    <i>{hi ? hindiName(person) : person}</i>
+                  </h1>
+                  <div className="todayDate">{date}</div>
+                </div>
+                {parent ? (
+                  <div className="parentWelcome">
+                    <img src="./window.svg" alt="" />
+                    <div>
+                      <h2>{L("howAreYouToday")}</h2>
+                      {day.hearts.length > 0 && (
+                        <p aria-live="polite">
+                          ♥{" "}
+                          {day.hearts
+                            .map((who) => (hi ? hindiName(who) : who))
+                            .join(", ")}{" "}
+                          {L("sentLove")}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+<FamilyHome home={home} day={day} person={person} offline={offline} sendLove={sendLove} setPopup={setPopup} suggest={suggest} reflect={reflect} shelf={shelf} chatBar={chatBar} reminder={reminder} taskRow={taskRow} setView={setView} setTab={setTab} plan={plan} />
+
+                )}
+              </>
+            )}
+
+            {parent ? (
+<ParentHome day={day} hi={hi} L={L} offline={offline} live={live} home={home} note={note} call={call} writeDraft={writeDraft} setPopup={setPopup} helpBoard={helpBoard} shelf={shelf} reflect={reflect} plan={plan} displayTask={displayTask} />
+
+            ) : tab === "Plan" ? (
+<PlanPage offline={offline} setPopup={setPopup} chatBar={chatBar} reminder={reminder} available={available} person={person} plan={plan} filter={filter} taskRow={taskRow} />
+
+            ) : null}
+          </>
+        )}
+
+        {tab === "Family" && (
+<FamilyPage home={home} person={person} personFilter={personFilter} pickPerson={pickPerson} available={available} day={day} switchTo={switchTo} focusOn={focusOn} setTab={setTab} />
+
+        )}
+        {tab === "Journal" && (
+<JournalPage day={day} shelf={shelf} home={home} journal={journal} />
+
+        )}
+</Suspense></Boundary>
+<Footer live={live} L={L} installButton={installButton} offline={offline} setPopup={setPopup} />
+
+      </main>
+<Boundary key={popup}><Suspense fallback={<Loading/>}>
+      {popup === "install" && (
+        <Modal title={L("installAangan")} onClose={close}>
+          <InstallGuide L={L} app={app} shared={!!live} />
+        </Modal>
+      )}
+<ProfileDialogs live={live} home={home} L={L} hi={hi} available={available} person={person} switchTo={switchTo} installButton={installButton} reset={()=>{setDay(initial);switchTo("Anaya");lang(false)}} close={close} blocked={blocked} popup={popup} />
+
+      {popup === "letters" && (
+        <Modal title={L("lettersFromHome")} onClose={close}>
+          <LetterBook
+            letters={letters}
+            hi={hi}
+            L={L}
+            name={(s) => (hi && !live ? hindiName(s) : s)}
+            parent={parent}
+            person={person}
+            offline={offline}
+            shared={!!live}
+            love={sendLove}
+            plan={(author) => {
+              dedicate(author);
+              suggest(
+                author
+                  ? ("Call " + author + " for a chat").slice(0, 80)
+                  : "Call home",
+              );
+              setPopup("together");
+            }}
+            write={() => {
+              writeDraft("");
+              setPopup("note");
+            }}
+          />
+          {live?.notice && <p role="alert">{live.notice}</p>}
+        </Modal>
+      )}
+      {popup === "note" && (
+<NoteDialog draft={draft} writeDraft={writeDraft} reflection={reflection} note={note} live={live} L={L} close={close} blocked={blocked} />
+
+      )}
+      {popup === "notifications" && (
+<Inbox live={live} home={home} plan={plan} day={day} L={L} offline={offline} close={close} show={show} />
+
+      )}
+      {popup === "ask" && (
+        <Modal
+          blocked={blocked}
+          title={L("askForAHand")}
+          onClose={close}
+        >
+          <Ask
+            hi={hi}
+            L={L}
+            send={(s) => note(s)}
+            needs={needs}
+            shared={!!live}
+          />
+          {live?.notice && <p role="alert">{live.notice}</p>}
+        </Modal>
+      )}
+      {popup === "commit" && (
+        <Modal blocked={blocked} title="Make time to help" onClose={close}>
+          <CommitHelp
+            item={answering}
+            person={person}
+            tasks={tasks}
+            accept={promiseHelp}
+          />
+          {live?.notice && <p role="alert">{live.notice}</p>}
+        </Modal>
+      )}
+      {popup === "calendar" && (
+        <Modal title="My calendar" onClose={close}>
+          <Reminder />
+        </Modal>
+      )}
+      {popup === "chat" && (
+        <Modal title="From a message" blocked={blocked} onClose={close}>
+          <OneMessage
+            review={(draft) => {
+              prepare(draft);
+              setPopup("new");
+            }}
+          />
+        </Modal>
+      )}
+      {popup === "update" && (
+        <Modal title="Family update" onClose={close}>
+          <FamilyUpdate tasks={tasks} offline={offline} />
+        </Modal>
+      )}
+      {(popup === "new" || popup === "together") && (
+        <Modal
+          blocked={blocked}
+          title={popup === "together" ? "Make time together" : "Add a task"}
+          onClose={close}
+        >
+          {popup === "together" && (
+            <p>
+              Choose a time today. This adds a shared plan, without placing a
+              call.
+            </p>
+          )}
+          {reflection && (
+            <div className="memoryContext">
+              <strong>{reflection}</strong>Only the plan below is shared. The
+              question stays here.
+            </div>
+          )}
+          {live?.notice && <p role="alert">{live.notice}</p>}
+          <Composer
+            requestDraft={requestDraft}
+            atSix={chai}
+            suggestion={
+              chai
+                ? "Chai call with Ma"
+                : popup === "together"
+                  ? suggestion
+                  : ""
+            }
+            together={
+              popup === "together"
+                ? forWhom || (home ? (home.author ?? "family") : "Ma")
+                : undefined
+            }
+            person={person}
+            helpers={available}
+            tasks={tasks}
+            save={add}
+          />
+        </Modal>
+      )}
+      {popup === "task" && chosen && (
+<TaskDialog chosen={chosen} blocked={blocked} displayTask={displayTask} close={close} person={person} available={available} act={act} setPopup={setPopup} />
+
+      )}
+      {popup === "transfer" && chosen && (
+<HandoffDialog chosen={chosen} blocked={blocked} close={close} person={person} available={available} act={act} tasks={tasks} />
+
+      )}
+</Suspense></Boundary>
+      <div role="status" className="toast">
+        {message}
+      </div>
+    </>
+  );
+}

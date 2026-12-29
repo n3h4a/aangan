@@ -1,3 +1,4 @@
+import {translator} from "./locales";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 
@@ -117,7 +118,7 @@ export function ChaiTurns({
   exit: () => void;
 }) {
   const [step, set] = useState(0);
-  const label = (a: string, b: string) => (hi ? b : a);
+  const label=translator(hi);
   const pair = turns[group] ?? turns[8];
   const prompts = [question, pair[hi ? 1 : 0], pair[hi ? 3 : 2]];
   return (
@@ -125,7 +126,7 @@ export function ChaiTurns({
       <div className="row spread">
         <Cups />
         <button onClick={exit}>
-          {label("End", "बंद करें")} <X size={17} />
+          {label("end")} <X size={17} />
         </button>
       </div>
       <div className="rounds" aria-hidden="true">
@@ -137,31 +138,25 @@ export function ChaiTurns({
         <strong>
           {step + 1} / 3 ·{" "}
           {step === 0
-            ? label("One of you starts", "पहले एक की बारी")
+            ? label("oneOfYouStarts")
             : step === 1
-              ? label("Now the listener", "अब सुनने वाले की बारी")
-              : label("Together", "दोनों मिलकर")}
+              ? label("nowTheListener")
+              : label("together")}
         </strong>
         <p key={step}>{prompts[step]}</p>
       </div>
       <div className="gentle">
         {group === 8
-          ? label(
-              "Check that you both want to talk. Either of you can pass.",
-              "पहले दोनों की मर्ज़ी पूछ लें। कोई भी सवाल छोड़ सकते हैं।",
-            )
-          : label(
-              "Take turns out loud, in person or on a call. Nothing is recorded.",
-              "साथ बैठकर या फ़ोन पर बारी-बारी से बोलें। कुछ रिकॉर्ड नहीं होता।",
-            )}
+          ? label("checkThatYouBothWantTo")
+          : label("takeTurnsOutLoudInPerson")}
       </div>
       <div className="row spread">
         <button onClick={() => (step ? set(step - 1) : exit())}>
           <ArrowLeft size={16} />
-          {label("Back", "पीछे")}
+          {label("back")}
         </button>
         <button onClick={() => (step === 2 ? exit() : set(step + 1))}>
-          {step === 2 ? label("Finish", "पूरा हुआ") : label("Next", "अगला")}{" "}
+          {step === 2 ? label("finish") : label("next")}{" "}
           <ArrowRight size={16} />
         </button>
       </div>
