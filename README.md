@@ -20,13 +20,23 @@
 
 **For the family** · Pick up an open task, ask someone to take over or send a little love back to Ma. The journal keeps a record of what changed.
 
+## Letters from home
+
+> Farida rang after twelve years. She still calls me Chutki. For ten minutes we were fifteen again.
+
+[Open the letter book](https://aangan-d38.pages.dev/demo/?start=family#letters) and search for **Farida**. Try larger type, send love to that letter or make a plan to talk. [Read as Ma in Hindi](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#letters). On devices that offer a matching on-device voice, **Read aloud** can read a letter to you.
+
+The book shows notes from the latest 100 shared check-ins. Older notes remain in household storage. **Write back** helps you write a separate reply. Only the words you enter go to the clipboard or the app you choose. Pick the recipient there. Closing the composer discards the reply. Demo letters live only in that browser. Use fictional details.
+
 ## What would you ask on your next call?
 
 “What was the first thing you bought with your own money?”
 
 **What was the first trip you took on your own?** [See today’s question](https://aangan-d38.pages.dev/demo/?start=family#memories) or [open it as Ma in Hindi](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#memories). Both views have the same daily question. Pick a topic or skip as often as you like. The 64 memories rotate at midnight in India. **Go deeper** opens 24 optional questions about things we often leave unasked, like when help starts to feel like taking over.
 
-**Plan a chat** keeps the question off the shared plan. **Tell this story** opens a draft. Saving shares the answer with the household and replaces the previous note. You can always close it and talk instead.
+**Plan a chat** keeps the question off the shared plan. **Tell this story** opens a draft. Saving shares the answer with the household. The previous note stays in the book.
+
+Already on the phone? Choose **Take turns over chai**. Start with a memory, switch speakers, then decide on a small thing to do together. Either person can stop. Aangan never records audio.
 
 [Visit the courtyard](https://aangan-d38.pages.dev/join/) to meet Mishti and watch Ma get a message from Kabir. **Plan the 6 pm call** opens an editable demo plan for the two of them.
 

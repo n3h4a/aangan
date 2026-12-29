@@ -72,8 +72,20 @@ function project(s: Snapshot) {
     (c) => c.kind !== "call" && (!parent || c.actor === s.viewer),
   );
   const day: Day = {
-    letters:s.checkIns.flatMap(c=>c.kind==="note"&&c.note?[{id:c.id,author:display(c.actor),at:c.at,body:c.note,hearts:c.hearts?.map(display)??[]}]:[]),
-    latestLetter:note?.kind==="note"?note.id:undefined,
+    letters: s.checkIns.flatMap((c) =>
+      c.kind === "note" && c.note
+        ? [
+            {
+              id: c.id,
+              author: display(c.actor),
+              at: c.at,
+              body: c.note,
+              hearts: c.hearts?.map(display) ?? [],
+            },
+          ]
+        : [],
+    ),
+    latestLetter: note?.kind === "note" ? note.id : undefined,
     tasks: s.tasks.map((t) => ({
       ...t,
       owner: t.owner ? display(t.owner) : null,

@@ -24,6 +24,7 @@ test("three signed-in dashboards converge after offline use and a lost write res
   const sibling = await browser.newPage({
     viewport: { width: 760, height: 880 },
   });
+  for(const screen of [page,parent,sibling])screen.setDefaultTimeout(10000);
   try {
     if (!server.listening) await once(server, "listening");
     const address = server.address();
@@ -186,27 +187,45 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await page.reload();
     await expect(page.locator(".done").getByText("Call Ma")).toBeVisible();
 
+    await parent.unroute("**/check-ins");
     // Exercise the signed-in history after a newer check-in takes the home slot.
     await parent.getByText("Write a note").click();
     await parent.locator("textarea").fill("First rain in Jaipur");
-    await parent.route("**/check-ins",route=>route.fulfill({status:400,json:{error:"invalid_text"}}),{times:1});
+    await parent.route(
+      "**/check-ins",
+      (route) =>
+        route.fulfill({ status: 400, json: { error: "invalid_text" } }),
+      { times: 1 },
+    );
     await parent.getByText("Save note").click();
     await expect(parent.getByRole("dialog").getByRole("alert")).toBeVisible();
-    await expect(parent.locator("textarea")).toHaveValue("First rain in Jaipur");
+    await expect(parent.locator("textarea")).toHaveValue(
+      "First rain in Jaipur",
+    );
     await parent.getByText("Save note").click();
-    await expect(page.locator(".postcard")).toContainText("First rain in Jaipur");
-    await page.getByRole("button",{name:"Letters from home"}).click();
-    await page.getByRole("searchbox").fill("jasmine");
-    await expect(page.locator("dialog article")).toContainText("The jasmine is blooming.");
-    await expect(page.locator("dialog article")).toContainText("Anaya sent love");
+    await expect(page.locator(".postcard")).toContainText(
+      "First rain in Jaipur",
+    );
+    await page.getByRole("button", { name: "Letters from home" }).click();
+    await page.locator("dialog input[type=search]").fill("jasmine");
+    await expect(page.locator("dialog article")).toContainText(
+      "The jasmine is blooming.",
+    );
+    await expect(page.locator("dialog article")).toContainText(
+      "Anaya sent love",
+    );
     await page.keyboard.press("Escape");
-    await parent.getByText("I’m okay",{exact:true}).click();
+    await parent.getByRole("button",{name:"I’m okay"}).click();
     await expect(page.locator(".postcard")).toContainText("doing well");
-    await page.getByRole("button",{name:"Letters from home"}).click();
+    await page.getByRole("button", { name: "Letters from home" }).click();
     await page.getByRole("dialog").getByText("Send love").click();
-    await parent.getByRole("button",{name:"Letters from home"}).click();
-    await expect(parent.locator("dialog article")).toContainText("Anaya sent love");
-    await expect(parent.locator("dialog article")).toContainText("First rain in Jaipur");
+    await parent.getByRole("button", { name: "Letters from home" }).click();
+    await expect(parent.locator("dialog article")).toContainText(
+      "Anaya sent love",
+    );
+    await expect(parent.locator("dialog article")).toContainText(
+      "First rain in Jaipur",
+    );
     await parent.keyboard.press("Escape");
     const snapshot = parent.waitForResponse((response) =>
       /\/api\/v1\/households\/[\da-f-]+$/.test(response.url()),

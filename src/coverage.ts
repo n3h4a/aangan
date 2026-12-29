@@ -1,7 +1,12 @@
-import {taskDay,type Task,type Helper} from "./family";
+import { taskDay, type Task, type Helper } from "./family";
 
 // Pending invitations count when comparing plans, never as ownership.
-export function coverage(tasks: Task[], helpers: Helper[], slot?: string,day=taskDay()) {
+export function coverage(
+  tasks: Task[],
+  helpers: Helper[],
+  slot?: string,
+  day = taskDay(),
+) {
   return helpers
     .map((name) => {
       const owned = tasks.filter((t) => !t.done && t.owner === name);
@@ -10,7 +15,9 @@ export function coverage(tasks: Task[], helpers: Helper[], slot?: string,day=tas
         name,
         owned,
         pending,
-        clash: [...owned, ...pending].some((t) => t.time === slot&&taskDay(t)===day),
+        clash: [...owned, ...pending].some(
+          (t) => t.time === slot && taskDay(t) === day,
+        ),
       };
     })
     .sort(

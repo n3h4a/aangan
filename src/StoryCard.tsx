@@ -1,3 +1,4 @@
+import {Cups,ChaiTurns} from "./ChaiTurns";
 import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, RotateCcw, ChevronDown } from "lucide-react";
 import { daily, deeper, indiaDay, topics } from "./memories";
@@ -30,7 +31,8 @@ export function StoryCard(props: Props) {
 }
 
 function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
-  const [deep, setDeep] = useState(false);
+  const [takingTurns,play]=useState(false);
+ const [deep, setDeep] = useState(false);
   const [filter, setFilter] = useState(-1);
   const [step, turn] = useState(0);
   const [extra, skip] = useState(0);
@@ -57,6 +59,9 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
       : "Share stories · " + topic.label[0];
     choose(parent ? starter : title, question);
   };
+  if(takingTurns)return <section id="memories" className={"conversation tone"+(deep?1:item.group%3)} aria-label={hi?"बारी-बारी से":"Take turns"}>
+ <ChaiTurns question={question} group={deep?8:item.group} hi={lang===1} exit={()=>play(false)}/>
+ </section>;
   return (
     <section
       id="memories"
@@ -148,6 +153,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
               : "Go deeper"}
         </button>
       </div>
+      <button className="takeTurns" onClick={()=>play(true)}><Cups/>{hi?"बारी-बारी से खेलें":"Take turns over chai"}<ArrowRight size={16}/></button>
       {!today && !deep && (
         <button
           className="returnDaily"
