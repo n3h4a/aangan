@@ -13,8 +13,8 @@ function translateLogin() {
   el("jump").textContent = say("Sign in", "साइन इन");
   el("jump").setAttribute("aria-label", say("Family sign in", "साइन इन लिंक"));
   el("eyebrow").textContent = say(
-    "Family care, shared",
-    "परिवार की देखभाल, मिलकर",
+    "A family journal",
+    "परिवार की डायरी",
   );
   el("guideTitle").textContent = say("A day in Aangan", "आँगन में एक दिन");
   el("steps").replaceChildren(
@@ -43,14 +43,19 @@ function translateLogin() {
     }),
   );
   const end = document.createElement("em");
-  end.textContent = say("One home.", "एक घर।");
-  el("headline").replaceChildren(say("Many cities. ", "कई शहर, "), end);
+  end.textContent = say("a little closer.", "थोड़ा और पास।");
+  el("headline").replaceChildren(say("Home, ", "घर, "), end);
   el("promise").textContent = say(
-    "Who’s calling Ma tonight? See the plan, ask someone to take over and know when they’ve said yes.",
-    "अलग-अलग शहरों में रहकर भी घर के काम बाँटें, फ़ोन करने को कहें और माँ के लिए संदेश छोड़ें।",
+    "Read Ma’s morning note, plan a call and share the errands that keep home running, even from another city.",
+    "माँ का संदेश पढ़ें, बात करने का समय तय करें और अलग-अलग शहरों में रहकर भी घर के काम बाँटें।",
   );
   if (el("demo"))
     el("demo").textContent = say("Try the family demo", "परिवार का डेमो देखें");
+  if(el("parentDemo")){
+  el("parentDemo").textContent=say("Try as Ma","माँ बनकर देखें");
+  el("parentDemo").href="/demo/?start=parent"+(hindi?"&lang=hi":"");
+  el("sample").textContent=say("No sign-in needed for the demo · Fictional family","डेमो में साइन इन की ज़रूरत नहीं · काल्पनिक परिवार");
+  }
   el("who").textContent = say("Household access", "परिवार का खाता");
   el("welcome").textContent = say("Welcome back", "स्वागत है");
   el("intro").textContent = invitation

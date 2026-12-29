@@ -65,10 +65,6 @@ if (origin.startsWith("https:")) {
     await page.getByRole("button", { name: "Hide", exact: true }).click();
     await page.getByRole("link", { name: /Try the family demo/ }).click();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();
-    for (const width of [320, 390, 620]) {
-      await page.setViewportSize({ width, height: 820 });
-      assert.ok(await page.locator(".circle").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "All demo portraits fit at " + width);
-    }
     await page.getByRole("button", { name: "Make time together" }).click();
     assert.equal(await page.getByLabel("What would you like to do?").inputValue(), "Chai with Ma");
     await page.getByLabel("Close", { exact: true }).click();
@@ -78,6 +74,11 @@ if (origin.startsWith("https:")) {
     await page.getByRole("button", { name: "Leave unassigned" }).click();
     assert.equal(await page.getByLabel("Responsible person").inputValue(), "");
     await page.getByLabel("Close", { exact: true }).click();
+    await page.getByRole("button",{name:"Plan", exact:true}).click();
+    for (const width of [320, 390, 620]) {
+      await page.setViewportSize({ width, height: 820 });
+      assert.ok(await page.locator(".circle").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "All demo portraits fit at " + width);
+    }
     const gaps = page.getByRole("button", { name: /Needs a hand/ });
     await gaps.click();
     assert.equal(await page.locator(".task").count(), 1);

@@ -55,8 +55,8 @@ import {
   type Action,
 } from "./family";
 
-const tabs = ["Today", "Family", "Journal"] as const;
-const icons = [House, UsersRound, BookOpen];
+const tabs = ["Home", "Plan", "Family", "Journal"] as const;
+const icons = [House, CalendarDays, UsersRound, BookOpen];
 const faces = [...helpers, "Ma"] as const;
 const views = ["All", "Mine", "Unassigned", "Done"] as const;
 type Popup =
@@ -160,7 +160,7 @@ function Postcard({
   const others = day.hearts.filter((name) => name !== actor);
   return (
     <section className="postcard" aria-label="A moment from home">
-      <Terrace />
+      <div className="panorama"><Terrace /></div>
       <div className="letter">
         {empty ? (
           <>
@@ -227,12 +227,14 @@ function Shared() {
   return <App live={live} />;
 }
 function Composer({
+  suggestion,
   together,
   person,
   helpers,
   tasks,
   save,
 }: {
+  suggestion:string;
   together?: string;
   person: Helper;
   helpers: Helper[];
@@ -251,7 +253,7 @@ function Composer({
         "Call home",
         "Collect a prescription",
       ];
-  const [title, rename] = useState(together ? ideas[0] : "");
+  const [title, rename] = useState(suggestion||(together ? ideas[0].slice(0,80) : ""));
   const [time, schedule] = useState(clock);
   const [owner, assign] = useState(person);
   const clash =
@@ -283,7 +285,7 @@ function Composer({
       </label>
       <div className="ideas">
         {ideas.map((idea) => (
-          <button type="button" key={idea} onClick={() => rename(idea)}>
+          <button type="button" key={idea} onClick={() => rename(idea.slice(0,80))}>
             {idea}
           </button>
         ))}
@@ -332,14 +334,35 @@ function Composer({
     </form>
   );
 }
+const questions=[
+ ["What did the kitchen smell like when you came home from school?","स्कूल से लौटते समय रसोई से कैसी खुशबू आती थी?","Tell me about your favourite after-school snack","My favourite snack after school was ","स्कूल के बाद मुझे सबसे ज़्यादा पसंद था "],
+ ["Which song always makes you want to dance?","कौन सा गाना सुनकर आपका नाचने का मन करता है?","Play a favourite song together","A song I always dance to is ","एक गाना जिस पर मैं ज़रूर नाचती हूँ — "],
+ ["Who taught you to ride a bicycle?","आपको साइकिल चलाना किसने सिखाया?","Share a story about learning to cycle","I remember learning to ride a bicycle. ","साइकिल सीखने की एक याद — "],
+ ["What was the first thing you bought with your own money?","अपनी कमाई से आपने पहली बार क्या खरीदा था?","Talk about your first pay day","With my first earnings I bought ","अपनी पहली कमाई से मैंने खरीदा "],
+ ["Where did everyone gather on summer evenings?","गर्मी की शामों में सब कहाँ इकट्ठा होते थे?","Remember summer evenings together","On summer evenings we used to ","गर्मियों की शाम को हम "],
+ ["What would you grow if you had a whole garden?","अपना बगीचा होता तो आप क्या लगाते?","Plan a little garden together","In my dream garden I’d grow ","मेरे बगीचे में होगा "],
+ ["Which family recipe should we learn together?","हम साथ में कौन सी पारिवारिक रेसिपी सीखें?","Cook a family recipe together","Let’s cook this together — ","चलो साथ में बनाते हैं — "],
+] as const;
+function StoryCard({hi,parent,offline,choose}:{hi:boolean;parent:boolean;offline:boolean;choose:(text:string)=>void}){
+ const [index,turn]=useState(()=>Math.floor((Date.now()+19800000)/86400000)%questions.length);
+ const q=questions[index];
+ return <section className={"conversation tone"+index%3} aria-label={hi?"यादों की बातें":"Conversation starters"}>
+ <div className="row spread"><span className="kicker"><BookOpen size={17}/>{hi?"यादों की बातें":parent?"Share a memory":"For your next call"}</span><button aria-label={hi?"अगला सवाल":"Another question"} onClick={()=>turn((index+1)%questions.length)}><RotateCcw size={18}/></button></div>
+ <p aria-live="polite">{q[hi?1:0]}</p>
+ <button disabled={offline} onClick={()=>choose(parent?q[hi?4:3]:q[2])}>{hi?"जवाब लिखें":parent?"Write a note about it":"Plan a chat"}<ArrowRight size={17}/></button>
+ </section>
+}
 function App({ live }: { live?: Live }) {
   const home = live?.home;
   const [demoDay, setDay] = useState(() => (live ? initial : read()));
   const day = home?.day ?? demoDay;
-  const [demoPerson, setPerson] = useState<Person>("Anaya");
+  const startParent=!live&&new URLSearchParams(location.search).get("start")==="parent";
+const [demoPerson, setPerson] = useState<Person>(startParent?"Ma":"Anaya");
+const [suggestion,suggest]=useState("");
+const [personFilter,pickPerson]=useState("");
   const person = home?.person ?? demoPerson;
   const available = home?.helpers ?? helpers;
-  const [tab, setTab] = useState<(typeof tabs)[number]>("Today");
+  const [tab, setTab] = useState<(typeof tabs)[number]>("Home");
   const [focus, focusOn] = useState<{ name: Helper } | "gaps">();
   const [view, chooseView] = useState<(typeof views)[number]>("All");
   function setView(next: (typeof views)[number]) {
@@ -350,13 +373,14 @@ function App({ live }: { live?: Live }) {
   const [selected, select] = useState<Task>();
   const [draft, writeDraft] = useState("");
   const [query, search] = useState("");
+  const [kind,group]=useState("All updates");
   const [writer, filterWriter] = useState("");
   const entries = day.entries.filter(
     (e) =>
-      (!writer || e.who === writer) &&
+      (kind==="All updates"||(kind==="Notes & love")===/note|check.in|sent love/i.test(e.text))&& (!writer || e.who === writer) &&
       (e.who + " " + e.text).toLowerCase().includes(query.trim().toLowerCase()),
   );
-  const [hindi, lang] = useState(false);
+  const [hindi, lang] = useState(startParent&&new URLSearchParams(location.search).get("lang")==="hi");
   const [warn, setWarn] = useState(false);
   const [message, setMessage] = useState("");
   const parent = home?.parent ?? person === "Ma";
@@ -437,7 +461,7 @@ function App({ live }: { live?: Live }) {
     }
   }, [message]);
   function close() {
-    setPopup(null);
+    suggest("");setPopup(null);
   }
   function show(t: Task, next: Popup = "task") {
     select(t);
@@ -445,9 +469,9 @@ function App({ live }: { live?: Live }) {
   }
   function switchTo(who: Person) {
     search("");
-    filterWriter("");
-    setPerson(who);
-    setTab("Today");
+    filterWriter("");group("All updates");
+    suggest("");pickPerson("");setPerson(who);
+    setTab("Home");
     setView("All");
     close();
     setMessage("");
@@ -666,7 +690,7 @@ function App({ live }: { live?: Live }) {
           <button
             className="brand"
             onClick={() => {
-              setTab("Today");
+              setTab("Home");
               setView("All");
               window.scrollTo(0, 0);
             }}
@@ -675,7 +699,7 @@ function App({ live }: { live?: Live }) {
             Aangan
           </button>
           {!parent && (
-            <nav>
+            <nav aria-label="Family navigation">
               {tabs.map((name, i) => {
                 const Icon = icons[i];
                 return (
@@ -683,7 +707,7 @@ function App({ live }: { live?: Live }) {
                     key={name}
                     aria-current={tab === name ? "page" : undefined}
                     onClick={() => {
-                      setTab(name);
+                      setView("All");setTab(name);
                       window.scrollTo(0, 0);
                     }}
                   >
@@ -752,7 +776,7 @@ function App({ live }: { live?: Live }) {
             Storage unavailable. Changes will be lost on reload.
           </p>
         )}
-        {tab === "Today" && (
+        {(tab === "Home"||tab==="Plan") && (
           <>
             {!parent && (
               <div className="priority">
@@ -777,17 +801,10 @@ function App({ live }: { live?: Live }) {
                   ))}
               </div>
             )}
-            <div className="welcome">
-              <h1>
-                {L("Namaste, ", "नमस्ते, ")}
-                <i>{hi ? hindiName(person) : person}</i>
-                <span>.</span>
-              </h1>
-              <div className="todayDate">{date}</div>
-            </div>
-            {parent ? (
-              <div className="parentWelcome">
-                <Terrace />
+{tab==="Home"&&<>
+<div className="welcome"><h1>{L("Namaste, ","नमस्ते, ")}<i>{hi?hindiName(person):person}</i></h1><div className="todayDate">{date}</div></div>
+{parent?<div className="parentWelcome">
+                <img src="./window.svg" alt="" />
                 <div>
                   <h2>{L("How are you today?", "आज आप कैसे हैं?")}</h2>
                   {day.hearts.length > 0 && (
@@ -800,9 +817,9 @@ function App({ live }: { live?: Live }) {
                     </p>
                   )}
                 </div>
-              </div>
-            ) : (
-              <Postcard
+              </div>:<div className="homeGrid">
+ <div className="homeStories">
+               <Postcard
                 author={home?.author ?? "Ma"}
                 offline={offline}
                 day={day}
@@ -825,7 +842,33 @@ function App({ live }: { live?: Live }) {
                       )
                 }
               />
-            )}
+ <StoryCard hi={false} parent={false} offline={offline} choose={text=>{suggest(text);setPopup("together")}}/>
+ </div>
+ <aside className="homeSide">
+ <section className="snapshot">
+ <div className="row spread"><h2>Today’s plan</h2><button aria-label="Add task" disabled={offline} className="miniAdd" onClick={()=>setPopup("new")}><Plus size={18}/> Add task</button></div>
+ {tasks.length?<><small>{done.length} of {tasks.length} done · {open.length} unassigned</small>
+ <ul>{lists.All.slice(0,5).map(taskRow)}</ul></>:<p>Nothing planned yet. Start with a little time together.</p>}
+ <button className="fullPlan" onClick={()=>{setView("All");setTab("Plan");window.scrollTo(0,0)}}>See full plan<ArrowRight size={16}/></button>
+ </section>
+                   <section className="activity">
+                    <div className="row spread">
+                      <h3>Family updates</h3>
+                      <button
+                        className="link"
+                        onClick={() => {
+                          setTab("Journal");
+                          window.scrollTo(0, 0);
+                        }}
+                      >
+                        View all <ArrowRight size={16} />
+                      </button>
+                    </div>
+                    <Updates items={day.entries.slice(0, 3)} />
+                  </section>
+ </aside>
+ </div>}
+</>}
 
             {parent ? (
               <section className="parent">
@@ -886,6 +929,7 @@ function App({ live }: { live?: Live }) {
                   </p>
                 )}
 
+<StoryCard hi={hi} parent={true} offline={offline} choose={text=>{writeDraft(text);setPopup("note")}}/>
                 <h2>{L("Today’s plan", "आज की योजना")}</h2>
                 {!tasks.length && (
                   <p>{L("No plans yet today.", "आज अभी कोई काम नहीं है।")}</p>
@@ -905,9 +949,8 @@ function App({ live }: { live?: Live }) {
                   </div>
                 ))}
               </section>
-            ) : (
-              <div className="columns">
-                <section>
+):tab==="Plan"? <div className="columns">
+<section>
                   <div className="row spread">
                     <h2>Today’s plan</h2>
                     <button
@@ -1018,25 +1061,12 @@ function App({ live }: { live?: Live }) {
                     )
                   )}
                 </section>
-                <aside>
-                  <section className="activity">
-                    <div className="row spread">
-                      <h3>Family updates</h3>
-                      <button
-                        className="link"
-                        onClick={() => {
-                          setTab("Journal");
-                          window.scrollTo(0, 0);
-                        }}
-                      >
-                        View all <ArrowRight size={16} />
-                      </button>
-                    </div>
-                    <Updates items={day.entries.slice(0, 3)} />
-                  </section>
-                </aside>
-              </div>
-            )}
+<aside className="planSide">
+<h3>Sharing the day</h3>
+<p>Open tasks stay with their owner until the next person accepts.</p>
+{circle.map(({name,owned,pending})=><button key={name} className="member" onClick={()=>focusOn({name})}><Face name={name}/><span>{name}<small>{owned.length} left · {pending.length} pending</small></span><ChevronRight size={17}/></button>)}
+</aside>
+</div>:null}
           </>
         )}
 
@@ -1052,7 +1082,14 @@ function App({ live }: { live?: Live }) {
             ) : (
               <p>Choose a person to see their side of the demo.</p>
             )}
-            <div className="roster">{members}</div>
+<div className="roster">{members}</div>
+<div className="familyDetail">
+<h2>Catch up with someone</h2><p>Choose a name to see their recent updates and commitments.</p>
+<div className="people">{(home?.roster??faces).map(name=><button key={name} aria-pressed={personFilter===name} onClick={()=>pickPerson(personFilter===name?"":name)}><Face name={name}/>{name}</button>)}</div>
+{personFilter&&(home?.roster??faces).includes(personFilter)&&<div>
+{available.includes(personFilter)&&<button className="link" onClick={()=>{focusOn({name:personFilter});setTab("Plan");window.scrollTo(0,0)}}>View open tasks for {personFilter}<ChevronRight size={16}/></button>}
+{day.entries.some(e=>e.who===personFilter)?<Updates items={day.entries.filter(e=>e.who===personFilter).slice(0,5)}/>:<p>No recent updates from {personFilter}.</p>}
+</div>}</div>
           </section>
         )}
         {tab === "Journal" && (
@@ -1063,6 +1100,7 @@ function App({ live }: { live?: Live }) {
             <p>
               {home?.name ?? "Recent activity in this demo"} · Times in India
             </p>
+<div className="filters">{["All updates","Notes & love","Other activity"].map(k=><button key={k} aria-pressed={kind===k} onClick={()=>group(k)}>{k}</button>)}</div>
             <div className="journalTools">
               <input
                 type="search"
@@ -1081,12 +1119,12 @@ function App({ live }: { live?: Live }) {
                   <option key={w}>{w}</option>
                 ))}
               </select>
-              {(writer || query) && (
+              {(writer || query||kind!=="All updates") && (
                 <button
                   className="link"
                   onClick={() => {
                     search("");
-                    filterWriter("");
+                    filterWriter("");group("All updates");
                   }}
                 >
                   Clear filters
@@ -1302,7 +1340,7 @@ function App({ live }: { live?: Live }) {
               call.
             </p>
           )}
-          <Composer
+          <Composer suggestion={popup==="together"?suggestion:""}
             together={
               popup === "together"
                 ? home

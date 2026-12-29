@@ -7,6 +7,7 @@ for (const [source, target] of [
   ["api/join.html", "index.html"],
   ["api/join.css", "style.css"],
   ["api/join.js", "app.js"],
+  ["public/window.svg", "window.svg"],
   ["public/sun.svg", "sun.svg"],
   ["public/courtyard.svg", "courtyard.svg"],
   ["node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2", "fraunces.woff2"],
@@ -17,7 +18,7 @@ for (const [source, target] of [
 const joinPage = await readFile(root + "/join/index.html", "utf8");
 await writeFile(root + "/join/index.html", joinPage.replace(
   "<!-- demo-link -->",
-  '<a id="demo" href="/demo/?start=family">Try the family demo</a>',
+  '<a id="demo" href="/demo/?start=family">Try the family demo</a><a href="/demo/?start=parent" id="parentDemo">Try as Ma</a><span id="sample"></span>',
 ));
 await writeFile(root + "/404.html", "<h1>Page not found</h1>");
 await cp("dist", root + "/demo", { recursive: true });
