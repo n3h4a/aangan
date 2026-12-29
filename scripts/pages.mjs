@@ -26,7 +26,17 @@ await cp("dist", root + "/demo", { recursive: true });
 const configured = process.env.PREVIEW_SUPABASE_URL &&
   process.env.PREVIEW_SUPABASE_PUBLISHABLE_KEY;
 const landing = configured ? "/join/" : "/demo/";
-await writeFile(root + "/_redirects", "/ " + landing + " 302\n");
+// Fragments keep the installed web app and its relative assets in one scope.
+const routes = [
+  "/ " + landing + " 302",
+  "/login /join/?access=login 302",
+  "/signup /join/?access=signup 302",
+  "/invite/:id /join/#:id 302",
+  ...["home", "plan", "memories", "family", "settings"].map(
+    (name) => "/" + name + " /app/#/" + name + " 302",
+  ),
+];
+await writeFile(root + "/_redirects", routes.join("\n") + "\n");
 await writeFile(root + "/_routes.json", JSON.stringify({
   version: 1,
   include: ["/api/*"],

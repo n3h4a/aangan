@@ -1,14 +1,45 @@
-import type {FormEvent} from "react";
-import {change,expire,taskDay,pretty,type Task,type Action,type Helper,type Day} from "../../family";
-import type {Need} from "../../help";
-import type {Writes} from "../../services/writes";
-import {readTask} from "../../lib/forms";
+import type { FormEvent } from "react";
+import {
+  change,
+  expire,
+  taskDay,
+  pretty,
+  type Task,
+  type Action,
+  type Helper,
+  type Day,
+} from "../../family";
+import type { Need } from "../../help";
+import type { Writes } from "../../services/writes";
+import { readTask } from "../../lib/forms";
 
-export function taskActions({live,log,finish}:Writes,{person,parent,tasks,available,offline,answering,close,setMessage,setDay,reviewPlan}:{
- person:string;parent:boolean;tasks:Task[];available:string[];offline:boolean;answering?:Need;
- close:()=>void;setMessage:(s:string)=>void;setDay:(f:(d:Day)=>Day)=>void;reviewPlan:()=>void
-}){
- const home=live?.home;
+export function taskActions(
+  { live, log, finish }: Writes,
+  {
+    person,
+    parent,
+    tasks,
+    available,
+    offline,
+    answering,
+    close,
+    setMessage,
+    setDay,
+    reviewPlan,
+  }: {
+    person: string;
+    parent: boolean;
+    tasks: Task[];
+    available: string[];
+    offline: boolean;
+    answering?: Need;
+    close: () => void;
+    setMessage: (s: string) => void;
+    setDay: (f: (d: Day) => Day) => void;
+    reviewPlan: () => void;
+  },
+) {
+  const home = live?.home;
   function act(t: Task, action: Action, to?: Helper) {
     if (parent) return;
     if (live) {
@@ -42,18 +73,18 @@ export function taskActions({live,log,finish}:Writes,{person,parent,tasks,availa
   }
   function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
- const fields=readTask(new FormData(e.currentTarget),available);
- if(!fields || offline || parent)return;
- const task:Task={...fields,id:crypto.randomUUID()};
- const {title}=task;
- reviewPlan();
+    const fields = readTask(new FormData(e.currentTarget), available);
+    if (!fields || offline || parent) return;
+    const task: Task = { ...fields, id: crypto.randomUUID() };
+    const { title } = task;
+    reviewPlan();
     if (live) {
       const saving = live.save("tasks", {
         title,
         time: task.time,
         owner: task.owner ? home?.idOf(task.owner) : null,
       });
-finish(saving);
+      finish(saving);
       return;
     }
     log(
@@ -71,7 +102,7 @@ finish(saving);
       const owner = home?.idOf(person);
       if (!owner) return;
       const pending = live.save("tasks", { title, time, owner });
-finish(pending);
+      finish(pending);
     } else {
       const task = {
         id: crypto.randomUUID(),
@@ -91,5 +122,5 @@ finish(pending);
       );
     }
   }
-return {act,add,promiseHelp};
+  return { act, add, promiseHelp };
 }

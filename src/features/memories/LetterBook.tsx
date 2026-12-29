@@ -1,9 +1,21 @@
-import {useState,useEffect,useRef} from "react";
-import {ArrowLeft,ArrowRight,Heart,CalendarDays,Search,Volume2,Square,Type,PenLine,Copy,Share2} from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Heart,
+  CalendarDays,
+  Search,
+  Volume2,
+  Square,
+  Type,
+  PenLine,
+  Copy,
+  Share2,
+} from "lucide-react";
 import type { Letter } from "../../family";
-import {Post} from "../../Letters";
+import { Post } from "../../Letters";
 
-import type {Translate as Language} from "../../locales";
+import type { Translate as Language } from "../../locales";
 
 function Listen({ text, L }: { text: string; L: Language }) {
   const [voices, list] = useState<SpeechSynthesisVoice[]>([]);
@@ -65,9 +77,7 @@ function Listen({ text, L }: { text: string; L: Language }) {
         {playing ? L("stop") : L("readAloud")}
       </button>
       {failed && (
-        <small role="status">
-          {L("voiceUnavailableOnThisDevice")}
-        </small>
+        <small role="status">{L("voiceUnavailableOnThisDevice")}</small>
       )}
     </>
   );
@@ -94,15 +104,11 @@ function Reply({
       if (native) await navigator.share({ text });
       else {
         await navigator.clipboard.writeText(text);
-        tell(
-          L("copiedPasteItIntoYourConversation"),
-        );
+        tell(L("copiedPasteItIntoYourConversation"));
       }
     } catch (e) {
       if ((e as Error).name !== "AbortError")
-        tell(
-          L("selectTheReplyAndCopyIt"),
-        );
+        tell(L("selectTheReplyAndCopyIt"));
     }
   }
   return (
@@ -126,9 +132,7 @@ function Reply({
           placeholder={L("iNeverKnewThatAboutYou")}
         />
       </label>
-      <p>
-        {L("onlyYourWordsLeaveThisScreen")}
-      </p>
+      <p>{L("onlyYourWordsLeaveThisScreen")}</p>
       <div className="bookTools">
         {copy && (
           <button disabled={!draft.trim()} onClick={() => send(false)}>
@@ -146,9 +150,7 @@ function Reply({
             {L("chooseApp")}
           </button>
         )}
-        {!share &&
-          !copy &&
-          L("selectAndCopyYourWordsTo")}
+        {!share && !copy && L("selectAndCopyYourWordsTo")}
       </div>
       <div role="status">{status}</div>
     </div>
@@ -236,9 +238,7 @@ export function LetterBook({
       </div>
       {!item ? (
         <div className="noMail">
-          <p role="status">
-            {L("noLettersMatchThoseWords")}
-          </p>
+          <p role="status">{L("noLettersMatchThoseWords")}</p>
           <button className="outline" onClick={() => search("")}>
             {L("showAllLetters")}
           </button>
@@ -281,17 +281,14 @@ export function LetterBook({
             </blockquote>
             {item.hearts.length > 0 && (
               <div className="mailLove">
-                ♥ {item.hearts.map(name).join(", ")}{" "}
-                {L("sentLove")}
+                ♥ {item.hearts.map(name).join(", ")} {L("sentLove")}
               </div>
             )}
           </article>
           <div className="bookTools">
             <button aria-pressed={large} onClick={() => grow(!large)}>
               <Type size={18} />
-              {large
-                ? L("regularText")
-                : L("largerText")}
+              {large ? L("regularText") : L("largerText")}
             </button>
             <Listen key={item.id + String(hi)} text={body} L={L} />
           </div>

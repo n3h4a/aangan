@@ -20,6 +20,20 @@ for (let attempt = 0; attempt < 60; attempt++) {
 assert.equal(home?.status, 302);
 const destination = new URL(home.headers.get("location"), origin).href;
 assert.ok([origin + "/join/", origin + "/demo/"].includes(destination));
+if (origin.startsWith("http:")) {
+  const example = "12345678-1234-1234-1234-123456789abc";
+  for (const [path, target] of [
+    ["/login", "/join/?access=login"],
+    ["/signup", "/join/?access=signup"],
+    ["/invite/" + example, "/join/#" + example],
+    ...["home", "plan", "family", "memories", "settings"].map((name) => ["/" + name, "/app/#/" + name]),
+  ]) {
+    const response = await get(path);
+    assert.equal(response.status, 302, path);
+    assert.equal(new URL(response.headers.get("location"), origin).href, origin + target, path);
+  }
+  assert.equal((await get("/handoffs")).status, 404);
+}
 const join = await get("/join/");
 assert.match(join.headers.get("cache-control"), /no-store/);
 assert.match(await join.text(), /Household access/);
@@ -36,7 +50,7 @@ assert.equal(privatePage.headers.get("cache-control"), "no-store");
 assert.equal((await get("/api/v1/session", { method: "POST", headers: { Origin: "https://other.example" } })).status, 403);
 console.log("Pages routing, assets and private API checks passed");
 
-if (origin.startsWith("https:")) {
+{
   const { chromium } = await import("@playwright/test");
   const browser = await chromium.launch();
   try {
@@ -109,9 +123,17 @@ if (origin.startsWith("https:")) {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await page.reload();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    console.log("Ready to reopen offline", page.url());
     await page.context().setOffline(true);
     await page.reload();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();
+    if (origin.startsWith("http:")) {
+      await page.getByRole("button", { name: "Journal", exact: true }).click();
+      await page.getByRole("searchbox").waitFor();
+      await page.reload();
+      await page.getByRole("searchbox").waitFor();
+    }
     for (const suffix of ["?start=parent", "?start=parent&lang=hi"]) {
       await page.goto(origin + "/demo/" + suffix);
       await page.getByRole("button", { name: suffix.endsWith("hi") ? "मुझे फ़ोन करें" : "Please call me" }).waitFor();

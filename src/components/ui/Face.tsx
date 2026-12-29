@@ -1,4 +1,4 @@
-import {family,type Person} from "../../family";
+import { family, type Person } from "../../family";
 export function Face({ name }: { name: Person }) {
   return Object.hasOwn(family, name) ? (
     <span className={"face " + name} aria-hidden="true" />

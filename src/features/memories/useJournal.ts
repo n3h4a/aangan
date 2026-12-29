@@ -1,6 +1,6 @@
-import {useState} from "react";
-import type {Day} from "../../family";
-export function useJournal(day:Day){
+import { useState } from "react";
+import type { Day } from "../../family";
+export function useJournal(day: Day) {
   const [query, search] = useState("");
   const [kind, group] = useState("All updates");
   const [writer, filterWriter] = useState("");
@@ -12,6 +12,10 @@ export function useJournal(day:Day){
       (!writer || e.who === writer) &&
       (e.who + " " + e.text).toLowerCase().includes(query.trim().toLowerCase()),
   );
- function clear(){search("");filterWriter("");group("All updates")}
- return {query,search,kind,group,writer,filterWriter,entries,clear};
+  function clear() {
+    search("");
+    filterWriter("");
+    group("All updates");
+  }
+  return { query, search, kind, group, writer, filterWriter, entries, clear };
 }

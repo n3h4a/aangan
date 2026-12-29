@@ -1,4 +1,4 @@
-import {translator} from "./locales";
+import { translator } from "./locales";
 import { Cups, ChaiTurns } from "./ChaiTurns";
 import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, RotateCcw, ChevronDown } from "lucide-react";
@@ -108,7 +108,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
         ) : (
           <label>
             <span>
-              {today ? (translator(hi)("today")) : ""}
+              {today ? translator(hi)("today") : ""}
               {topic.label[hi ? 1 : 0]}
             </span>
             <ChevronDown size={16} />
@@ -120,9 +120,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
                 turn(0);
               }}
             >
-              <option value={-1}>
-                {translator(hi)("todaysQuestion")}
-              </option>
+              <option value={-1}>{translator(hi)("todaysQuestion")}</option>
               {topics.map((t, i) => (
                 <option key={i} value={i}>
                   {t.label[hi ? 1 : 0]}
@@ -131,10 +129,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
             </select>
           </label>
         )}
-        <button
-          aria-label={translator(hi)("anotherQuestion")}
-          onClick={next}
-        >
+        <button aria-label={translator(hi)("anotherQuestion")} onClick={next}>
           <RotateCcw size={16} />
           {translator(hi)("skip")}
         </button>
@@ -157,9 +152,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
           <ArrowRight size={17} />
         </button>
         <button onClick={() => setDeep(!deep)}>
-          {deep
-            ? translator(hi)("backToMemories")
-            : translator(hi)("goDeeper")}
+          {deep ? translator(hi)("backToMemories") : translator(hi)("goDeeper")}
         </button>
       </div>
       <button className="takeTurns" onClick={() => play(true)}>

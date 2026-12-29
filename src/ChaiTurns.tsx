@@ -1,4 +1,4 @@
-import {translator} from "./locales";
+import { translator } from "./locales";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 
@@ -118,7 +118,7 @@ export function ChaiTurns({
   exit: () => void;
 }) {
   const [step, set] = useState(0);
-  const label=translator(hi);
+  const label = translator(hi);
   const pair = turns[group] ?? turns[8];
   const prompts = [question, pair[hi ? 1 : 0], pair[hi ? 3 : 2]];
   return (

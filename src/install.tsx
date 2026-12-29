@@ -80,7 +80,7 @@ export function useInstallation() {
   };
 }
 
-import type {Translate as Translate} from "./locales";
+import type { Translate as Translate } from "./locales";
 export function OfflineNotice({
   L,
   shared,
@@ -116,9 +116,7 @@ export function InstallGuide({
         </div>
       </div>
       {app.running ? (
-        <p>
-          {L("aanganIsInstalledOpenItFrom")}
-        </p>
+        <p>{L("aanganIsInstalledOpenItFrom")}</p>
       ) : (
         <>
           {app.install && (
@@ -160,9 +158,7 @@ export function InstallGuide({
         </>
       )}
       {shared ? (
-        <small>
-          {L("reopeningTheSharedPlanRequiresA")}
-        </small>
+        <small>{L("reopeningTheSharedPlanRequiresA")}</small>
       ) : (
         <small>
           {app.status === "ready"

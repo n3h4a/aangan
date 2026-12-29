@@ -13,7 +13,7 @@ import {
 import { type Task, clock, pretty } from "./family";
 import { topics, type Need } from "./help";
 import "./help.css";
-import type {Translate as L} from "./locales";
+import type { Translate as L } from "./locales";
 const art = [Smartphone, Car, ReceiptText, ShoppingBasket, Footprints, Coffee];
 
 export function Ask({
@@ -33,9 +33,7 @@ export function Ask({
   const topic = topics[choice];
   return (
     <div className="ask">
-      <p>
-        {L("whatWouldMakeTodayALittle")}
-      </p>
+      <p>{L("whatWouldMakeTodayALittle")}</p>
       <div className="whatHelp">
         {topics.map((t, i) => {
           const Icon = art[i];
@@ -101,18 +99,12 @@ export function HelpBoard({
 }) {
   if (!items.length) return null;
   return (
-    <div
-      className="helpBoard"
-      aria-label={L("todaysRequests")}
-      role="region"
-    >
+    <div className="helpBoard" aria-label={L("todaysRequests")} role="region">
       {items.map(({ letter, topic, plans }) => (
         <article key={letter.id}>
           <div className="helpWho">
             <HandHeart size={19} />
-            {parent
-              ? L("youAsked")
-              : letter.author + " asked"} ·{" "}
+            {parent ? L("youAsked") : letter.author + " asked"} ·{" "}
             {new Date(letter.at).toLocaleTimeString(hi ? "hi-IN" : "en-IN", {
               hour: "numeric",
               minute: "2-digit",
@@ -123,18 +115,12 @@ export function HelpBoard({
           <h3>{hi ? topic.hi : topic.name}</h3>
           {!parent && !plans.length && <p dir="auto">{letter.body}</p>}
           <div aria-live="polite">
-            {plans.length > 1 && (
-              <p>
-                {L("twoPeopleRepliedCheckWithEach")}
-              </p>
-            )}
+            {plans.length > 1 && <p>{L("twoPeopleRepliedCheckWithEach")}</p>}
             {plans.map((t) => (
               <div className="helpAnswer" key={t.id}>
                 <span>
                   {t.done ? <Check size={18} /> : null}
-                  {t.owner
-                    ? name(t.owner)
-                    : L("stillOpen")} ·{" "}
+                  {t.owner ? name(t.owner) : L("stillOpen")} ·{" "}
                   {t.done ? L("done") : pretty(t.time) + " IST"}
                 </span>
                 {!parent && (

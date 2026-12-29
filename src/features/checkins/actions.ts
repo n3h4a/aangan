@@ -1,11 +1,28 @@
-import {clock,type Day,type Letter} from "../../family";
-import type {Writes} from "../../services/writes";
-import type {Translate} from "../../locales";
-export function checkinActions({live,log,finish}:Writes,{person,day,L,offline,parent,setDay,setMessage}:{
- person:string;day:Day;L:Translate;offline:boolean;parent:boolean;setDay:(d:Day)=>void;setMessage:(s:string)=>void
-}){
- const home=live?.home;
- const letters=day.letters??[];
+import { clock, type Day, type Letter } from "../../family";
+import type { Writes } from "../../services/writes";
+import type { Translate } from "../../locales";
+export function checkinActions(
+  { live, log, finish }: Writes,
+  {
+    person,
+    day,
+    L,
+    offline,
+    parent,
+    setDay,
+    setMessage,
+  }: {
+    person: string;
+    day: Day;
+    L: Translate;
+    offline: boolean;
+    parent: boolean;
+    setDay: (d: Day) => void;
+    setMessage: (s: string) => void;
+  },
+) {
+  const home = live?.home;
+  const letters = day.letters ?? [];
   function sendLove(letter?: Letter) {
     if (offline || parent) return;
     const id = letter?.id ?? home?.noteId ?? day.latestLetter;
@@ -46,7 +63,7 @@ export function checkinActions({live,log,finish}:Writes,{person,day,L,offline,pa
   function note(text: string, okay = false) {
     if (live) {
       const result = live.save("check-ins", { kind: "note", note: text });
-finish(result);
+      finish(result);
       return;
     }
     log(
@@ -62,5 +79,5 @@ finish(result);
       L("noteAddedToTheDemo"),
     );
   }
- return {sendLove,note};
+  return { sendLove, note };
 }

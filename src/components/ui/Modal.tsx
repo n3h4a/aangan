@@ -1,6 +1,6 @@
-import {useRef,useEffect,type ReactNode} from "react";
- import {X} from "lucide-react";
- export function Modal({
+import { useRef, useEffect, type ReactNode } from "react";
+import { X } from "lucide-react";
+export function Modal({
   blocked,
   title,
   onClose,

@@ -1,9 +1,9 @@
-import {Face} from "../../components/ui/Face";
- import {Heart, CalendarDays} from "lucide-react";
- import {Mishti} from "../../Mishti";
- import {Terrace} from "../../Terrace";
- import type {Person,Helper,Day} from "../../family";
- export function Postcard({
+import { Face } from "../../components/ui/Face";
+import { Heart, CalendarDays } from "lucide-react";
+import { Mishti } from "../../Mishti";
+import { Terrace } from "../../Terrace";
+import type { Person, Helper, Day } from "../../family";
+export function Postcard({
   author,
   day,
   actor,

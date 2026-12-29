@@ -20,9 +20,6 @@ export default defineConfig({
           "icon-192.png",
           "icon-512.png",
           "family.webp",
-          "paper.webp",
-          "terrace.webp",
-          "courtyard.svg",
           "window.svg",
           ...Object.keys(bundle)
             .filter((file) => /^assets\/[^/]+\.(js|css|woff2)$/.test(file))

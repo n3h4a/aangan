@@ -1,4 +1,4 @@
-import {translator} from "./locales";
+import { translator } from "./locales";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -116,7 +116,7 @@ export function FamilyUpdate({
   const selected = tasks.filter((t) => picked.includes(token(t)));
   const lines = selected.map((t) => summaryLine(t, hi));
   const preview = [
-    (translator(hi)("familyUpdate")) +
+    translator(hi)("familyUpdate") +
       new Date(stamp).toLocaleString(hi ? "hi-IN" : "en-IN", {
         dateStyle: "medium",
         timeStyle: "short",
@@ -188,7 +188,7 @@ export function FamilyUpdate({
                 {taskTime(t, hi)} ·{" "}
                 {t.done
                   ? translator(hi)("done")
-                  : t.owner || (translator(hi)("stillOpen"))}
+                  : t.owner || translator(hi)("stillOpen")}
               </small>
             </span>
           </label>

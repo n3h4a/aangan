@@ -1,6 +1,12 @@
 const el = (id) => document.getElementById(id);
 let session, expiryTimer;
 let mode;
+const params = new URLSearchParams(location.search);
+const entryRoute = params.get("access");
+const requestedView = params.get("view");
+const destination = ["home", "plan", "memories", "family", "settings"].includes(requestedView)
+  ? "/app/#/" + requestedView
+  : "/app/";
 const invitation = location.hash.slice(1);
 if (invitation) history.replaceState(null, "", location.pathname);
 window.addEventListener("hashchange", () => location.reload());
@@ -129,7 +135,8 @@ function login() {
   view(mode === "supabase" ? "account" : "signin");
   if (mode === "supabase") {
     translateLogin();
-    if (invitation) showAccess();
+    if (entryRoute === "signup") el("help").closest("details").open = true;
+    if (invitation || entryRoute === "login" || entryRoute === "signup") showAccess();
     el("reveal").onclick = () => {
       const field = el("secret");
       field.type = field.type === "password" ? "text" : "password";
@@ -220,7 +227,7 @@ async function house(id) {
   el("back").onclick = () => run(homes);
   el("dashboard").onclick = () => {
     sessionStorage.setItem("aangan.live", JSON.stringify({ session, id }));
-    location.replace("/app/");
+    location.replace(destination);
   };
   el("name").textContent = home.name;
   const others = Object.keys(home.members).filter(

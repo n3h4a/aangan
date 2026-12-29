@@ -1,5 +1,5 @@
-import {Face} from "../ui/Face";
-import {pretty,type Entry} from "../../family";
+import { Face } from "../ui/Face";
+import { pretty, type Entry } from "../../family";
 export function Updates({ items }: { items: Entry[] }) {
   return (
     <ol className="events">

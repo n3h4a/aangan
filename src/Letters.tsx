@@ -1,8 +1,8 @@
-import {ChevronRight} from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import "./letters.css";
 
-import type {Translate as Language} from "./locales";
+import type { Translate as Language } from "./locales";
 
 export function Post({ stamp = false }: { stamp?: boolean }) {
   return (
@@ -83,7 +83,9 @@ export function LetterDoor({
         <small>
           {count === 0
             ? L("yourFamilysNotesWillGatherHere")
-            : count===1? L("oneNote"):L("noteCount",{count:String(count)})}
+            : count === 1
+              ? L("oneNote")
+              : L("noteCount", { count: String(count) })}
         </small>
       </span>
       <ChevronRight size={21} />
