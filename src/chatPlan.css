@@ -1,0 +1,26 @@
+.chatBar{display:flex;align-items:stretch;gap:5px;flex-wrap:wrap;background:#f1eee2;border-radius:16px;padding:5px;margin:14px 0}
+.chatBar button{flex:auto;font-size:15px;padding:7px 9px;border-radius:12px;color:var(--ink);min-height:44px}
+.chatBar button:hover,.chatBar button[aria-pressed=true]{background:#fffdf7;box-shadow:0 2px 4px #42200715}
+.chatBar button svg,.chatSamples svg{flex-shrink:0;color:#99502a}
+.chatExample,.previewChat{background:#e7efe5;padding:16px 19px;border-radius:17px 17px 17px 4px;margin:18px 0;line-height:1.48;overflow-wrap:anywhere}
+.chatExample b,.previewChat b{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.chatExample span,.chatHint{font-size:15px;color:#415f52}
+.chatSamples{display:grid;gap:7px}
+.chatSamples button{border:1px solid #ebdabb;background:#fff7e6;border-radius:14px 14px 4px 14px;padding:10px 14px;justify-content:space-between;text-align:left;font-size:16px;color:#5b3922}
+.chatSamples button:hover{border-color:#9d5427}
+.chatHint{display:block;margin:12px 0;overflow-wrap:anywhere}
+.chatHint svg{vertical-align:middle;margin-right:4px}
+.chatDraft .primary{width:100%}
+.planChoices{max-height:32dvh;overflow-y:auto;margin:8px 0;overscroll-behavior:contain}
+.planChoices label,.ownerConfirm{display:flex;align-items:center;gap:13px;margin:0;padding:10px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;cursor:pointer}
+.planChoices input[type=checkbox],.ownerConfirm input[type=checkbox]{margin:0;width:22px;height:22px;flex:none;accent-color:#245a48}
+.planChoices small{display:block;font-size:14px;font-weight:450;color:#52685d}
+.previewChat div{white-space:pre-line;line-height:1.6}
+.ownerConfirm{background:#fff3df;border-radius:13px;padding:14px;border:none;margin:8px 0 15px;font-size:15px}
+dialog label.ownerConfirm{display:flex}
+.chatDraft textarea{font-weight:400}
+.quickOwner{display:flex;gap:8px;flex-wrap:wrap}
+.quickOwner button{border:1px solid #c6d4c9;border-radius:24px;padding:0 13px;font-size:15px}
+.quickOwner button[aria-pressed=true]{background:#174940;color:#fff}
+.parent .member .underway{display:block;font-weight:500;font-size:15px;color:#82451e;line-height:1.45;margin-top:5px}
+@media(max-width:390px){.chatBar button{font-size:14px;gap:5px;padding:6px}.chatBar button svg{width:15px}}

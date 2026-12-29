@@ -1,3 +1,5 @@
+import {ChatBar,OneMessage,FamilyUpdate,type RequestDraft} from "./ChatPlan";
+import {localTitle} from "./groupPlan";
 import { LetterBook, LetterDoor } from "./Letters";
 import { StoryCard } from "./StoryCard";
 import {
@@ -65,6 +67,8 @@ const icons = [House, CalendarDays, UsersRound, BookOpen];
 const faces = [...helpers, "Ma"] as const;
 const views = ["All", "Mine", "Unassigned", "Done"] as const;
 type Popup =
+  | "chat"
+  | "update"
   | "letters"
   | "install"
   | "profile"
@@ -236,6 +240,7 @@ function Shared() {
   return <App live={live} />;
 }
 function Composer({
+  requestDraft,
   atSix,
   suggestion,
   together,
@@ -244,6 +249,7 @@ function Composer({
   tasks,
   save,
 }: {
+  requestDraft?: RequestDraft;
   atSix: boolean;
   suggestion: string;
   together?: string;
@@ -265,10 +271,10 @@ function Composer({
         "Collect a prescription",
       ];
   const [title, rename] = useState(
-    suggestion || (together ? ideas[0].slice(0, 80) : ""),
+    requestDraft?.title || suggestion || (together ? ideas[0].slice(0, 80) : ""),
   );
-  const [time, schedule] = useState(() => (atSix ? "18:00" : clock()));
-  const [owner, assign] = useState(person);
+  const [time, schedule] = useState(() => requestDraft?requestDraft.time:atSix?"18:00":clock());
+  const [owner, assign] = useState(requestDraft?"":person);
   const clash =
     owner &&
     tasks.find(
@@ -284,6 +290,7 @@ function Composer({
   );
   return (
     <form onSubmit={save}>
+ {requestDraft&&<p className="chatHint">Check the details for today. The original message has been discarded. Only save what everyone at home can see.</p>}
       <label>
         {together ? "What would you like to do?" : "What needs doing?"}
         <input
@@ -337,7 +344,12 @@ function Composer({
           ))}
         </select>
       </label>
-      {clash && (
+      {requestDraft&&<div className="quickOwner">
+ <button type="button" aria-pressed={owner===person} onClick={()=>assign(person)}>I’ll handle it</button>
+ <button type="button" aria-pressed={!owner} onClick={()=>assign("")}>Ask the family</button>
+ </div>}
+ {owner&&owner!==person?<label key={owner} className="ownerConfirm"><input required type="checkbox"/>{owner} has already agreed to this.</label>:!owner?<p className="chatHint">Anyone in the family who helps can pick this up. It stays open until someone does.</p>:null}
+ {clash && (
         <div className="caution" role="status">
           {owner} {clash.owner === owner ? "already has" : "has a request for"}{" "}
           “{clash.title}” at this time.{" "}
@@ -356,12 +368,14 @@ function App({ live }: { live?: Live }) {
   const home = live?.home;
   const [demoDay, setDay] = useState(() => (live ? initial : read()));
   const day = home?.day ?? demoDay;
+  const [chatLink]=useState(()=>!live&&location.hash==="#from-chat"&&new URLSearchParams(location.search).get("start")!=="parent");
+ const [requestDraft,prepare]=useState<RequestDraft>();
   const [openLetters] = useState(() => !live && location.hash === "#letters");
   const [chai, setChai] = useState(() => !live && location.hash === "#chai");
   useEffect(() => {
-    if (chai || openLetters)
+    if (chai || openLetters||chatLink)
       history.replaceState(null, "", location.pathname + location.search);
-  }, [chai, openLetters]);
+  }, [chai, openLetters,chatLink]);
   const startParent =
     !live && new URLSearchParams(location.search).get("start") === "parent";
   const [demoPerson, setPerson] = useState<Person>(
@@ -381,7 +395,7 @@ function App({ live }: { live?: Live }) {
     chooseView(next);
   }
   const [popup, setPopup] = useState<Popup>(
-    chai ? "together" : openLetters ? "letters" : null,
+    chai ? "together" : openLetters ? "letters" :chatLink?"chat": null,
   );
   const [selected, select] = useState<Task>();
   const [draft, writeDraft] = useState("");
@@ -422,6 +436,7 @@ function App({ live }: { live?: Live }) {
     (a, b) => taskDay(a) - taskDay(b) || a.time.localeCompare(b.time),
   );
   const behind = tasks.some((t) => !t.done && taskDay(t) < taskDay());
+  const chatBar=<ChatBar disabled={offline} empty={!tasks.length} start={()=>setPopup("chat")} update={()=>setPopup("update")}/>;
   const mine = tasks.filter((t) => t.owner === person && !t.done);
   const waiting = tasks.filter((t) => t.offer?.to === person);
   const open = tasks.filter((t) => !t.owner);
@@ -484,6 +499,7 @@ function App({ live }: { live?: Live }) {
   const dialogCycle = useRef(0);
   function close() {
     dialogCycle.current++;
+    prepare(undefined);
     dedicate("");
     reflect("");
     writeDraft("");
@@ -558,7 +574,7 @@ function App({ live }: { live?: Live }) {
       owner: (data.get("owner") as Helper) || null,
     };
     setView("All");
-    if (chai) {
+    if (chai||requestDraft) {
       setTab("Plan");
       window.scrollTo(0, 0);
     }
@@ -567,12 +583,13 @@ function App({ live }: { live?: Live }) {
       window.scrollTo(0, 0);
     }
     if (live) {
-      live.save("tasks", {
+      const saving=live.save("tasks", {
         title,
         time: task.time,
         owner: task.owner ? home?.idOf(task.owner) : null,
       });
-      close();
+      const cycle=dialogCycle.current;
+      if(saving)void saving.then(ok=>{if(ok&&cycle===dialogCycle.current)close()});
       return;
     }
     log(
@@ -963,6 +980,7 @@ function App({ live }: { live?: Live }) {
                             <Plus size={18} /> Add task
                           </button>
                         </div>
+                        {chatBar}
                         {tasks.length ? (
                           <>
                             <small>
@@ -1063,7 +1081,7 @@ function App({ live }: { live?: Live }) {
                     {home?.noteDate && home.noteDate + " · "}
                     {pretty(day.stamp)} —{" "}
                     {hi && day.sampleNote
-                      ? "छत पर चाय पी। चमेली फिर से खिल उठी है!"
+                      ? "छत पर चाय पी। चमेली फिर खिल गई। अनाया, आते वक़्त डब्बा ले आना। पोहा ज़्यादा बन गया।"
                       : hi && (home?.okay || day.okay)
                         ? "मैं आज ठीक हूँ।"
                         : day.note}
@@ -1092,7 +1110,8 @@ function App({ live }: { live?: Live }) {
                 {lists.All.map((t) => (
                   <div key={t.id} className="member">
                     <span>{taskTime(t, hi)}</span>
-                    <b>{hi ? t.hindi || t.title : t.title}</b>
+                    <b>{localTitle(t,hi)}
+{t.offer&&t.owner&&<small className="underway">{L(t.owner+" still has this. Waiting for "+t.offer.to+" to say yes.", "अभी यह काम "+(live?t.owner:hindiName(t.owner))+" के ज़िम्मे है। "+(live?t.offer.to:hindiName(t.offer.to))+" का जवाब बाकी है।")}</small>}</b>
                     <span>
                       {t.owner
                         ? hi
@@ -1118,6 +1137,7 @@ function App({ live }: { live?: Live }) {
                       Add task
                     </button>
                   </div>
+                  {chatBar}
                   <div
                     className="circle"
                     role="group"
@@ -1552,6 +1572,8 @@ function App({ live }: { live?: Live }) {
                   L("I’ve had my lunch.", "मैंने खाना खा लिया है।"),
                   L("I’m back home.", "अब मैं घर पर हूँ।"),
                   L("Thinking of you all.", "आप सबकी याद आ रही है।"),
+ L("I’ve eaten. What did you have?", "मैंने खा लिया। तुमने क्या खाया?"),
+ L("Call when you’re free. No hurry.", "फ़ुर्सत मिले तो फ़ोन कर लेना। जल्दी नहीं है।"),
                 ].map((line) => (
                   <button
                     type="button"
@@ -1636,6 +1658,8 @@ function App({ live }: { live?: Live }) {
           )}
         </Modal>
       )}
+      {popup==="chat"&&<Modal title="From a message" blocked={blocked} onClose={close}><OneMessage review={draft=>{prepare(draft);setPopup("new")}}/></Modal>}
+      {popup==="update"&&<Modal title="Family update" onClose={close}><FamilyUpdate tasks={tasks} offline={offline}/></Modal>}
       {(popup === "new" || popup === "together") && (
         <Modal
           blocked={blocked}
@@ -1654,7 +1678,9 @@ function App({ live }: { live?: Live }) {
               question stays here.
             </div>
           )}
+          {live?.notice&&<p role="alert">{live.notice}</p>}
           <Composer
+            requestDraft={requestDraft}
             atSix={chai}
             suggestion={
               chai

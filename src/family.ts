@@ -1,6 +1,6 @@
 export const family: Record<string, { place: string; hi: string }> = {
-  Anaya: { place: "Pune", hi: "अनाया" },
-  Kabir: { place: "Lucknow", hi: "कबीर" },
+  Anaya: { place: "Lucknow", hi: "अनाया" },
+  Kabir: { place: "Pune", hi: "कबीर" },
   Riya: { place: "Delhi", hi: "रिया" },
   Ma: { place: "Lucknow", hi: "माँ" },
   Neha: { place: "Family", hi: "नेहा" },
@@ -56,8 +56,8 @@ const demoLetters: Letter[] = [
     author: "Ma",
     at: morning,
     hearts: [],
-    body: "Had my chai on the terrace. The jasmine is blooming again!",
-    hindi: "छत पर चाय पी। चमेली फिर से खिल उठी है!",
+    body: "Had my chai on the terrace. The jasmine is blooming again! Anaya, bring a dabba when you come. I made extra poha.",
+    hindi: "छत पर चाय पी। चमेली फिर खिल गई। अनाया, आते वक़्त डब्बा ले आना। पोहा ज़्यादा बन गया।",
   },
   {
     id: "train",
@@ -94,8 +94,8 @@ export const initial: Day = {
   tasks: [
     {
       id: "1",
-      title: "Bring fresh flowers for Ma",
-      hindi: "माँ के लिए ताज़े फूल लाना",
+      title: "Pay the electricity bill",
+      hindi: "बिजली का बिल भरना",
       time: "08:30",
       owner: "Riya",
       done: true,
@@ -130,11 +130,11 @@ export const initial: Day = {
     },
   ],
   entries: [
-    { who: "Kabir", text: "took the cab booking.", time: "09:15" },
+    { who: "Kabir", text: "will book the cab from Pune.", time: "09:15" },
     { who: "Ma", text: "left a note for everyone.", time: "08:45" },
-    { who: "Riya", text: "brought Ma fresh flowers.", time: "08:30" },
+    { who: "Riya", text: "paid the electricity bill.", time: "08:30" },
   ],
-  note: "Had my chai on the terrace. The jasmine is blooming again!",
+  note: "Had my chai on the terrace. The jasmine is blooming again! Anaya, bring a dabba when you come. I made extra poha.",
   stamp: "08:45",
   hearts: [],
 };

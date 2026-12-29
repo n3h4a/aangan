@@ -68,8 +68,8 @@
     [
       "Home, a little closer.",
       "घर, थोड़ा और पास।",
-      "Pick a time, share a note and look after each other.",
-      "साथ समय बिताएँ, संदेश लिखें और एक-दूसरे का ध्यान रखें।",
+      "Keep the group chat. See who’s calling Ma tonight.",
+      "आज माँ को कौन फ़ोन करेगा? घर में सबको पता रहे।",
     ],
     [
       "Chai at six, then.",

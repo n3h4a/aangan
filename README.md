@@ -9,9 +9,17 @@
   <a href="https://github.com/n3h4a/aangan/actions">Build checks</a>
 </p>
 
+## “Papa ke liye shaam 6 baje auto book kar dena”
+
+[Try that message](https://aangan-d38.pages.dev/demo/?start=family#from-chat). Choose the first example, review the 6 pm ride and tap **Save task**. It starts without an owner. Open the ride and choose **I’ll do it**. If work runs late, ask someone to take over. You stay responsible until they accept. Switch to Ma’s view to see what your family sees.
+
+**From a message** recognises common requests and some explicit times in English, Hindi and Hinglish. It runs on your device. Paste one line yourself. There’s no connection to WhatsApp, Instagram or Facebook. Only today’s reviewed task, time and chosen owner are saved. An unclear time needs your input. Aangan does not book transport or place calls.
+
+**Family update** lets you select just the errands you want to share. Preview who’s handling them and which requests still need a yes. Copy the dated summary or choose a messaging app. A copy in chat won’t update itself. Reopen the household to see the current plan.
+
 ## A morning in Lucknow
 
-> Had my chai on the terrace. The jasmine is blooming again!  
+> Had my chai on the terrace. The jasmine is blooming again! Anaya, bring a dabba when you come. I made extra poha.  
 > — Ma, 8:45 am
 
 [Open the family demo](https://aangan-d38.pages.dev/demo/?start=family) and tap **Send love**. Then choose **Make time together**. You can plan chai, a video call or music, or write your own idea. Pick a time and save it. Switch to Ma’s profile to see who sent love and when you’ll spend time together.
@@ -52,7 +60,7 @@ In Aangan, **asking and accepting are separate steps**. Anaya stays responsible 
 | --- | --- |
 | Open **Plan → Needs a hand** | Find the groceries nobody has claimed and any requests still waiting for a reply. |
 | Tap **You** in the row of portraits | See Anaya’s two remaining tasks. Open the prescriptions and choose **Hand off**. |
-| Compare Riya and Kabir | Riya has finished her flowers errand. Kabir still has a cab to book. Ask either one. |
+| Compare Riya and Kabir | Riya has paid the electricity bill. Kabir still has a cab to book. Ask either one. |
 | Switch profiles from the top menu | Accept as the person you asked. Check whose name appears beside the task. |
 
 [How suggestions work](src/coverage.ts) · People with an unfinished task or incoming request at the same scheduled time appear last. Within each group, fewer outstanding tasks and requests come first. This only compares the family plan. It cannot see calendars or tell who is free.
