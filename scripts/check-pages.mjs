@@ -60,6 +60,7 @@ if (origin.startsWith("https:")) {
     await page.locator("#advance").click();
     await page.locator("#reply").waitFor();
     await page.locator("#pet").click();
+    assert.match(await page.locator("#pet").innerText(), /♥ Mishti/);
     await page.locator("#reply").click();
     console.log("Courtyard motion preference, replay, pause, skip and reply passed");
     for (const width of [320, 390, 461, 710, 1024, 1440]) {
@@ -83,6 +84,8 @@ if (origin.startsWith("https:")) {
     await page.getByRole("button", { name: "Hide", exact: true }).click();
     await page.getByRole("link", { name: /Try the family demo/ }).click();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();
+    await page.getByRole("button", { name: "Pet Mishti" }).click();
+    assert.equal(await page.locator(".mishti .catLove").count(), 1);
     await page.getByRole("button", { name: "Make time together" }).click();
     assert.equal(await page.getByLabel("What would you like to do?").inputValue(), "Chai with Ma");
     await page.getByLabel("Close", { exact: true }).click();

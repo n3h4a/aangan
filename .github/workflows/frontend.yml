@@ -53,10 +53,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Review formatting patch
-        run: |
-          npx prettier --write api src art/play.js
-          git diff --no-color -U0
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db
@@ -64,35 +60,6 @@ jobs:
       - run: npm run demo:api
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Check the courtyard story
-        run: |
-          node scripts/pages.mjs
-          python3 -m http.server 4199 --directory pages-dist --bind 127.0.0.1 &
-          node --input-type=module <<'JS'
-          import {chromium} from '@playwright/test';
-          const browser=await chromium.launch();
-          const p=await browser.newPage();
-          p.on("pageerror",e=>console.log("Scene error",e.message));
-          await p.route("**/health",r=>r.fulfill({json:{mode:"supabase"}}));
-          await p.setViewportSize({width:1200,height:800});
-          await p.goto('http://127.0.0.1:4199/join/');
-          await p.locator("#demo").waitFor();
-          await p.evaluate(()=>document.fonts.ready);
-          async function shot(id,clip){
-            const data=(await p.screenshot({clip,type:'jpeg',quality:58})).toString('base64');
-            for(const chunk of data.match(/.{1,1800}/g))console.log('SHOT'+id+' '+chunk);
-          }
-          await p.locator('#advance').click();
-          await p.locator('#advance').click();
-          await p.locator('#reply').click();
-          await p.setViewportSize({width:360,height:800});
-          await shot(15);
-          await p.goto('http://127.0.0.1:4199/demo/?start=family');
-          await p.locator('.mishti').waitFor();
-          await p.waitForTimeout(1200);
-          await shot(16);
-          await browser.close();
-          JS
       - run: npm test
       - name: Exercise Cloudflare Pages routing with fictional bindings
         env:
