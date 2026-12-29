@@ -16,7 +16,9 @@
         <button id="jump" hidden>Sign in</button>
         <button id="logout" hidden>Sign out</button>
       </header>
-      <aside class="story" hidden>
+      <aside class="story" id="cinema" hidden>
+        <div class="art"><!-- courtyard --></div>
+        <span id="narration"></span>
         <div class="copy">
           <span id="eyebrow">A family journal</span>
           <h1 id="headline">Home, <em>a little closer.</em></h1>
@@ -26,7 +28,13 @@
           </p>
           <!-- demo-link -->
         </div>
-        <div class="art" aria-hidden="true"></div>
+        <div class="movieControls">
+        <button id="play" type="button">Ⅱ Pause</button>
+        <button id="advance" type="button">Open doors</button>
+        <button id="pet" type="button" hidden>Pet Mishti</button>
+        <button id="reply" type="button" hidden>♥ Send love</button>
+        <span id="result" role="status"></span>
+        </div>
       </aside>
       <div class="art" id="banner"></div>
       <section>

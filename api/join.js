@@ -39,6 +39,7 @@ function translateLogin() {
       return item;
     }),
   );
+  if(!el("courtyard")){
   const end = document.createElement("em");
   end.textContent = say("a little closer.", "थोड़ा और पास।");
   el("headline").replaceChildren(say("Home, ", "घर, "), end);
@@ -46,12 +47,13 @@ function translateLogin() {
     "Read Ma’s morning note, plan a call and share the errands that keep home running, even from another city.",
     "माँ का संदेश पढ़ें, बात करने का समय तय करें और अलग-अलग शहरों में रहकर भी घर के काम बाँटें।",
   );
+  }
   if (el("demo"))
     el("demo").textContent = say("Try the family demo", "परिवार का डेमो देखें");
   if (el("parentDemo")) {
     el("parentDemo").textContent = say("Try as Ma", "माँ बनकर देखें");
     el("parentDemo").href = "/demo/?start=parent" + (hindi ? "&lang=hi" : "");
-    el("sample").textContent = say(
+    if(!el("courtyard"))el("sample").textContent = say(
       "No sign-in needed for the demo · Fictional family",
       "डेमो में साइन इन की ज़रूरत नहीं · काल्पनिक परिवार",
     );

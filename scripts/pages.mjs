@@ -7,6 +7,7 @@ for (const [source, target] of [
   ["api/join.html", "index.html"],
   ["api/join.css", "style.css"],
   ["api/join.js", "app.js"],
+  ["art/play.js", "play.js"],
   ["public/window.svg", "window.svg"],
   ["public/sun.svg", "sun.svg"],
   ["public/courtyard.svg", "courtyard.svg"],
@@ -16,7 +17,7 @@ for (const [source, target] of [
   await copyFile(source, root + "/join/" + target);
 }
 const joinPage = await readFile(root + "/join/index.html", "utf8");
-await writeFile(root + "/join/index.html", joinPage.replace(
+await writeFile(root + "/join/index.html", joinPage.replace("<!-- courtyard -->", await readFile("art/scene.svg", "utf8")).replace("</head>", '<script src="play.js" defer></script></head>').replace(
   "<!-- demo-link -->",
   '<a id="demo" href="/demo/?start=family">Try the family demo</a><a href="/demo/?start=parent" id="parentDemo">Try as Ma</a><span id="sample"></span>',
 ));
