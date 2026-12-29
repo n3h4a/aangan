@@ -145,3 +145,19 @@ test("a parent can choose and edit a Hindi note before sharing", async ({
   await switchTo(page, "अनाया");
   await expect(page.locator(".postcard")).toContainText("अब मैं घर पर हूँ।");
 });
+
+test("make time for a family moment without sharing the private note as a task",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/");
+ await page.getByText("Send love",{exact:true}).click();
+ await expect(page.getByText("Love sent",{exact:true})).toBeDisabled();
+ await page.getByText("Make time together",{exact:true}).click();
+ await expect(page.getByLabel("What would you like to do?")).toHaveValue("Chai with Ma");
+ await page.getByText("Video call with Ma",{exact:true}).click();
+ await page.getByLabel("Today’s time").fill("18:00");
+ await page.getByText("Add to today’s plan",{exact:true}).click();
+ await expect(page.locator(".task").filter({hasText:"Video call with Ma"}).first()).toContainText("6:00 PM");
+ await switchTo(page,"Ma");
+ await expect(page.getByText(/Anaya sent love/)).toBeVisible();
+ await expect(page.getByText("Video call with Ma",{exact:true})).toBeVisible();
+});

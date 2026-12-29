@@ -444,58 +444,6 @@ small {
 .detail:hover .tasktitle {
   color: var(--blue);
 }
-.postcard {
-  background: #ffe0ae;
-  position: relative;
-  padding: 26px;
-  border-radius: 23px;
-  margin-bottom: 22px;
-  overflow: hidden;
-}
-.postcard .face {
-  width: 46px;
-  height: 46px;
-}
-.stamp {
-  position: absolute;
-  top: 26px;
-  right: 26px;
-  transform: rotate(9deg);
-  display: grid;
-  place-items: center;
-  color: #b34424;
-  background: #ffdfb9;
-  outline: 3px dotted #ffdfb9;
-  border: 1px solid #c06944;
-  height: 56px;
-  width: 46px;
-  font: 600 11px Georgia;
-}
-.stamp:after {
-  content: "";
-  position: absolute;
-  width: 48px;
-  height: 45px;
-  right: 21px;
-  top: 24px;
-  border-radius: 50%;
-  border: 3px double #16367b55;
-}
-.postcard p {
-  font:
-    400 24px/1.35 Kalam,
-    sans-serif;
-  letter-spacing: 0;
-  margin: 20px 0 10px;
-  overflow-wrap: anywhere;
-}
-.love {
-  color: var(--blue);
-  font-size: 14px;
-}
-.love svg {
-  color: #bd3e25;
-}
 .link {
   font-size: 14px;
   gap: 6px;
@@ -1407,16 +1355,6 @@ button.primary:hover,
 .task.done .detail {
   padding-block: 12px;
 }
-.scene.compact {
-  min-height: 158px;
-}
-.compact .intro {
-  padding-block: 19px;
-}
-.compact h1 {
-  font-size: clamp(32px, 4vw, 52px);
-  margin-block: 6px;
-}
 .circle button {
   flex-direction: row;
   display: grid;
@@ -1453,74 +1391,8 @@ button.primary:hover,
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }
-  .columns > aside {
-    display: contents;
-  }
-  .columns > section:first-child {
-    grid-row: 2;
-  }
-  .columns .postcard {
-    grid-row: 1;
-    margin: 0;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    background: #ffedce;
-    padding: 13px 16px;
-    gap: 5px 10px;
-    border-radius: 18px;
-  }
-  .postcard .stamp {
-    display: none;
-  }
-  .postcard h3 {
-    font:
-      650 16px "DM Sans Variable",
-      sans-serif;
-    letter-spacing: 0;
-  }
-  .postcard .face {
-    width: 32px;
-    height: 32px;
-  }
-  .postcard p {
-    grid-column: 1/-1;
-    margin: 0;
-    font-size: 19px;
-  }
-  .postcard .love {
-    grid-row: 1;
-    grid-column: 2;
-    font-size: 13px;
-    padding-inline: 10px;
-  }
-  .postcard .row {
-    min-width: 0;
-    gap: 8px;
-  }
-  .postcard .row > div {
-    min-width: 0;
-  }
   .columns {
     gap: 12px;
-  }
-  .scene.compact {
-    min-height: 115px;
-    margin: 10px 0;
-    background: transparent;
-  }
-  .compact .intro {
-    padding: 10px 0;
-  }
-  .compact h1 {
-    font-size: clamp(25px, 6.5vw, 36px);
-  }
-  .compact .intro p {
-    font-size: 14px;
-  }
-  .compact .date {
-    font-size: 11px;
-    letter-spacing: 0;
   }
   .bar {
     height: 59px;
@@ -1590,4 +1462,54 @@ button.primary:hover,
     font-size: 12px;
     padding: 6px;
   }
+}
+
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:6px 24px;flex-wrap:wrap;margin:24px 0 16px}
+.welcome h1{font-size:clamp(29px,3.3vw,43px);font-weight:490;margin:0;overflow-wrap:anywhere}
+.todayDate{font-size:15px;color:#75503f}
+.postcard,.parentWelcome{isolation:isolate;position:relative;background:#ffeed2;border-radius:26px;overflow:hidden;min-height:clamp(258px,25vw,323px);display:flex;align-items:center;margin-bottom:24px}
+.terrace{position:absolute;width:49%;bottom:0;right:0;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 25%)}
+.postcard:before,.parentWelcome:before{position:absolute;inset:0 0 0 51%;background:linear-gradient(to right,#ffeed2,transparent 33%),#ffb998;content:"";z-index:-2}
+.letter,.parentWelcome>div{padding:28px 0 28px 4%;width:55%;overflow-wrap:anywhere}
+.byline{display:flex;gap:12px;align-items:center}
+.byline .face{width:46px;height:46px;box-shadow:0 0 0 3px #fffaf1}
+.byline small,.wishes{color:#714834;font-size:14px}
+.letter blockquote{font:400 clamp(25px,2.65vw,36px)/1.22 Kalam,cursive;margin:19px 0;color:#553324;letter-spacing:-.02em;white-space:pre-wrap}
+.respond{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.respond button{font-size:15px;padding:10px 17px;border-radius:30px}
+.respond .love{background:#a93229;color:white}
+.respond .love:disabled{background:#f7c6b0;color:#852819;opacity:1}
+.respond .together{border:1px solid #c58d68;background:#fff9ee}
+.respond .together:hover{background:white}
+.wishes{margin-top:9px}
+.parentWelcome{min-height:170px}
+.parentWelcome .terrace{width:38%}
+.parentWelcome:before{left:62%}
+.parentWelcome p{margin-top:10px;color:#912c21;font-size:18px}
+@media(prefers-reduced-motion:no-preference){
+.steam{animation:waft 4s ease-in-out infinite}
+@keyframes waft{0%,100%{opacity:.45;transform:translateY(3px)}50%{opacity:.95;transform:translateY(-4px)}}
+}
+@media(max-width:950px){.respond button{padding-inline:12px;font-size:14px}.letter{padding-block:18px}}
+@media(max-width:760px){
+.welcome{margin:14px 0 12px;gap:3px 12px}
+.todayDate{font-size:13px}
+.postcard,.parentWelcome{min-height:0;display:block;border-radius:20px;margin-bottom:14px}
+.postcard:before,.parentWelcome:before{display:none}
+.postcard .terrace{width:100%;position:relative;display:block;margin-top:-18%;mask-image:linear-gradient(to bottom,transparent,#000 33%)}
+.postcard{display:flex;flex-direction:column-reverse}
+.letter{width:100%;padding:18px 18px 0}
+.letter blockquote{font-size:23px;margin:13px 0 0}
+.byline .face{width:37px;height:37px}
+.respond{gap:7px;margin-top:10px}
+.respond button{font-size:14px;padding-inline:11px;gap:5px}
+.parentWelcome>div{padding:16px;width:62%}
+.parentWelcome h2{font-size:23px}
+.parentWelcome .terrace{width:47%}
+}
+@media(max-width:380px){
+.letter{padding-inline:12px}
+.respond button{font-size:13px;padding-inline:7px}
+.respond button svg{width:15px}
+.letter blockquote{font-size:21px}
 }
