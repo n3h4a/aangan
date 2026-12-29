@@ -1,0 +1,30 @@
+.askDoor{display:flex;gap:14px;align-items:center;background:#fff1d8;border:1px solid #efd7b4;border-radius:19px;padding:15px 18px;width:100%;text-align:left;color:#643718}
+.askDoor span{flex:1;font-size:20px;line-height:1.35}
+.askDoor small{font-size:15px;display:block;font-weight:450;margin-top:4px}
+.askDoor svg{flex-shrink:0}
+.whatHelp{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.whatHelp button{padding:14px 8px;flex-direction:column;background:#f5efe1;border-radius:15px;font-size:17px;line-height:1.35}
+.whatHelp small{display:block;font-size:13px}
+.whatHelp button:nth-child(2),.whatHelp button:nth-child(5){background:#e8efdc}
+.whatHelp button:nth-child(3),.whatHelp button:nth-child(6){background:#f9e4d9}
+.whatHelp button[aria-pressed=true]{background:#16483e;color:white;box-shadow:inset 0 0 0 2px #16483e}
+.askPreview,.calPreview{background:#fff1d8;border-radius:14px;padding:15px 17px;margin:16px 0;color:#56391e}
+.askPreview blockquote{font:480 21px/1.48 var(--serif);margin:6px 0 0;letter-spacing:0}
+.ask .helpFine{font-size:15px;line-height:1.45}
+.ask .primary{width:100%;position:sticky;bottom:0}
+.helpBoard{display:grid;gap:12px;margin:16px auto;max-width:900px}
+.helpBoard article{background:#fdf5e6;border-left:4px solid #b95a30;padding:15px 20px;border-radius:4px 18px 18px 4px;overflow-wrap:anywhere}
+.helpBoard h3{font:520 24px/1.35 var(--serif);margin:4px 0}
+.helpBoard p{margin:8px 0 15px;line-height:1.5}
+.helpWho,.helpAnswer,.helpAnswer span,.remindLink{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.helpWho{font-size:15px;font-weight:600;color:#844328}
+.helpAnswer{justify-content:space-between;border-top:1px solid #e0d3ba;margin-top:10px;padding-top:8px;font-weight:650}
+.helpWaiting{color:#734d2c;font-size:17px}
+.remindLink{color:#245449;font-size:15px;justify-content:flex-start;margin:0 0 8px}
+.remindLink:hover,.askDoor:hover{color:#a63c22}
+.calPreview{display:grid;gap:5px}
+.calPreview small{font-size:15px;line-height:1.5;border-top:1px solid #decaab;padding-top:8px}
+.datePair{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.datePair label{margin:0}
+.datePair input{min-width:0}
+@media(max-width:420px){.datePair{grid-template-columns:minmax(0,1fr)}.whatHelp button{font-size:16px}.helpBoard article{padding:13px}.askDoor{gap:10px;padding:13px}.askDoor span{font-size:18px}}

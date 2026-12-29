@@ -1,3 +1,7 @@
+import {Ask,HelpBoard,CommitHelp} from "./HelpPanel";
+import {todayNeeds} from "./help";
+import {Reminder} from "./Reminder";
+import {HandHeart} from "lucide-react";
 import {
   ChatBar,
   OneMessage,
@@ -72,6 +76,9 @@ const icons = [House, CalendarDays, UsersRound, BookOpen];
 const faces = [...helpers, "Ma"] as const;
 const views = ["All", "Mine", "Unassigned", "Done"] as const;
 type Popup =
+  | "ask"
+  | "commit"
+  | "calendar"
   | "chat"
   | "update"
   | "letters"
@@ -416,12 +423,14 @@ function App({ live }: { live?: Live }) {
       new URLSearchParams(location.search).get("start") !== "parent",
   );
   const [requestDraft, prepare] = useState<RequestDraft>();
+  const [quick]=useState(()=>live?"":location.hash);
+  const [responding,respondTo]=useState("");
   const [openLetters] = useState(() => !live && location.hash === "#letters");
   const [chai, setChai] = useState(() => !live && location.hash === "#chai");
   useEffect(() => {
-    if (chai || openLetters || chatLink)
+    if (chai || openLetters || chatLink||quick==="#help"||quick==="#routine")
       history.replaceState(null, "", location.pathname + location.search);
-  }, [chai, openLetters, chatLink]);
+  }, [chai, openLetters, chatLink,quick]);
   const startParent =
     !live && new URLSearchParams(location.search).get("start") === "parent";
   const [demoPerson, setPerson] = useState<Person>(
@@ -441,7 +450,7 @@ function App({ live }: { live?: Live }) {
     chooseView(next);
   }
   const [popup, setPopup] = useState<Popup>(
-    chai ? "together" : openLetters ? "letters" : chatLink ? "chat" : null,
+    chai ? "together" : openLetters ? "letters" : chatLink ? "chat" : startParent&&quick==="#help"?"ask":!startParent&&quick==="#routine"?"calendar":null,
   );
   const [selected, select] = useState<Task>();
   const [draft, writeDraft] = useState("");
@@ -552,6 +561,7 @@ function App({ live }: { live?: Live }) {
   const dialogCycle = useRef(0);
   function close() {
     dialogCycle.current++;
+    respondTo("");
     prepare(undefined);
     dedicate("");
     reflect("");
@@ -655,6 +665,27 @@ function App({ live }: { live?: Live }) {
     );
   }
   const letters = day.letters ?? [];
+  const needs=todayNeeds(letters,tasks).filter(n=>!parent||n.letter.author===person);
+ const displayTask=(t:Task)=>{
+ const linked=needs.find(n=>n.plans.some(plan=>plan.id===t.id));
+ return linked?(hi?linked.topic.hi:linked.topic.action+" · "+linked.letter.author):localTitle(t,hi);
+ };
+ const answering=needs.find(n=>n.letter.id===responding);
+ const helpBoard=<HelpBoard items={needs} parent={parent} hi={hi} L={L} name={name=>hi&&!live?hindiName(name):name} open={id=>{respondTo(id);setPopup("commit")}} show={t=>show(t)} offline={offline} person={person}/>;
+ const reminder=<button className="remindLink" onClick={()=>setPopup("calendar")}><CalendarDays size={17}/>Make a calendar reminder</button>;
+ function promiseHelp(time:string){
+ if(!answering||answering.plans.length||offline)return;
+ const title=answering.title;
+ if(live){
+ const cycle=dialogCycle.current;
+ const owner=home?.idOf(person);if(!owner)return;
+ const pending=live.save("tasks",{title,time,owner});
+ if(pending)void pending.then(saved=>{if(saved&&cycle===dialogCycle.current)close()});
+ }else{
+ const task={id:crypto.randomUUID(),owner:person,title,time,hindi:answering.topic.hi};
+ log({tasks:[...tasks,task]},"agreed to help "+answering.letter.author+" at "+pretty(time)+".","Your time is in the family plan.");
+ }
+ }
   const shelf = (
     <LetterDoor L={L} count={letters.length} open={() => setPopup("letters")} />
   );
@@ -810,7 +841,7 @@ function App({ live }: { live?: Live }) {
         )}
         <button className="detail" onClick={() => show(t)}>
           <span className="tasktitle">
-            <span>{t.title}</span>
+            <span>{displayTask(t)}</span>
             <small>
               <Clock3 size={14} />
               {taskTime(t)}
@@ -968,6 +999,7 @@ function App({ live }: { live?: Live }) {
                   ))}
               </div>
             )}
+            {!parent&&helpBoard}
             {tab === "Home" && (
               <>
                 <div className="welcome">
@@ -1037,6 +1069,7 @@ function App({ live }: { live?: Live }) {
                           </button>
                         </div>
                         {chatBar}
+{reminder}
                         {tasks.length ? (
                           <>
                             <small>
@@ -1115,6 +1148,8 @@ function App({ live }: { live?: Live }) {
                     {L("Write a note", "संदेश लिखें")}
                   </button>
                 </fieldset>
+                <button disabled={offline} className="askDoor" onClick={()=>setPopup("ask")}><HandHeart size={28}/><span>{L("Ask for a hand","थोड़ी मदद चाहिए")}<small>{L("Phone trouble, a ride or a little company","फ़ोन, आने-जाने या गपशप के लिए")}</small></span><ChevronRight size={19}/></button>
+                {helpBoard}
                 {request && (
                   <p className="callReceipt" aria-live="polite">
                     <Phone size={20} />{" "}
@@ -1167,7 +1202,7 @@ function App({ live }: { live?: Live }) {
                   <div key={t.id} className="member">
                     <span>{taskTime(t, hi)}</span>
                     <b>
-                      {localTitle(t, hi)}
+                      {displayTask(t)}
                       {t.offer && t.owner && (
                         <small className="underway">
                           {L(
@@ -1210,6 +1245,7 @@ function App({ live }: { live?: Live }) {
                     </button>
                   </div>
                   {chatBar}
+{reminder}
                   <div
                     className="circle"
                     role="group"
@@ -1736,6 +1772,11 @@ function App({ live }: { live?: Live }) {
           )}
         </Modal>
       )}
+      {popup==="ask"&&<Modal blocked={blocked} title={L("Ask for a hand","थोड़ी मदद चाहिए")} onClose={close}>
+ <Ask hi={hi} L={L} send={s=>note(s)} needs={needs} shared={!!live}/>{live?.notice&&<p role="alert">{live.notice}</p>}
+ </Modal>}
+ {popup==="commit"&&<Modal blocked={blocked} title="Make time to help" onClose={close}><CommitHelp item={answering} person={person} tasks={tasks} accept={promiseHelp}/>{live?.notice&&<p role="alert">{live.notice}</p>}</Modal>}
+ {popup==="calendar"&&<Modal title="My calendar" onClose={close}><Reminder/></Modal>}
       {popup === "chat" && (
         <Modal title="From a message" blocked={blocked} onClose={close}>
           <OneMessage
@@ -1793,7 +1834,7 @@ function App({ live }: { live?: Live }) {
         </Modal>
       )}
       {popup === "task" && chosen && (
-        <Modal blocked={blocked} title={chosen.title} onClose={close}>
+        <Modal blocked={blocked} title={displayTask(chosen)} onClose={close}>
           <p>
             {taskDay(chosen) === taskDay() ? "Today · " : ""}
             {taskTime(chosen)} IST · {chosen.owner || "Unassigned"}{" "}

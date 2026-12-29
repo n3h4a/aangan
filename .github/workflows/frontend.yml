@@ -53,6 +53,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Review formatting
+        run: |
+          npx prettier --write src tests
+          git diff --no-color -U0
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db
@@ -60,6 +64,30 @@ jobs:
       - run: npm run demo:api
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: Review phone layouts
+        run: |
+          node scripts/pages.mjs
+          python3 -m http.server 4199 --directory pages-dist --bind 127.0.0.1 &
+          node --input-type=module <<'JS'
+          import {chromium} from '@playwright/test';
+          const browser=await chromium.launch();
+          const p=await browser.newPage({viewport:{width:375,height:800}});
+          p.setDefaultTimeout(6000);
+          p.on("pageerror",e=>console.log("Browser error",e.message));
+          const root="http://127.0.0.1:4199/demo/?start=";
+          await p.goto(root+"parent&lang=hi#help");
+          await p.getByRole('dialog').waitFor();
+          await p.evaluate(()=>document.fonts.ready);
+          for(const id of [375,376,377]){
+            if(id===375)await p.getByText("फ़ोन या ऐप",{exact:true}).click();
+            if(id===376){await p.getByText('घरवालों से पूछें').click();await p.locator('.helpBoard').waitFor();await p.goto(root+"family");await p.getByText("I can help").waitFor()}
+            if(id===377)await p.getByText("Make a calendar reminder").click();
+            await p.waitForTimeout(400);
+            const data=(await p.screenshot({type:'jpeg',quality:78})).toString('base64');
+            for(const chunk of data.match(/.{1,1800}/g))console.log('SHOT'+id+' '+chunk);
+          }
+          await browser.close();
+          JS
       - run: npm test
       - name: Exercise Cloudflare Pages routing with fictional bindings
         env:
