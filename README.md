@@ -24,7 +24,7 @@
 
 “What was the first thing you bought with your own money?”
 
-**What was the first trip you took on your own?** Open Home together and you’ll see the same daily question in English or Hindi. Pick a topic or skip as often as you like. The 64 memories rotate at midnight in India. **Go deeper** opens 24 optional questions about things we often leave unasked, like when help starts to feel like taking over.
+**What was the first trip you took on your own?** [See today’s question](https://aangan-d38.pages.dev/demo/?start=family#memories) or [open it as Ma in Hindi](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#memories). Both views have the same daily question. Pick a topic or skip as often as you like. The 64 memories rotate at midnight in India. **Go deeper** opens 24 optional questions about things we often leave unasked, like when help starts to feel like taking over.
 
 **Plan a chat** keeps the question off the shared plan. **Tell this story** opens a draft. Saving shares the answer with the household and replaces the previous note. You can always close it and talk instead.
 

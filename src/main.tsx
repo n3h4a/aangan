@@ -1,4 +1,4 @@
-import {StoryCard} from "./StoryCard";
+import { StoryCard } from "./StoryCard";
 import {
   useState,
   useEffect,
@@ -360,7 +360,7 @@ function App({ live }: { live?: Live }) {
   const [demoPerson, setPerson] = useState<Person>(
     chai ? "Kabir" : startParent ? "Ma" : "Anaya",
   );
-  const [reflection,reflect]=useState("");
+  const [reflection, reflect] = useState("");
   const [suggestion, suggest] = useState("");
   const [personFilter, pickPerson] = useState("");
   const person = home?.person ?? demoPerson;
@@ -885,7 +885,8 @@ function App({ live }: { live?: Live }) {
                         hi={false}
                         parent={false}
                         offline={offline}
-                        choose={(text,question) => {reflect(question);
+                        choose={(text, question) => {
+                          reflect(question);
                           suggest(text);
                           setPopup("together");
                         }}
@@ -1014,7 +1015,8 @@ function App({ live }: { live?: Live }) {
                   hi={hi}
                   parent={true}
                   offline={offline}
-                  choose={(text,question) => {reflect(question);
+                  choose={(text, question) => {
+                    reflect(question);
                     writeDraft(text);
                     setPopup("note");
                   }}
@@ -1405,7 +1407,15 @@ function App({ live }: { live?: Live }) {
           title={L("Note to family", "परिवार को संदेश")}
           onClose={close}
         >
-          {reflection&&<div className="memoryContext"><strong>{reflection}</strong>{L("Only your answer will be shared. Everyone in your household can read it once you save.","सहेजने पर घर के सभी सदस्य आपका जवाब पढ़ सकेंगे। सवाल नहीं भेजा जाएगा।")}</div>}
+          {reflection && (
+            <div className="memoryContext">
+              <strong>{reflection}</strong>
+              {L(
+                "Only your answer will be shared. Everyone in your household can read it once you save.",
+                "सहेजने पर घर के सभी सदस्य आपका जवाब पढ़ सकेंगे। सवाल नहीं भेजा जाएगा।",
+              )}
+            </div>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -1443,7 +1453,17 @@ function App({ live }: { live?: Live }) {
                 ))}
               </div>
             )}
-            <button className="primary" disabled={!!reflection&&(!draft.trim()||draft.trim()==="I remember"||draft.trim()==="मुझे याद है,")}>{L("Save note", "संदेश सहेजें")}</button>
+            <button
+              className="primary"
+              disabled={
+                !!reflection &&
+                (!draft.trim() ||
+                  draft.trim() === "I remember" ||
+                  draft.trim() === "मुझे याद है,")
+              }
+            >
+              {L("Save note", "संदेश सहेजें")}
+            </button>
           </form>
         </Modal>
       )}
@@ -1518,7 +1538,12 @@ function App({ live }: { live?: Live }) {
               call.
             </p>
           )}
-          {reflection&&<div className="memoryContext"><strong>{reflection}</strong>Only the plan below is shared. The question stays here.</div>}
+          {reflection && (
+            <div className="memoryContext">
+              <strong>{reflection}</strong>Only the plan below is shared. The
+              question stays here.
+            </div>
+          )}
           <Composer
             atSix={chai}
             suggestion={
