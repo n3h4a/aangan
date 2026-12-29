@@ -1,3 +1,4 @@
+import { LetterBook, LetterDoor } from "./Letters";
 import { StoryCard } from "./StoryCard";
 import {
   useState,
@@ -50,7 +51,10 @@ import {
   write,
   type Person,
   type Helper,
+  taskDay,
+  taskTime,
   type Day,
+ type Letter,
   type Entry,
   type Task,
   type Action,
@@ -61,6 +65,7 @@ const icons = [House, CalendarDays, UsersRound, BookOpen];
 const faces = [...helpers, "Ma"] as const;
 const views = ["All", "Mine", "Unassigned", "Done"] as const;
 type Popup =
+  | "letters"
   | "install"
   | "profile"
   | "new"
@@ -269,7 +274,7 @@ function Composer({
     tasks.find(
       (t) =>
         !t.done &&
-        t.time === time &&
+        taskDay(t)===taskDay() && t.time === time &&
         (t.owner === owner || t.offer?.to === owner),
     );
   const duplicate = tasks.find(
@@ -304,7 +309,7 @@ function Composer({
       </div>
       {duplicate && (
         <p className="caution" role="status">
-          Already planned for {pretty(duplicate.time)} IST ·{" "}
+          Already planned for {taskTime(duplicate)} IST ·{" "}
           {duplicate.owner || "Unassigned"}. Save only if you need another.
         </p>
       )}
@@ -360,7 +365,8 @@ function App({ live }: { live?: Live }) {
   const [demoPerson, setPerson] = useState<Person>(
     chai ? "Kabir" : startParent ? "Ma" : "Anaya",
   );
-  const [reflection, reflect] = useState("");
+  const [forWhom,dedicate]=useState("");
+ const [reflection, reflect] = useState("");
   const [suggestion, suggest] = useState("");
   const [personFilter, pickPerson] = useState("");
   const person = home?.person ?? demoPerson;
@@ -408,7 +414,8 @@ function App({ live }: { live?: Live }) {
       {L("Install Aangan", "आँगन इंस्टॉल करें")}
     </button>
   );
-  const tasks = [...day.tasks].sort((a, b) => a.time.localeCompare(b.time));
+  const tasks=[...day.tasks].sort((a,b)=>taskDay(a)-taskDay(b)||a.time.localeCompare(b.time));
+  const behind=tasks.some(t=>!t.done&&taskDay(t)<taskDay());
   const mine = tasks.filter((t) => t.owner === person && !t.done);
   const waiting = tasks.filter((t) => t.offer?.to === person);
   const open = tasks.filter((t) => !t.owner);
@@ -468,7 +475,10 @@ function App({ live }: { live?: Live }) {
       return () => clearTimeout(timer);
     }
   }, [message]);
+  const dialogCycle=useRef(0);
   function close() {
+    dialogCycle.current++;
+    dedicate("");
     reflect("");
     writeDraft("");
     setChai(false);
@@ -565,14 +575,35 @@ function App({ live }: { live?: Live }) {
       "Added to today’s plan",
     );
   }
-  function note(text: string) {
+  const letters=day.letters??[];
+ const shelf=<LetterDoor L={L} count={letters.length} open={()=>setPopup("letters")}/>;
+ function sendLove(letter?:Letter){
+ if(offline||parent)return;
+ const id=letter?.id??home?.noteId??day.latestLetter;
+ if(live){if(id) live.save("check-ins/"+id+"/love",{});return;}
+ const hearts=letter?.hearts??day.hearts;
+ if(hearts.includes(person))return;
+ const updated=[...hearts,person];
+ setDay({...day,hearts:!letter||id===day.latestLetter?updated:day.hearts,
+ letters:letters.map(l=>l.id===id?{...l,hearts:updated}:l),
+ entries:[{who:person,text:"sent love to Ma.",time:clock()},...day.entries].slice(0,80)});
+ if(!letter)setMessage("Love added to Ma’s note");
+ }
+ function newDemoLetter(text:string,okay:boolean){
+ if(okay)return {latestLetter:undefined};
+ const letter={id:crypto.randomUUID(),author:person,at:Date.now(),body:text,hearts:[]};
+ return {latestLetter:letter.id,letters:[letter,...letters].slice(0,100)};
+ }
+ function note(text:string,okay=false) {
     if (live) {
-      live.save("check-ins", { kind: "note", note: text });
-      close();
+      const result=live.save("check-ins", { kind: "note", note: text });
+      const cycle=dialogCycle.current;if(result) void result.then(saved=>{if(saved&&cycle===dialogCycle.current)close();});
       return;
     }
     log(
-      { note: text, sampleNote: false, stamp: clock(), hearts: [] },
+      { note: text, sampleNote: false, stamp: clock(), hearts: [],okay,
+ ...newDemoLetter(text,okay)
+ },
       "left a note for everyone.",
       L("Note added to the demo", "संदेश डेमो में जोड़ा गया"),
     );
@@ -672,7 +703,7 @@ function App({ live }: { live?: Live }) {
             <span>{t.title}</span>
             <small>
               <Clock3 size={14} />
-              {pretty(t.time)}
+              {taskTime(t)}
               {t.offer && (
                 <em>
                   {" "}
@@ -868,19 +899,9 @@ function App({ live }: { live?: Live }) {
                             : pretty(day.stamp)
                         }
                         plan={() => setPopup("together")}
-                        love={() =>
-                          live
-                            ? live.save(
-                                "check-ins/" + home?.noteId + "/love",
-                                {},
-                              )
-                            : log(
-                                { hearts: [...day.hearts, person] },
-                                "sent love to Ma.",
-                                "Love added to Ma’s note",
-                              )
-                        }
+                        love={()=>sendLove()}
                       />
+                      {shelf}
                       <StoryCard
                         hi={false}
                         parent={false}
@@ -895,7 +916,7 @@ function App({ live }: { live?: Live }) {
                     <aside className="homeSide">
                       <section className="snapshot">
                         <div className="row spread">
-                          <h2>Today’s plan</h2>
+                          <h2>{behind?"Open plans":"Today’s plan"}</h2>
                           <button
                             aria-label="Add task"
                             disabled={offline}
@@ -960,7 +981,7 @@ function App({ live }: { live?: Live }) {
                     onClick={() =>
                       live
                         ? live.save("check-ins", { kind: "okay" })
-                        : note(L("I’m doing well today.", "मैं आज ठीक हूँ।"))
+                        : note(L("I’m doing well today.", "मैं आज ठीक हूँ।"),true)
                     }
                   >
                     <Heart />
@@ -1002,15 +1023,16 @@ function App({ live }: { live?: Live }) {
                 {day.note && (
                   <p>
                     {L("Your last note", "आपका पिछला संदेश")} ·{" "}
-                    {pretty(day.stamp)} —{" "}
+                    {home?.noteDate&&home.noteDate+" · "}{pretty(day.stamp)} —{" "}
                     {hi && day.sampleNote
                       ? "छत पर चाय पी। चमेली फिर से खिल उठी है!"
-                      : hi && home?.okay
+                      : hi && (home?.okay||day.okay)
                         ? "मैं आज ठीक हूँ।"
                         : day.note}
                   </p>
                 )}
 
+                {shelf}
                 <StoryCard
                   hi={hi}
                   parent={true}
@@ -1021,13 +1043,13 @@ function App({ live }: { live?: Live }) {
                     setPopup("note");
                   }}
                 />
-                <h2>{L("Today’s plan", "आज की योजना")}</h2>
+                <h2>{behind?L("Open plans","बाकी काम"):L("Today’s plan", "आज की योजना")}</h2>
                 {!tasks.length && (
                   <p>{L("No plans yet today.", "आज अभी कोई काम नहीं है।")}</p>
                 )}
                 {lists.All.map((t) => (
                   <div key={t.id} className="member">
-                    <span>{pretty(t.time)}</span>
+                    <span>{taskTime(t,hi)}</span>
                     <b>{hi ? t.hindi || t.title : t.title}</b>
                     <span>
                       {t.owner
@@ -1044,7 +1066,7 @@ function App({ live }: { live?: Live }) {
               <div className="columns">
                 <section>
                   <div className="row spread">
-                    <h2>Today’s plan</h2>
+                    <h2>{behind?"Open plans":"Today’s plan"}</h2>
                     <button
                       disabled={offline}
                       className="primary"
@@ -1268,6 +1290,7 @@ function App({ live }: { live?: Live }) {
             <p>
               {home?.name ?? "Recent activity in this demo"} · Times in India
             </p>
+            {shelf}
             <div className="filters">
               {["All updates", "Notes & love", "Other activity"].map((k) => (
                 <button
@@ -1401,7 +1424,13 @@ function App({ live }: { live?: Live }) {
           </button>
         </Modal>
       )}
-      {popup === "note" && (
+      {popup === "letters" && <Modal title={L("Letters from home","घर की चिट्ठियाँ")} onClose={close}>
+ <LetterBook letters={letters} hi={hi} L={L} name={s=>hi&&!live?hindiName(s):s} parent={parent} person={person} offline={offline} shared={!!live} love={sendLove}
+ plan={author=>{dedicate(author);suggest(author?("Call "+author+" for a chat").slice(0,80):"Call home");setPopup("together")}}
+ write={()=>{writeDraft("");setPopup("note")}}/>
+ {live?.notice&&<p role="alert">{live.notice}</p>}
+ </Modal>}
+ {popup === "note" && (
         <Modal
           blocked={blocked}
           title={L("Note to family", "परिवार को संदेश")}
@@ -1411,12 +1440,12 @@ function App({ live }: { live?: Live }) {
             <div className="memoryContext">
               <strong>{reflection}</strong>
               {L(
-                "Only your answer will be shared. Everyone in your household can read it once you save.",
-                "सहेजने पर घर के सभी सदस्य आपका जवाब पढ़ सकेंगे। सवाल नहीं भेजा जाएगा।",
+                "The question stays here. Write only what you want to share.",
+                "सवाल यहीं रहेगा। जितना मन हो उतना ही लिखें।",
               )}
             </div>
           )}
-          <form
+          <form className="notePaper"
             onSubmit={(e) => {
               e.preventDefault();
               const text = String(
@@ -1426,7 +1455,7 @@ function App({ live }: { live?: Live }) {
             }}
           >
             <label>
-              {L("Replaces your previous note", "पुराने संदेश की जगह दिखेगा")}
+              {L("Your words","आपकी बात")}
               <textarea
                 required
                 name="note"
@@ -1435,7 +1464,10 @@ function App({ live }: { live?: Live }) {
                 value={draft}
                 onChange={(e) => writeDraft(e.currentTarget.value)}
               />
-            </label>
+              </label>
+              <small>{140-draft.length} {L("left","बाकी")}</small>
+ <p className="whoReads">{live?L("Everyone in this household can read saved notes, including older ones in Letters from home.","घर के सभी लोग सहेजे गए संदेश पढ़ सकेंगे। पुरानी चिट्ठियाँ भी दिखेंगी।"):L("Demo only. Notes stay in this browser for every demo profile until reset. Use fictional details.","डेमो में सभी प्रोफ़ाइल को संदेश दिखेंगे। रीसेट तक इसी ब्राउज़र में रहेंगे। निजी बातें न लिखें।")}</p>
+ {live?.notice&&<p role="alert">{live.notice}</p>}
             {!draft && !reflection && (
               <div className="ideas">
                 {[
@@ -1455,11 +1487,9 @@ function App({ live }: { live?: Live }) {
             )}
             <button
               className="primary"
-              disabled={
-                !!reflection &&
-                (!draft.trim() ||
+              disabled={!draft.trim() || (!!reflection && (
                   draft.trim() === "I remember" ||
-                  draft.trim() === "मुझे याद है,")
+                  draft.trim() === "मुझे याद है,"))
               }
             >
               {L("Save note", "संदेश सहेजें")}
@@ -1555,9 +1585,7 @@ function App({ live }: { live?: Live }) {
             }
             together={
               popup === "together"
-                ? home
-                  ? (home.author ?? "family")
-                  : "Ma"
+                ? forWhom||(home?(home.author??"family"):"Ma")
                 : undefined
             }
             person={person}
@@ -1570,7 +1598,7 @@ function App({ live }: { live?: Live }) {
       {popup === "task" && chosen && (
         <Modal blocked={blocked} title={chosen.title} onClose={close}>
           <p>
-            Today · {pretty(chosen.time)} IST · {chosen.owner || "Unassigned"}{" "}
+            {taskDay(chosen)===taskDay()?"Today · ":""}{taskTime(chosen)} IST · {chosen.owner || "Unassigned"}{" "}
             {chosen.done ? "· Done" : ""}
           </p>
           {chosen.offer && (
@@ -1649,7 +1677,7 @@ function App({ live }: { live?: Live }) {
             People with no task at this time come first, then those with fewer
             tasks and requests. Check with them before making plans.
           </p>
-          {coverage(tasks, available, chosen.time)
+          {coverage(tasks, available, chosen.time,taskDay(chosen))
             .filter(({ name }) => name !== person)
             .map(({ name: p, owned, pending, clash }) => (
               <button

@@ -72,6 +72,8 @@ function project(s: Snapshot) {
     (c) => c.kind !== "call" && (!parent || c.actor === s.viewer),
   );
   const day: Day = {
+    letters:s.checkIns.flatMap(c=>c.kind==="note"&&c.note?[{id:c.id,author:display(c.actor),at:c.at,body:c.note,hearts:c.hearts?.map(display)??[]}]:[]),
+    latestLetter:note?.kind==="note"?note.id:undefined,
     tasks: s.tasks.map((t) => ({
       ...t,
       owner: t.owner ? display(t.owner) : null,
@@ -197,11 +199,14 @@ export function useLive() {
             : "Could not save this change. Please check the details.",
         );
       else setNotice("");
+      return res.ok;
     } catch {
       if (!credentials) return;
       retry.current = job;
       setDown(true);
       setNotice("Change unconfirmed. Reconnecting…");
+      // The retry queue owns this change now. Never submit the draft twice.
+      return true;
     } finally {
       running.current = false;
       await sync();
@@ -216,7 +221,7 @@ export function useLive() {
       !retry.current &&
       navigator.onLine
     )
-      void commit({ path, body, version, key: crypto.randomUUID() });
+      return commit({ path, body, version, key: crypto.randomUUID() });
   }
   useEffect(() => {
     if (!connected || signedOut) return;

@@ -1,0 +1,43 @@
+.letterDoor {
+  width:100%;display:grid; grid-template-columns:86px minmax(0,1fr) auto; align-items:center;gap:16px; margin-top:20px; padding:10px 23px 10px 12px;border:1px solid #ede0c9; border-radius:20px; background:linear-gradient(105deg,#f9e8c6,#fff6e5 80%);text-align:left; color:#5e341c;
+}
+.letterDoor b {display:block;font:540 clamp(21px,2vw,26px)/1.27 var(--serif);letter-spacing:-.025em}
+.letterDoor small{display:block;color:#72553a;font-weight:500;margin-top:4px;font-size:15px}
+.mailArt{display:block;width:100%;filter:drop-shadow(0 4px 4px #75441c23)}
+.letterDoor:hover{border-color:#bb7947}
+.noMail{text-align:center;padding:20px 0}
+.noMail .mailArt{max-width:140px;margin:auto}
+.noMail h3{font:500 26px/1.3 var(--serif)}
+.findMail{position:relative;margin-top:14px}
+.findMail input{padding:11px 16px 11px 39px;border-radius:28px;width:100%;margin:0}
+.findMail svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.bookTools,.mailActions{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:space-between;margin:6px 0}
+.bookTools button{font-size:15px;gap:6px}
+.bookTools button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+.mailActions{justify-content:flex-start;gap:8px}
+.mailActions button{font-size:15px;min-height:46px;padding:9px 14px}
+.mailActions button:last-child:not(:first-child){padding-inline:3px}
+.bookFoot{display:block;line-height:1.4;color:#56685e;margin-top:12px;font-size:14px}
+.letterPage{position:relative;isolation:isolate;background:repeating-linear-gradient(0deg,transparent 0 31px,#be94531a 31px 32px),linear-gradient(107deg,#fff8e9,#fff0d9);border:1px solid #ead7b8;border-radius:4px 15px 6px 8px;box-shadow:0 4px #f4ead8,0 5px #e4d6bb,0 8px 22px #5739070b;padding:20px 21px;overflow-wrap:anywhere;color:#4a3426;margin-bottom:12px}
+.letterPage .seal{width:65px;float:right;margin:-8px -7px 4px 5px}
+.letterPage b{display:block;font-size:19px}
+.letterPage small{font-size:14px;color:#71553f}
+.letterPage blockquote{font:470 24px/1.42 var(--serif);clear:both;margin:22px 0 14px;letter-spacing:-.01em;min-height:3em}
+.letterPage blockquote.large{font-size:33px;line-height:1.48}
+.mailLove{font-size:15px;color:#993821;font-weight:600}
+.replySheet textarea,.notePaper textarea{background:#fff6e2;border-color:#c8ad80;font:460 21px/1.5 var(--serif);letter-spacing:normal}
+.notePaper small{display:block;text-align:right;font:500 14px/1.4 "DM Sans Variable",sans-serif;margin-top:4px}
+.notePaper .whoReads{margin:10px 0 15px;font-size:15px;color:var(--muted)}
+@media(max-width:520px){
+.letterDoor{grid-template-columns:62px minmax(0,1fr) auto;padding:12px 14px 12px 8px;gap:8px}
+.letterDoor b{font-size:21px}
+.letterDoor small{font-size:14px}
+.letterPage{padding:17px}
+.mailActions button{padding:9px 11px}
+}
+@media(prefers-reduced-motion:no-preference){
+.letterDoor .mailArt{transition:transform .32s ease}
+.letterDoor:hover .mailArt{transform:translateY(-3px) rotate(-6deg)}
+.letterPage{animation:unfoldMail .32s ease-out;transform-origin:left}
+@keyframes unfoldMail{from{opacity:.45;transform:perspective(800px) rotateY(-8deg) translateY(4px)}}
+}

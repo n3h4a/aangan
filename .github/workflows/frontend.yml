@@ -53,6 +53,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Review formatting patch
+        run: |
+          npx prettier --write src tests
+          git diff --no-color -U0
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db
@@ -60,6 +64,30 @@ jobs:
       - run: npm run demo:api
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: Check book on a phone
+        run: |
+          node scripts/pages.mjs
+          python3 -m http.server 4199 --directory pages-dist --bind 127.0.0.1 &
+          node --input-type=module <<'JS'
+          import {chromium} from '@playwright/test';
+          const browser=await chromium.launch();
+          const p=await browser.newPage({viewport:{width:390,height:844}});
+          p.on("pageerror",e=>console.log("App error",e.message));
+          p.setDefaultTimeout(6000);
+          await p.goto('http://127.0.0.1:4199/demo/?start=family');
+          let shelf=p.getByRole('button',{name:'Letters from home'});
+          await shelf.waitFor();
+          await p.evaluate(()=>document.fonts.ready);
+          for(const id of [390,391,392]){
+            if(id===390)await shelf.evaluate(e=>e.scrollIntoView({block:'center'}));
+            if(id===391)await shelf.click();
+            if(id===392){await p.goto('http://127.0.0.1:4199/demo/?start=parent&lang=hi');await p.getByRole('button',{name:'घर की चिट्ठियाँ'}).click()}
+            await p.waitForTimeout(400);
+            const data=(await p.screenshot({type:'jpeg',quality:83})).toString('base64');
+            for(const chunk of data.match(/.{1,1800}/g))console.log('SHOT'+id+' '+chunk);
+          }
+          await browser.close();
+          JS
       - run: npm test
       - name: Exercise Cloudflare Pages routing with fictional bindings
         env:
