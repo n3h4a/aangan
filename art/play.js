@@ -132,7 +132,9 @@
       ? say("♥ Mishti", "♥ मिष्टी")
       : say("Pet Mishti", "मिष्टी को प्यार दें");
     by("result").textContent = replied ? say("♥ Love sent", "♥ प्यार भेजा") : "";
-    by("sample").textContent = say(
+    by("chai").hidden=t<10.9;
+ by("chai").textContent=say("Plan the 6 pm call","शाम छह बजे की कॉल तय करें");
+ by("sample").textContent = say(
       "Fictional family · No sign-in needed",
       "काल्पनिक परिवार · साइन इन की ज़रूरत नहीं",
     );
@@ -166,9 +168,10 @@
     }
     fade("doors", 1 - beat(3.18, 3.4));
     by("doors").setAttribute("pointer-events", t >= 3.4 ? "none" : "auto");
-    const walk = limit((t - 2.35) / 3.95),
-      stride = walk * Math.PI * 14,
-      run = 1 - beat(5.99, 6.3);
+    // Dolly slowly toward the table after the doors clear.
+    const zoom=1+.105*beat(2.1,8.9);
+    move("track","translate(300 320) scale("+zoom+") translate(-300 -320)");
+    const walk=limit((t-2.2)/4.55),run=1-beat(6.19,6.78);
     for (const [i, light] of motes.entries()) {
       const phi = clock * (0.5 + (i % 4) * 0.09) + i * 3;
       light.setAttribute(
@@ -199,34 +202,31 @@
       );
     }
     fade("confetti", flight < 1 ? Math.sin(burst * Math.PI) : 0);
-    const jump = Math.sin(Math.PI * limit(pet / 0.65));
-    const cx = -82 + 512 * (1 - (1 - walk) ** 1.1);
-    place("visitor", cx, 504 - jump * 42, -jump * 6);
-    move(
-      "kitten",
-      "translate(0 " + -3 * Math.abs(Math.sin(stride)) * run + ")",
-    );
-    for (let i = 0; i < 4; i++) {
-      const phase = stride + [Math.PI, 0.55, 0, Math.PI + 0.55][i];
-      const swing = Math.sin(phase) * 24 * run;
-      move(
-        "paw" + i,
-        "translate(0 " +
-          -Math.max(0, Math.cos(phase)) * 9 * run +
-          ") rotate(" +
-          swing +
-          ")",
-      );
+    // Stance travels backwards by precisely the distance covered by the
+    // hips, keeping each planted foot still until the swing phase.
+    const progress=walk<.8?walk/.9:1-(1-walk)**2/.36;
+    const distance=520*progress, cx=-82+distance;
+    const jump=4*limit((pet-.11)/.47)*(1-limit((pet-.11)/.47));
+    const bob=Math.sin(distance*Math.PI/22)*1.85*run+Math.sin(clock*2)*.75;
+    const liftBody=jump*27;
+    place("visitor",cx,505);
+    place("contact",0,0,0,1);
+    place("kitten",0,bob-liftBody,-2*jump);
+    for(let i=0;i<4;i++){
+      const back=i%2===0,hip=(back?-57:7)+(i<2?5:-4);
+      const phase=(distance/89+[0,.71,.5,.21][i])%1;
+      const swing=limit((phase-.61)/.39);
+      const tx=hip+(back?-4:3)+run*89*(.305-phase+smooth(swing));
+      const ty=40-run*15*Math.sin(Math.PI*swing)-jump*(back?18:32)-(i<2?3:0);
+      const y=bob-liftBody-5, mid=(y+ty)*.5;
+      const bend=back?12:-5;
+      const knee=hip*.62+tx*.38+bend;
+      const hock=hip*.3+tx*.7-bend*.52;
+      path("paw"+i,"M"+(hip-11)+" "+y+" Q"+(knee-9)+" "+mid+" "+(hock-5)+" "+(ty-12)+" L"+(tx-5)+" "+(ty+3)+"h10L"+(hock+5)+" "+(ty-12)+" Q"+(knee+8)+" "+mid+" "+(hip+12)+" "+y+"Z");
+      place("toe"+i,tx,ty,-12*Math.sin(swing*Math.PI));
     }
-    const wag = Math.sin(clock * 3.2) * 21 + Math.sin(pet * 18) * jump * 20;
-    path(
-      "tail",
-      "M-68 3C-120 7 " +
-        (-94 + wag) +
-        " -99 " +
-        (-127 + wag) +
-        " -81q-20 11-1 23",
-    );
+    const wag=Math.sin(clock*2.7)*22+Math.sin(pet*15)*jump*18;
+    path("tail","M-66 "+(bob-liftBody-12)+"C-117 "+(bob-liftBody-11)+" "+(-96+wag*.55)+" -89 "+(-126+wag)+" -74q-11 6-8 15");
     const blink = (at, d = 0.15) =>
       Math.max(0.05, 1 - Math.max(0, 1 - Math.abs(t - at) / d));
     move(
@@ -247,88 +247,47 @@
         ) +
         ") translate(0 38)",
     );
-    const sip = beat(5.05, 6.56) - beat(7.38, 8.6),
-      notice = beat(8.85, 9.6),
-      lift = beat(9.68, 10.97),
-      happy = beat(11, 12.15);
-    const cupX = 348 - 64 * sip,
-      cupY = 428 - 143 * sip,
-      cupRot = -13 * (beat(6.47, 7.05) - beat(7.3, 7.77));
-    place("cup", cupX, cupY, cupRot);
-    fade("vapor", (0.57 + 0.23 * Math.sin(clock * 3)) * (1 - sip));
-    move(
-      "vapor",
-      "translate(" + Math.sin(clock * 3) * 3 + " " + ((-clock * 13) % 17) + ")",
-    );
-    const buzz =
-      Math.sin(clock * 55) * 3 * (beat(8.65, 8.8) - beat(9.46, 9.64));
-    const px = 447 - 67 * lift + buzz,
-      py = 449 - 139 * lift;
-    place("mobile", px, py, 80 - 66 * lift + buzz);
-    fade("halo", beat(8.65, 8.8) * (0.75 + 0.18 * Math.sin(clock * 6)));
-    fade("ping", beat(8.7, 8.86) - beat(9.4, 9.7));
-    const reach = beat(8.85, 9.65);
-    const hx = mix(cupX + 46, px + 12, reach),
-      hy =
-        mix(cupY + 1 + cupRot * 0.55, py + 24 * lift, reach) -
-        14 * Math.sin(reach * Math.PI);
-    const ex = 405 - 9 * sip + 16 * reach,
-      ey = 413 - 32 * sip;
-    const arm =
-      "M377 359Q" +
-      ex +
-      " " +
-      (ey + 8) +
-      " " +
-      ex +
-      " " +
-      ey +
-      "L" +
-      hx +
-      " " +
-      hy;
-    path("arm", arm);
-    path("forearm", arm);
-    place("grip", hx, hy, 20 * sip - 16 * lift);
-    move(
-      "news",
-      "translate(" +
-        -21 * notice +
-        " " +
-        (33 * notice +
-          2 * Math.sin(clock * 2) -
-          6 * beat(3.6, 4.1) +
-          6 * beat(4.26, 4.8)) +
-        ") rotate(" +
-        (-5 + 3 * sip - 9 * notice) +
-        " 170 411)",
-    );
-    move(
-      "head",
-      "rotate(" +
-        (-6 + 7 * sip + 14 * notice - 5 * happy + Math.sin(clock * 1.8) * 0.9) +
-        " 275 279)",
-    );
-    move(
-      "gaze",
-      "translate(" +
-        (-4 + 4 * sip + 9 * notice + Math.sin(clock * 5) * (1 - notice)) +
-        " " +
-        (3 - 2 * lift) +
-        ")",
-    );
-    const eye =
-      (idle ? Math.min(1, Math.abs((idle % 4.7) - 2.3) / 0.18) : 1) *
-      blink(3.55) *
-      blink(6.98, 0.5) *
-      blink(9.52) *
-      blink(12.35, 0.21);
-    move("eyes", "translate(0 223) scale(1 " + eye + ") translate(0 -223)");
-    path("smile", "M271 261q14 " + (4 + 11 * happy) + " 27 -1");
+    const sip=beat(4.72,6.52)-beat(7.32,8.8);
+    const sipTilt=beat(6.44,7.14)-beat(7.26,7.9);
+    const notice=beat(8.94,9.84), lift=beat(9.87,11.08),happy=beat(11.2,12.8);
+    const cupX=348-60*sip+13*Math.sin(Math.PI*sip);
+    const cupY=428-151*sip-3*sipTilt, cupRot=-12*sipTilt;
+    place("cup",cupX,cupY,cupRot);
+    fade("vapor",(.58+.15*Math.sin(clock*3))*(1-sip));
+    move("vapor","translate("+Math.sin(clock*2)*4+" "+(4*Math.sin(clock*1.7))+")");
+    const buzz=Math.sin(clock*54)*1.6*(beat(8.79,8.93)-beat(9.24,9.49));
+    const px=450-69*lift+10*Math.sin(lift*Math.PI)+buzz,py=403-98*lift-14*Math.sin(lift*Math.PI),pr=-3+17*lift+buzz;
+    place("mobile",px,py,pr);
+    fade("halo",beat(8.76,8.93)*(.58+.05*Math.sin(clock*3)));
+    fade("ping",beat(8.78,8.97)-beat(9.38,9.61));
+    // Local contact points on the cup handle and the phone's lower edge.
+    const reach=beat(9.1,9.84);
+    const rad=Math.PI/180;
+    const hx=mix(cupX+48*Math.cos(cupRot*rad),px+25*Math.cos(pr*rad)-16*Math.sin(pr*rad),reach);
+    const hy=mix(cupY+48*Math.sin(cupRot*rad),py+25*Math.sin(pr*rad)+16*Math.cos(pr*rad),reach)-25*Math.sin(Math.PI*reach);
+    const wristAngle=mix(-57+sip*89+cupRot,pr-32,reach);
+    const wx=hx-18*Math.sin(wristAngle*rad),wy=hy+18*Math.cos(wristAngle*rad);
+    const ex=416-23*sip+10*reach,ey=434-59*sip-10*lift;
+    const arm="M374 353Q"+(ex+18)+" "+(ey-5)+" "+ex+" "+ey+"L"+wx+" "+wy;
+    path("arm",arm);path("forearm",arm);
+    place("grip",hx,hy,wristAngle);
+    const pageDown=beat(8.97,10.3);
+    const nx=-7*pageDown-9*sip,ny=18*pageDown+Math.sin(clock*1.65)*1.8-5*beat(3.3,4.05)+5*beat(4.15,4.7);
+    const nr=-3+2*sip-4*pageDown;
+    move("news","translate("+nx+" "+ny+") rotate("+nr+" 170 411)");
+    path("leftArm","M194 353Q127 472 "+(nx+95)+" "+(ny+410-75*Math.sin(nr*rad)));
+    const tilt=-4+4*sip+11*notice-4*happy+.48*Math.sin(clock*1.6);
+    move("head","translate("+(-3*sip+6*notice)+" "+(1.2*Math.sin(clock*1.6))+") rotate("+tilt+" 275 279)");
+    const scan=(Math.sin(t*2.4)*1.4-2.4)*(1-sip)*(1-notice);
+    for(const pupil of stage.querySelectorAll(".pupil"))pupil.setAttribute("transform","translate("+(scan+3.3*beat(8.81,9.08))+" "+(2.15-lift)+")");
+    const eye=(idle?Math.min(1,Math.abs((idle%4.7)-2.3)/.13):1)*blink(3.55)*blink(6.98,.46)*blink(9.52)*blink(12.35,.17);
+    move("eyes","translate(0 213) scale(1 "+eye+") translate(0 -213)");
+    fade("lids",1-eye);
+    path("smile","M271 "+(253-3*happy)+"q14 "+(3+7*happy)+" 30 -1");
     const pop = beat(10.62, 11.04);
     by("message").setAttribute("pointer-events", pop > 0.8 ? "auto" : "none");
     fade("message", pop);
-    place("message", 348, 96 + 17 * (1 - pop), 0, 0.91 + 0.09 * pop);
+    place("message", 357, 74 + 17 * (1 - pop), 0, 0.91 + 0.09 * pop);
     fade("hearts", flight < 1 ? Math.sin(flight * Math.PI) : 0);
     place(
       "hearts",

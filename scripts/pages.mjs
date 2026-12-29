@@ -19,7 +19,7 @@ for (const [source, target] of [
 const joinPage = await readFile(root + "/join/index.html", "utf8");
 await writeFile(root + "/join/index.html", joinPage.replace("<!-- courtyard -->", await readFile("art/scene.svg", "utf8")).replace("</head>", '<script src="play.js" defer></script></head>').replace(
   "<!-- demo-link -->",
-  '<a id="demo" href="/demo/?start=family">Try the family demo</a><a href="/demo/?start=parent" id="parentDemo">Try as Ma</a><span id="sample"></span>',
+  '<a id="demo" href="/demo/?start=family">Try the family demo</a><a href="/demo/?start=parent" id="parentDemo">Try as Ma</a><a id="chai" href="/demo/?start=family#chai" hidden>Plan the 6 pm call</a><span id="sample"></span>',
 ));
 await writeFile(root + "/404.html", "<h1>Page not found</h1>");
 await cp("dist", root + "/demo", { recursive: true });

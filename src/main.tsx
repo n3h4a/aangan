@@ -230,6 +230,7 @@ function Shared() {
   return <App live={live} />;
 }
 function Composer({
+  atSix,
   suggestion,
   together,
   person,
@@ -237,6 +238,7 @@ function Composer({
   tasks,
   save,
 }: {
+  atSix:boolean;
   suggestion: string;
   together?: string;
   person: Helper;
@@ -259,7 +261,7 @@ function Composer({
   const [title, rename] = useState(
     suggestion || (together ? ideas[0].slice(0, 80) : ""),
   );
-  const [time, schedule] = useState(clock);
+  const [time, schedule] = useState(()=>atSix?"18:00":clock());
   const [owner, assign] = useState(person);
   const clash =
     owner &&
@@ -445,10 +447,12 @@ function App({ live }: { live?: Live }) {
   const home = live?.home;
   const [demoDay, setDay] = useState(() => (live ? initial : read()));
   const day = home?.day ?? demoDay;
+  const [chai, setChai]=useState(()=>!live&&location.hash==="#chai");
+  useEffect(()=>{if(chai)history.replaceState(null,"",location.pathname+location.search)},[chai]);
   const startParent =
     !live && new URLSearchParams(location.search).get("start") === "parent";
   const [demoPerson, setPerson] = useState<Person>(
-    startParent ? "Ma" : "Anaya",
+    chai?"Kabir":startParent ? "Ma" : "Anaya",
   );
   const [suggestion, suggest] = useState("");
   const [personFilter, pickPerson] = useState("");
@@ -461,7 +465,7 @@ function App({ live }: { live?: Live }) {
     focusOn(undefined);
     chooseView(next);
   }
-  const [popup, setPopup] = useState<Popup>(null);
+  const [popup, setPopup] = useState<Popup>(chai?"together":null);
   const [selected, select] = useState<Task>();
   const [draft, writeDraft] = useState("");
   const [query, search] = useState("");
@@ -558,6 +562,7 @@ function App({ live }: { live?: Live }) {
     }
   }, [message]);
   function close() {
+    setChai(false);
     suggest("");
     setPopup(null);
   }
@@ -628,6 +633,7 @@ function App({ live }: { live?: Live }) {
       owner: (data.get("owner") as Helper) || null,
     };
     setView("All");
+    if(chai){setTab("Plan");window.scrollTo(0,0)}
     if (tasks.filter((t) => !t.done).length >= 5) {
       setTab("Plan");
       window.scrollTo(0, 0);
@@ -1599,8 +1605,8 @@ function App({ live }: { live?: Live }) {
               call.
             </p>
           )}
-          <Composer
-            suggestion={popup === "together" ? suggestion : ""}
+          <Composer atSix={chai}
+            suggestion={chai?"Chai call with Ma":popup === "together" ? suggestion : ""}
             together={
               popup === "together"
                 ? home

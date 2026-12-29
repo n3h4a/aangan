@@ -693,3 +693,6 @@ footer {
     padding-block: 3px;
   }
 }
+
+.story #chai{display:inline-flex;align-items:center;color:#ffda96;padding:8px 14px;text-underline-offset:4px}
+@media(max-width:660px){.story #chai{display:flex;justify-content:center;min-height:41px;font-size:15px}.story .copy:has(#chai:not([hidden])) #sample{display:none}}
