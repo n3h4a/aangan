@@ -19,7 +19,7 @@ main:focus{outline:none}
 .dayTools button:last-of-type{margin-left:auto}
 .dayTools button:hover,.dayTools [aria-pressed=true]{color:#96391f}
 .parent .parentChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
-.parent .parentChoices button{padding:16px 9px;background:#fffef9;color:var(--ink);border:1px solid #c9d7cd;font-size:20px;line-height:1.38;flex-direction:column;overflow-wrap:anywhere;min-height:106px}
+.parent .parentChoices button{border-radius:18px;padding:16px 9px;background:#fffef9;color:var(--ink);border:1px solid #c9d7cd;font-size:20px;line-height:1.38;flex-direction:column;overflow-wrap:anywhere;min-height:106px}
 .parent .parentChoices button svg{width:28px;height:28px;stroke-width:1.8}
 .parent .parentChoices .okayTile{background:#194f44;color:#fffaf0;border-color:#194f44}
 .parent .parentChoices .callTile{background:#a53c26;color:white;border-color:#a53c26}
@@ -45,7 +45,9 @@ main:focus{outline:none}
 .dayList b+span{color:#476059;margin-top:3px;font-size:17px}
 .dayList .afterCall{color:var(--ink)}
 .bigPrint:is(main,div) :is(.parent,dialog,.syncbar,footer) :is(button:not(.icon),small,p,label,input,select,textarea,.dayLabel,.timeSlot,.dayList li,.dayList b+span,.letterDoor b,.callPost,.helpAnswer,.helpWaiting,.helpWho,.dayTools button,.memoryPicker label){font-size:21px;line-height:1.55;letter-spacing:normal}
-.bigPrint main{overflow-wrap:anywhere}
+.parent .parentChoices button:nth-child(3){background:#f8eddb;border-color:#e5d6ba;color:#704425}
+.parent .parentChoices button:nth-child(4){background:#fffdf9;border-color:#d4c6a9}
+.bigPrint{overflow-wrap:anywhere}
 .bigPrint .dayList li{grid-template-columns:1fr;gap:4px}
 .bigPrint .parentChoices button,.bigPrint .dayList b{font-size:24px}
 .bigPrint .dayTools{justify-content:space-between}
@@ -55,7 +57,7 @@ main:focus{outline:none}
 .bigPrint .whatHelp{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
 .bigPrint .parentWelcome img{width:28%}
 .bigPrint .parentWelcome h1{font-size:clamp(33px,5vw,60px)}
-.header .switch,.controls .switch{min-width:44px}
+.controls .switch{min-width:44px}
 .priority{display:grid;gap:8px;margin:15px 0}
 .priority .alert{margin:0;border:1px solid #ecc28e;font-size:17px;line-height:1.4}
 .priority .alert:hover{background:#ffdbb0}
@@ -74,7 +76,7 @@ main:focus{outline:none}
 .homeGrid.withNext .nextTask{grid-column:2;grid-row:1}
 .homeGrid.withNext .homeSide{grid-column:2;grid-row:2}
 .homeGrid.withNext{row-gap:22px;grid-template-rows:auto 1fr}
-@media(min-width:841px){.homeGrid.withNext{grid-template-rows:min-content 1fr}}
+
 @media(max-width:840px){
  body:has(nav) main :is(a,button,select,input){scroll-margin-bottom:96px}
  .homeGrid.withNext{grid-template-rows:auto;gap:18px}

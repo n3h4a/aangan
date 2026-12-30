@@ -19,20 +19,22 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Inspect fictional dashboards
         run: |
-          npm run preview -- --host 127.0.0.1 --port 4190 --strictPort &
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4195 --strictPort &
           pid=$!
           trap 'kill "$pid" || true' EXIT
           sleep 2
           node --input-type=module <<'EOF'
           import {chromium} from "playwright";
           const browser = await chromium.launch();
-          for (const [name, width, height] of [["parent",390,844],["family",390,844],["family",1240,870],["parent&lang=hi",320,750]]) {
+          for (const [name, width, height] of [["parent",390,844],["parent",1200,850],["family",320,800],["parent&lang=hi",320,750]]) {
             const page = await browser.newPage({viewport:{width,height},reducedMotion:"reduce",deviceScaleFactor:width>600?.62:1});
-            await page.goto("http://127.0.0.1:4190/?start="+name);
+            await page.goto("http://127.0.0.1:4195/?start="+name);
             await page.locator("h1").waitFor();
             await page.evaluate(()=>document.fonts.ready);
+            if(name.startsWith("parent")&&width===320)await page.getByRole("button",{name:"बड़े अक्षर",exact:true}).click();
+            if(width===390)await page.getByRole("button",{name:"Please call me",exact:true}).click();
             await page.waitForTimeout(300);
-            const b = await page.screenshot({type:"jpeg",quality:62});
+            const b = await page.screenshot({type:"jpeg",quality:60,fullPage:true});
             console.log("VIEW-"+width+"-"+name);
             for(const row of b.toString("base64").match(/.{1,4000}/g))console.log("IMG/"+row);
             console.log("END-VIEW");

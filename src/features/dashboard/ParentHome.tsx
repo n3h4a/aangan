@@ -147,7 +147,8 @@ return (
     <section id="my-plan" tabIndex={-1} aria-labelledby="planTitle">
       <h2 id="planTitle">{behind?L("openPlans"):L("todaysPlan")}</h2>
       <small>{L("planHelp")}</small>
-      {!rows.length&&<p>{!tasks.length?L("noPlansYetToday"):L("withoutPlans")}</p>}
+      {request&&<button className="link" onClick={()=>jump("my-call")}><PhoneCall size={18}/>{L("callInfo")}</button>}
+      {!tasks.length&&<p>{L("noPlansYetToday")}</p>}
       <ol className="dayList">{rows.map(t=>
         <li key={t.id} className={t.done?"finished":undefined}>
           <span className="timeSlot">{t.done?<><Check size={17}/>{L("done")}</>:t.call&&!t.callbackState?status(t,hi):taskTime(t,hi)}</span>
