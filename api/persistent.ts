@@ -120,6 +120,12 @@ export function persistentApi(store: Storage) {
           201,
         );
       }
+      if (n===3 && group==="alerts" && post) {
+        fields(body,"op","endpoint","zone","start","end","lead","updates");
+        const {op,...data}=body;
+        requireThat(op==="enable"||op==="disable"||op==="status",400,"invalid_action");
+        return reply(await call("aangan_alert_settings",{h,op,data}));
+      }
       const snapshot = () => call("aangan_snapshot", { h, exporting: false });
       if (n === 2 && get) return reply(await snapshot());
       if (n === 3 && group === "export" && get) {
