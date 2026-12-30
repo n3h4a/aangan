@@ -80,6 +80,8 @@ export function accounts(url: string, key: string) {
       const result = await response.json();
       if (!response.ok) {
         const code = result.error_code;
+        if (op === "enroll" || op === "remove-factor")
+          throw new Problem(400, "providerUnavailable");
         if (response.status === 429) throw new Problem(429, "slowDown");
         if (code === "signup_disabled" || code === "email_provider_disabled")
           throw new Problem(403, "closed");

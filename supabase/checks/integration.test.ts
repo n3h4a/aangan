@@ -238,7 +238,9 @@ test(
     assert.ok(await account.locator("#closeAccount").isDisabled());
     await account.locator("#otherDevices").click();
     await account.getByText(/Other devices will need/).waitFor();
+    const started=account.waitForResponse(res=>res.url().endsWith("/account/enroll"))
     await account.locator("#factorToggle").click()
+    assert.equal((await started).status(),200)
     await account.locator("#setupKey").waitFor()
     assert.ok((await account.locator("#setupKey").innerText()).length>8)
     await account.locator("#stopSetup").click()

@@ -246,8 +246,11 @@ function securityPanel(items) {
     run(async () => {
       el("setupKey").textContent = "";
       el("enrollment").hidden = true;
-      el("factorToggle").hidden = false;
-      await account("remove-factor", { factor: enrolling }, session);
+      try {
+        await account("remove-factor", { factor: enrolling }, session);
+      } finally {
+        el("factorToggle").hidden = false;
+      }
     });
   el("verifyFactor").onsubmit = (e) => {
     e.preventDefault();

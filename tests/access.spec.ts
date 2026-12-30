@@ -51,7 +51,7 @@ test("recipient reviews the invitation and accepts before the admin can remove t
     await guest.getByText("← Households").click();
     await expect(guest.getByText("Your households")).toBeVisible();
     await expect(guest.getByText("Manage")).toHaveCount(0);
-    await guest.getByText("Sign out").click();
+    await guest.getByRole("button", { name: "Sign out", exact: true }).click();
     await expect(guest.getByLabel("Test code")).toBeVisible();
   } finally {
     await guest.close();
