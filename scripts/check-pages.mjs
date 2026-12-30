@@ -21,6 +21,26 @@ assert.equal(home?.status, 302);
 const destination = new URL(home.headers.get("location"), origin).href;
 assert.ok([origin + "/join/", origin + "/demo/"].includes(destination));
 const currentBuild = origin.startsWith("http:") || process.env.GITHUB_REF === "refs/heads/main";
+if (currentBuild && process.env.GITHUB_SHA) {
+  const expected = process.env.GITHUB_SHA;
+  let served = "unavailable";
+  // Pages builds independently of Actions. Wait for this release before testing its routes.
+  const attempts = origin.startsWith("https:") ? 25 : 1;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    if (attempt) await wait(5000);
+    try {
+      const response = await get("/join/revision.txt?release=" + expected);
+      const body = (await response.text()).trim();
+      served = response.ok && /^[0-9a-f]{40}$/.test(body) ? body : "missing revision (HTTP " + response.status + ")";
+      if (served === expected) break;
+    } catch {
+      served = "unreachable";
+    }
+    if (!attempt) console.log("Waiting for Pages to publish", expected, "currently serving", served);
+  }
+  assert.equal(served, expected, "Pages is not serving this release. Check the production deployment on Cloudflare.");
+  console.log("Verified Pages revision", served);
+}
 if (currentBuild) {
   assert.equal((await get("/join/access.js")).status, 200);
   const example = "12345678-1234-1234-1234-123456789abc";

@@ -2,6 +2,10 @@ import { readFile, cp, mkdir, copyFile, writeFile } from "node:fs/promises";
 
 const root = "pages-dist";
 await mkdir(root + "/join", { recursive: true });
+const revision = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA;
+if (revision && /^[0-9a-f]{40}$/.test(revision)) {
+  await writeFile(root + "/join/revision.txt", revision + "\n");
+}
 await cp("dist", root + "/app", { recursive: true });
 for (const [source, target] of [
   ["api/join.html", "index.html"],
