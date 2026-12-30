@@ -20,6 +20,8 @@ Signing out of other devices revokes their renewal rights. Current access tokens
 
 ## Hosting checklist
 
+Cloudflare serves `aangan-d38.pages.dev` from `phase-18-preview`. A push to `main` creates a preview deployment. After testing a release, move both branches to the same reviewed commit, preserving both histories. The live checks compare `/join/revision.txt` to the commit being tested before opening the account forms.
+
 - Apply the account migration after the dashboard migrations. Keep the project URL and publishable key in Pages bindings. The application does not require an admin key.
 - In Supabase Auth, enable the intended providers. Add `https://aangan-d38.pages.dev/join/` to the redirect allowlist. Use the preview origin as the site URL. The callback uses a one-time code and a browser-bound verifier. Retain the default confirmation link in the confirmation and recovery templates.
 - Configure [email delivery](https://supabase.com/docs/guides/auth/auth-smtp) before inviting outside addresses. The default service restricts delivery to the project team. Check rate limits and abuse protection before broad release.

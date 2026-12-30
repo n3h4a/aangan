@@ -20,7 +20,7 @@ for (let attempt = 0; attempt < 60; attempt++) {
 assert.equal(home?.status, 302);
 const destination = new URL(home.headers.get("location"), origin).href;
 assert.ok([origin + "/join/", origin + "/demo/"].includes(destination));
-const currentBuild = origin.startsWith("http:") || process.env.GITHUB_REF === "refs/heads/main";
+const currentBuild = origin.startsWith("http:") || ["refs/heads/main", "refs/heads/phase-18-preview"].includes(process.env.GITHUB_REF);
 if (currentBuild && process.env.GITHUB_SHA) {
   const expected = process.env.GITHUB_SHA;
   let served = "unavailable";
