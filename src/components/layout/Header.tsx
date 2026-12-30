@@ -85,7 +85,7 @@ export function Header({
         )}
         <div className="row controls">
           {parent ? (
-            <button className="quiet" onClick={() => lang(!hindi)}>
+            <button className="quiet" lang={hi?"en":"hi"} onClick={() => lang(!hindi)}>
               <Languages size={19} />
               {hi ? "English" : "हिन्दी"}
             </button>

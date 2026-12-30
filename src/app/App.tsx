@@ -1,3 +1,4 @@
+import {useParentView} from "../features/dashboard/parentView";
 import { respondToCall } from "../features/calls/promise";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { CalendarDays, Download } from "lucide-react";
@@ -134,9 +135,7 @@ export function App({ live }: { live?: Live }) {
   const { setView, focusOn } = filter;
   const journal = useJournal(day);
 
-  const [hindi, lang] = useState(
-    startParent && new URLSearchParams(location.search).get("lang") === "hi",
-  );
+  const {hindi,lang,large,toggleSize}=useParentView(!!live,startParent);
 
   const [message, setMessage] = useState("");
 
@@ -300,6 +299,7 @@ export function App({ live }: { live?: Live }) {
 
   return (
     <Language.Provider value={L}>
+      <a className="skipHome" href="#main" onClick={e=>{e.preventDefault();document.getElementById("main")?.focus()}}>{L("skipHome")}</a>
       <Header
         tab={tab}
         setView={setView}
@@ -317,7 +317,7 @@ export function App({ live }: { live?: Live }) {
         plan={plan}
       />
 
-      <main className="wrap">
+      <main id="main" tabIndex={-1} className={"wrap"+(parent?" parentPage":"")+(parent&&large?" bigPrint":"")}>
         {live && home && (
           <section className="syncbar">
             <b>{home.name}</b>
@@ -350,33 +350,12 @@ export function App({ live }: { live?: Live }) {
                 <Requests plan={plan} show={show} parent={parent} />
 
                 {!parent && helpBoard}
-                {tab === "Home" && (
-                  <>
+                {tab === "Home" && !parent && (<>
                     <div className="welcome">
-                      <h1>
-                        {L("namaste")}
-                        <i>{hi ? hindiName(person) : person}</i>
-                      </h1>
+                      <h1>{L("namaste")}<i>{person}</i></h1>
                       <div className="todayDate">{date}</div>
                     </div>
-                    {parent ? (
-                      <div className="parentWelcome">
-                        <img src="./window.svg" alt="" />
-                        <div>
-                          <h2>{L("howAreYouToday")}</h2>
-                          {day.hearts.length > 0 && (
-                            <p aria-live="polite">
-                              ♥{" "}
-                              {day.hearts
-                                .map((who) => (hi ? hindiName(who) : who))
-                                .join(", ")}{" "}
-                              {L("sentLove")}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ) : (
-                      <FamilyHome
+                    <FamilyHome
                         home={home}
                         day={day}
                         person={person}
@@ -393,12 +372,11 @@ export function App({ live }: { live?: Live }) {
                         setTab={setTab}
                         plan={plan}
                       />
-                    )}
                   </>
                 )}
 
                 {parent ? (
-                  <ParentHome
+                  <ParentHome date={date} person={person} large={large} toggleSize={toggleSize}
                     day={day}
                     hi={hi}
                     L={L}
@@ -463,7 +441,7 @@ export function App({ live }: { live?: Live }) {
           setPopup={setPopup}
         />
       </main>
-      <Boundary key={popup}>
+      <div className={parent&&large?"bigPrint":undefined}><Boundary key={popup}>
         <Suspense fallback={<Loading />}>
           {popup === "install" && (
             <Modal title={L("installAangan")} onClose={close}>
@@ -654,7 +632,7 @@ export function App({ live }: { live?: Live }) {
           )}
         </Suspense>
       </Boundary>
-      <div role="status" className="toast">
+      </div><div role="status" className="toast">
         {message}
       </div>
     </Language.Provider>

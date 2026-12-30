@@ -12,7 +12,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm install --save-dev --save-exact --package-lock-only --ignore-scripts axe-core@4.10.3 && git diff -U0 -- package-lock.json package.json
+      - run: |
+          npx prettier --write src tests
+          git diff -U0 -- src tests
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Inspect fictional dashboards
@@ -38,3 +40,4 @@ jobs:
           }
           await browser.close();
           EOF
+      - run: npm test

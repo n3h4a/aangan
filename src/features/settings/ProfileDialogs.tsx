@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import { Check, ChevronRight } from "lucide-react";
 import { family, helpers } from "../../family";
 import { type Live } from "../../live";
-import { Face, hindiName } from "../../components/ui/Face";
+import { Face } from "../../components/ui/Face";
 import { Modal } from "../../components/ui/Modal";
 import { type Popup } from "../../app/dialogs";
 import { type Translate } from "../../locales";
@@ -38,7 +38,7 @@ export function ProfileDialogs({
     ? home.roster.map((who) => (
         <div key={who} className="member">
           <Face name={who} />
-          <b>{hi ? hindiName(who) : who}</b>
+          <b>{who}</b>
           <small>{available.includes(who) ? L("helper") : L("parent")}</small>
         </div>
       ))

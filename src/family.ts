@@ -149,8 +149,13 @@ export function clock() {
     minute: "2-digit",
   });
 }
-export function pretty(time: string) {
+export function pretty(time: string, hi=false) {
   const [hr, min] = time.split(":");
+  if(hi){
+    const hour=Number(hr);
+    const period=hour<5||hour>=20?"रात":hour<12?"सुबह":hour<16?"दोपहर":"शाम";
+    return period+" "+(hour%12||12)+":"+min;
+  }
   return (+hr % 12 || 12) + ":" + min + (+hr >= 12 ? " PM" : " AM");
 }
 export type Action =
@@ -269,5 +274,5 @@ export function taskTime(t: Task, hi = false) {
           timeZone: "Asia/Kolkata",
         }) + " · "
       : "";
-  return prefix + pretty(t.time);
+  return prefix + pretty(t.time, hi);
 }

@@ -13,10 +13,11 @@ export function Requests({
   parent: boolean;
 }) {
   const { waiting, calls } = plan;
+  if(parent||(!waiting.length&&!calls.length))return null;
   return (
     <>
       {!parent && (
-        <div className="priority">
+        <section className="priority" aria-label="Family requests">
           {waiting.map((t) => (
             <button className="alert" key={t.id} onClick={() => show(t)}>
               <ArrowLeftRight size={18} />
@@ -24,6 +25,14 @@ export function Requests({
               <ChevronRight />
             </button>
           ))}
+          {calls
+            .filter((c) => !c.owner)
+            .map((c) => (
+              <button key={c.id} className="alert" onClick={() => show(c)}>
+                <Phone />
+                {c.requestedBy ?? "Ma"} asked for a call <ChevronRight />
+              </button>
+            ))}
           {calls
             .filter((c) => c.owner)
             .map((c) => (
@@ -38,15 +47,7 @@ export function Requests({
                 <ChevronRight />
               </button>
             ))}
-          {calls
-            .filter((c) => !c.owner)
-            .map((c) => (
-              <button key={c.id} className="alert" onClick={() => show(c)}>
-                <Phone />
-                {c.requestedBy ?? "Ma"} asked for a call <ChevronRight />
-              </button>
-            ))}
-        </div>
+        </section>
       )}
     </>
   );
