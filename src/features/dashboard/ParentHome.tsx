@@ -79,10 +79,10 @@ return (
   </div>
   <fieldset className="parentChoices" aria-label={L("familyHelp")}>
     <button className="okayTile" disabled={offline} onClick={()=>live?live.save("check-ins",{kind:"okay"}):note(L("imDoingWellToday"),true)}><Heart/><span>{L("imOkay")}</span></button>
-    {request?<button className="callTile openCall" onClick={()=>jump("my-call")}><PhoneCall/><span>{L("callOpen")}</span></button>:<button className="callTile" disabled={offline} aria-describedby="call-hint" onClick={call}><Phone/><span>{L("pleaseCallMe")}</span><span id="call-hint" hidden>{L("callMessage")}</span></button>}
+    {request?<button className="callTile openCall" onClick={()=>jump("my-call")}><PhoneCall/><span>{L("callOpen")}</span></button>:<button className="callTile" disabled={offline} aria-describedby="call-hint" onClick={call}><Phone/>{L("pleaseCallMe")}</button>}
     <button disabled={offline} onClick={()=>{writeDraft("");setPopup("note")}}><PenLine/><span>{L("writeANote")}</span></button>
     <button disabled={offline} onClick={()=>setPopup("ask")}><HandHeart/><span>{L("askForAHand")}</span></button>
-  </fieldset>
+  </fieldset><span id="call-hint" hidden>{L("callMessage")}</span>
   <div aria-live="polite" aria-atomic="true">
   {request && (
         <div id="my-call" tabIndex={-1} className="callPost">
@@ -139,7 +139,7 @@ return (
   </div>
   {helpBoard}
   {day.note && <article className="homeNote" aria-live="polite">
-    <small>{home?.okay||day.okay?L("yourCheck"):L("yourLastNote")} · {home?.noteDate && home.noteDate+" · "}{pretty(day.stamp,hi)}{!hi&&" IST"}</small>
+    <small>{home?.okay||day.okay?L("yourCheck"):L("yourLastNote")} · {home?.noteDate && (hi?new Date(home.noteAt!).toLocaleDateString("hi-IN",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kolkata"}):home.noteDate)+" · "}{pretty(day.stamp,hi)}{!hi&&" IST"}</small>
     <p dir="auto">{hi&&day.sampleNote?L("welcomeNote"):hi&&(home?.okay||day.okay)?L("imDoingWellToday"):day.note}</p>
     {day.hearts.length>0&&<b>♥ {day.hearts.map(name).join(", ")} {L("sentLove")}</b>}
   </article>}

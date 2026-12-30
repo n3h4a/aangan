@@ -15,8 +15,6 @@ export function Requests({
   const { waiting, calls } = plan;
   if(parent||(!waiting.length&&!calls.length))return null;
   return (
-    <>
-      {!parent && (
         <section className="priority" aria-label="Family requests">
           {waiting.map((t) => (
             <button className="alert" key={t.id} onClick={() => show(t)}>
@@ -48,7 +46,5 @@ export function Requests({
               </button>
             ))}
         </section>
-      )}
-    </>
   );
 }

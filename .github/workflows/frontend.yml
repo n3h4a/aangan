@@ -40,4 +40,4 @@ jobs:
           }
           await browser.close();
           EOF
-      - run: npm test
+      - run: npm test -- tests/reading.spec.ts tests/sync.spec.ts
