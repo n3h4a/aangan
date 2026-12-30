@@ -12,7 +12,9 @@ const destination = ["home", "plan", "memories", "family", "settings"].includes(
 const callback = params.get("code");
 const callbackError =
   params.has("error") || /^#(error|access_token)=/.test(location.hash);
-const invitation = /^[0-9a-f-]{36}$/.test(location.hash.slice(1))
+let requestedPerson =
+  location.hash.match(/^#request=([0-9a-f-]{36})$/i)?.[1] || "";
+let invitation = /^[0-9a-f-]{36}$/.test(location.hash.slice(1))
   ? location.hash.slice(1)
   : "";
 if (location.hash || callback || callbackError)
@@ -55,6 +57,13 @@ function translateLogin() {
     el("parentDemo").href = "/demo/?start=parent" + (hindi ? "&lang=hi" : "");
     if (!el("courtyard")) el("sample").textContent = accessText("sample");
   }
+  el("begin").textContent = hindi ? "अपना आँगन बनाएँ" : "Start my family space";
+  el("about").textContent = hindi
+    ? "अलग शहर, एक परिवार। फ़ोन का समय तय करें, काम बाँटें और घर की छोटी बातें सँजोएँ।"
+    : "For families living apart. Decide who’ll call home, share the errands and keep little notes together.";
+  el("begin").onclick = () => {
+    changeStep("signup");
+  };
   el("who").textContent = accessText("access");
   el("welcome").textContent = accessText("welcome");
   el("intro").textContent = invitation
@@ -93,7 +102,9 @@ function view(template) {
     label.querySelector("input").required = !label.hidden;
   }
   el("who").textContent = session
-    ? "Signed in as " + session.user
+    ? mode === "supabase"
+      ? "Private family space"
+      : "Signed in as " + session.user
     : "Household access";
   el("logout").hidden = !session;
   el("status").textContent = "";
@@ -115,7 +126,14 @@ function login(start = "login") {
     pendingSession = undefined;
     bindAccount();
     translateLogin();
-    if (invitation || entryRoute || callback || callbackError) showAccess();
+    if (
+      requestedPerson ||
+      invitation ||
+      entryRoute ||
+      callback ||
+      callbackError
+    )
+      showAccess();
     el("reveal").onclick = () => {
       const field = el("secret");
       field.type = field.type === "password" ? "text" : "password";
@@ -125,9 +143,10 @@ function login(start = "login") {
     el("intro").textContent =
       "Sign in to review your invitation. You decide whether to join.";
 }
-async function api(path, method = "GET", data) {
+async function api(path, method = "GET", data, retry) {
   const current = session;
   const headers = { "Content-Type": "application/json" };
+  if (retry) headers["Idempotency-Key"] = retry;
   if (current) headers.Authorization = "Bearer " + current.token;
   const response = await fetch("/api/v1/" + path, {
     method,
@@ -178,16 +197,14 @@ async function homes() {
   const items = await api("households");
   view("homes");
   if (mode === "supabase") securityPanel(items);
-  if (mode === "supabase")
-    el("address").textContent =
-      "Share this account ID with the administrator inviting you. " +
-      session.user;
+  if (mode === "supabase") welcomeHome(items);
   for (const item of items)
     button(line("list", item.name), "Manage", () => house(item.id));
 }
 async function review() {
   const preview = await api("invitations/" + invitation);
   view("review");
+  if (mode === "supabase") familyName(el("consent"));
   el("name").textContent = preview.name;
   el("summary").textContent =
     preview.admin +
@@ -199,6 +216,7 @@ async function review() {
   el("decline").onclick = () =>
     run(async () => {
       await api("invitations/" + invitation + "/decline", "POST", {});
+      invitation = "";
       await homes();
     });
 }
@@ -209,6 +227,8 @@ async function house(id) {
   const nameOf = (id) => home.names?.[id] ?? id;
   const pending = admin ? await api(path + "/invitations") : [];
   view("house");
+  if (mode === "supabase")
+    sessionStorage.setItem("aangan.live", JSON.stringify({ session, id }));
   el("back").onclick = () => run(homes);
   el("dashboard").onclick = () => {
     sessionStorage.setItem("aangan.live", JSON.stringify({ session, id }));
@@ -289,8 +309,14 @@ async function house(id) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target));
     run(async () => {
-      await api(path + "/invitations", "POST", data);
+      const created = await api(path + "/invitations", "POST", data);
+      requestedPerson = "";
       await house(id);
+      const row = el("invite-" + created.id);
+      if (row) {
+        row.scrollIntoView({ block: "center" });
+        row.querySelector("input").focus({ preventScroll: true });
+      }
     });
   };
   for (const invite of pending) {
@@ -298,21 +324,23 @@ async function house(id) {
       "links",
       invite.recipient + " · " + invite.role + " · Pending",
     );
-    const input = document.createElement("input");
-    input.readOnly = true;
-    input.setAttribute("aria-label", "Link for " + invite.recipient);
-    input.value = new URL(invite.link, location.origin).href;
-    input.onclick = () => input.select();
-    row.append(input);
-    button(row, "Copy link", async () => {
-      await navigator.clipboard.writeText(input.value);
-      el("status").textContent = "Link copied.";
-    });
+    row.id = "invite-" + invite.id;
+    shareCard(
+      row,
+      new URL(invite.link, location.origin).href,
+      "Link for " + invite.recipient,
+      "Come join our home on Aangan. Sign in to review the invitation.",
+    );
+    if (invite.expires)
+      row.append(
+        piece("small", "Expires " + new Date(invite.expires).toLocaleString()),
+      );
     button(row, "Revoke", async () => {
       await api(path + "/invitations/" + invite.id, "DELETE");
       await house(id);
     });
   }
+  if (mode === "supabase") firstVisit(home, path, admin, pending);
   const transfer = admin && others.length > 0;
   el("next").hidden = !transfer;
   if (transfer)
@@ -401,6 +429,7 @@ document.addEventListener("submit", (e) => {
         consent: true,
         ...(mode === "supabase" ? { display: values.display } : {}),
       });
+      invitation = "";
       await house(home.id);
     }
   });
@@ -423,10 +452,13 @@ async function start() {
     }
   }
   const live = JSON.parse(sessionStorage.getItem("aangan.live") || "null");
-  if (!invitation && live?.session?.expires > Date.now()) {
+  if (live?.session?.expires > Date.now()) {
     session = live.session;
     schedule();
-    run(homes);
+    run(async () => {
+      await homes();
+      if (invitation) await review();
+    });
   } else {
     login(entryRoute);
     if (mode === "supabase") {

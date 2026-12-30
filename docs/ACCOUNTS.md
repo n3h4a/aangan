@@ -9,8 +9,11 @@ Email registration is enabled with confirmation required. The preview uses the d
 1. Choose **Create account**. Use a password between 10 and 128 characters. If prompted, open the confirmation link on the same device and in the same browser that requested it. If the service pauses registrations the page explains that before asking you to submit.
 2. Choose a household name and a name your family uses for you, such as Aai or Dadu. The optional illustrated suggestions fill the name field. Edit any part of the name before saving.
 3. Pick a view. Parents can check in, ask for help and share notes. Family members can coordinate plans. The founder manages invitations and membership in either view. Each invited person chooses a display name before accepting their role. A household can have several parents.
-4. To join an existing family, give the administrator your account ID from **Your households**. Open the invitation and verify the household and role before accepting. Reopen the original invitation after signing up or recovering your password.
-5. Choose **Manage household → Households → Account and security** for the authenticator app, other devices and account deletion. To remove your account, first leave each household, transfer administration when necessary, then sign in again and type DELETE. If you are the last member, confirming that you want to leave also deletes the household. Shared history remains in other households. Past messages can still contain names.
+4. **Ask to join** lets an existing account share a personal request link. The fragment contains the account ID. Send it privately to someone you trust. It identifies the account and grants no access on its own.
+5. The administrator opens the request link, signs in, chooses **Manage** on the right home, confirms the sender separately and checks the prefilled recipient and role. **Create invitation** makes a second, expiring link for that account. Copy it or use the device share sheet to send it back. Revoke it if plans change. A forwarded link won’t let a different account join.
+6. Open the invitation with the intended account. Check the family and role before accepting or declining. Reopen the original invitation after password recovery. The optional relationship appears as part of the name everyone sees, for example “Riya · Daughter”. Permissions come from the selected view.
+7. A parent can edit and post a note. A helper can plan a call with a time in India and take responsibility for it. Both can skip straight to the dashboard. Planning creates a shared task. It does not dial a phone or send a reminder.
+8. Choose **Manage household → Households → Account and security** for the authenticator app, other devices and account deletion. To remove your account, first leave each household, transfer administration when necessary, then sign in again and type DELETE. If you are the last member, confirming that you want to leave also deletes the household. Shared history remains in other households. Past messages can still contain names.
 
 ## When something goes wrong
 
@@ -20,7 +23,7 @@ Signing out of other devices revokes their renewal rights. Current access tokens
 
 ## What the release checks cover
 
-The [browser test](../supabase/checks/integration.test.ts) uses an isolated Supabase instance and a disposable inbox on GitHub Actions. A new founder waits for confirmation, follows the email link in the same browser, creates a household as a parent and manages the account. A second user follows a recovery link and signs in with the new password.
+The [browser test](../supabase/checks/integration.test.ts) uses an isolated Supabase instance and a disposable inbox on GitHub Actions. A new founder waits for confirmation, follows the email link in the same browser, creates a household as a parent and posts a first note. A second browser requests membership, reviews and accepts the invitation, then plans a call. The founder also manages the account. A second user follows a recovery link and signs in with the new password.
 
 The [live checks](../scripts/check-pages.mjs) read the provider settings and open the forms without sending email. Before inviting families, verify both messages reach an outside test inbox you control and that each link returns to Aangan.
 

@@ -81,6 +81,10 @@ console.log("Pages routing, assets and private API checks passed");
     page.setDefaultTimeout(15000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     if (currentBuild) {
+      await page.goto(origin + "/join/");
+      await page.getByText(/For families living apart/).waitFor();
+      await page.getByRole("button", {name:"Start my family space"}).click();
+      await page.getByRole("heading", { name: "A place for your family" }).waitFor();
       await page.goto(origin + "/signup");
       await page.getByRole("heading", { name: "A place for your family" }).waitFor();
       await page.locator("#existing").click();

@@ -11,6 +11,8 @@
 
 **Starting your own household?** [Create an account](https://aangan-d38.pages.dev/signup) or [recover your password](https://aangan-d38.pages.dev/recover). Choose a name everyone recognises, then start in the parent or family view. Verification and recovery emails are limited to project team addresses during this preview. Other families can explore the demo above. Use fictional household details. [Account and provider guide](docs/ACCOUNTS.md).
 
+**Joining someone you know?** From Your households, choose **Ask to join**. Share the personal link privately with the person running your home. They choose your role and send back an invitation for you to review. Pick the name your family knows, then leave a note or plan a call together. [Follow the steps](docs/ACCOUNTS.md#from-an-email-to-a-household).
+
 When Mumma asks for a call in Jaipur, her children in Delhi and Bengaluru can see who’s taking it. If plans change, the person who agreed stays responsible until another family member accepts.
 
 | At home | When you live away |

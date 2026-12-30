@@ -228,14 +228,55 @@ test(
       ),
     );
     await account.getByLabel("Your name in this household").fill("Aai");
+    await account.getByLabel("Family relationship").selectOption("Mother");
     await account.getByText("🌻 Apna Ghar").click();
     await account.getByLabel("My view").selectOption("parent");
     await account.getByText("Create household").click();
     await account.getByText("Open dashboard").waitFor();
     assert.match(
       await account.locator("#members").innerText(),
-      /Aai · parent · Admin/,
+      /Aai · Mother · parent · Admin/,
     );
+    await account.getByText("Leave a note").click();
+    await account.getByLabel("A note for everyone").fill("Chai is ready");
+    await account.getByText("Share note", { exact: true }).click();
+    await account.getByText("Note saved for your family.").waitFor();
+    const relative = await browser.newPage({
+      viewport: { width: 360, height: 760 },
+    });
+    relative.setDefaultTimeout(8000);
+    await relative.goto(entry);
+    await relative
+      .getByLabel("Email", { exact: true })
+      .fill("riya@aangan.test");
+    await relative.getByLabel("Password", { exact: true }).fill(password);
+    await relative.locator("#enter").click();
+    const requestLink = await relative
+      .getByLabel("My request link")
+      .inputValue();
+    await account.goto(requestLink);
+    await account.getByText("Someone would like to join").waitFor();
+    await account.getByText("Manage", { exact: true }).click();
+    assert.equal(
+      await account.getByLabel("Personal link or account ID").inputValue(),
+      requestLink.split("=")[1],
+    );
+    await account.getByText("Create invitation").click();
+    const familyLink = await account.locator("#links input").inputValue();
+    await relative.goto(familyLink);
+    await relative
+      .getByLabel("Email", { exact: true })
+      .fill("riya@aangan.test");
+    await relative.getByLabel("Password", { exact: true }).fill(password);
+    await relative.locator("#enter").click();
+    await relative.getByLabel("Your name in this household").fill("Riya");
+    await relative.getByRole("checkbox").check();
+    await relative.getByText("Accept invitation").click();
+    await relative.getByText("Plan my first call").click();
+    await relative.getByLabel("Today’s time in India").fill("19:00");
+    await relative.getByText("Add to my plan").click();
+    await relative.getByText("Added to your plan for 19:00 IST.").waitFor();
+    await relative.close();
     await account.locator("#back").click();
     await account.locator("summary").click();
     assert.ok(await account.locator("#closeAccount").isDisabled());
