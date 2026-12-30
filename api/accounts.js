@@ -24,6 +24,7 @@ function paintAccount() {
   const form = el("login");
   const say = (id, key) => (el(id).textContent = accessText(key));
   say("existing", "signIn");
+  el("existing").setAttribute("aria-label",accessText("existingAccount"))
   say("newAccount", "signup");
   say("forgot", "recover");
   say("sms", "phone");
@@ -128,7 +129,7 @@ function schedule() {
   if (!current) return;
   const refresh = async () => {
     if (current !== session) return;
-    if (!current.handle || current.expires <= Date.now()) return login();
+    if (!current.handle) return login();
     try {
       const renewed = await account("renew", { handle: current.handle });
       if (current !== session) return;

@@ -238,11 +238,17 @@ test(
     assert.ok(await account.locator("#closeAccount").isDisabled());
     await account.locator("#otherDevices").click();
     await account.getByText(/Other devices will need/).waitFor();
+    await account.locator("#factorToggle").click()
+    await account.locator("#setupKey").waitFor()
+    assert.ok((await account.locator("#setupKey").innerText()).length>8)
+    await account.locator("#stopSetup").click()
+    await account.waitForFunction(()=>document.querySelector("#factorToggle")?.matches(":not([hidden])"))
     await account.getByText("Manage", { exact: true }).click();
     account.once("dialog", (d) => d.accept("🌻 Apna Ghar"));
     await account.locator("#delete").click();
     await account.getByText("Your households").waitFor();
     await account.locator("#logout").click();
+    await account.getByRole("heading",{name:"Welcome back"}).waitFor()
     await account
       .getByLabel("Email", { exact: true })
       .fill("founder@aangan.test");

@@ -1,5 +1,6 @@
 // The standalone sign-in page runs before React starts. Each pair is English, then Hindi.
 const accessCopy = {
+  existingAccount: ["Existing account", "मौजूदा खाता"],
   jump: ["Sign in", "साइन इन"],
   languageCode: ["en", "hi"],
   languageToggle: ["हिन्दी", "English"],

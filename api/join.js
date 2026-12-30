@@ -105,13 +105,13 @@ function showAccess() {
     ?.focus({ preventScroll: true });
 }
 el("jump").onclick = showAccess;
-function login() {
+function login(start = "login") {
   clearTimeout(expiryTimer);
   sessionStorage.removeItem("aangan.live");
   session = undefined;
   view(mode === "supabase" ? "account" : "signin");
   if (mode === "supabase") {
-    step = ["signup", "recover"].includes(entryRoute) ? entryRoute : "login";
+    step = ["signup", "recover"].includes(start) ? start : "login";
     pendingSession = undefined;
     bindAccount();
     translateLogin();
@@ -428,7 +428,7 @@ async function start() {
     schedule();
     run(homes);
   } else {
-    login();
+    login(entryRoute);
     if (mode === "supabase") {
       options = await account("options").catch(() => ({}));
       if (el("secret")) translateLogin();
