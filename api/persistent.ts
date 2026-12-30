@@ -192,6 +192,34 @@ export function persistentApi(store: Storage) {
       if (n === 4 && del)
         return reply(await write("cancel-call", { item, expected }));
       requireThat(post, 404, "not_found");
+      if (n === 5 && command === "callback") {
+        fields(body, "action", "at", "note");
+        const op = body.action;
+        requireThat(
+          op === "promise" ||
+            op === "confirm" ||
+            op === "change" ||
+            op === "finish",
+          400,
+          "invalid_callback",
+        );
+        if (op === "promise")
+          requireThat(Number.isSafeInteger(body.at), 400, "invalid_time");
+        else requireThat(body.at === undefined, 400, "invalid_time");
+        if (body.note !== undefined)
+          requireThat(op === "finish", 400, "invalid_note");
+        return reply(
+          await call("aangan_callback", {
+            h,
+            item,
+            expected,
+            retry,
+            op,
+            at_ms: body.at ?? null,
+            note: body.note === undefined ? null : text(body.note, 140),
+          }),
+        );
+      }
       const args: Body = {
         home: h,
         item,

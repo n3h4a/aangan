@@ -1,3 +1,4 @@
+import { status as callStatus } from "./features/calls/promise";
 import { taskTime, type Task } from "./family";
 
 export const examples = [
@@ -158,8 +159,10 @@ export function summaryLine(t: Task, hi: boolean) {
           : owner + " still has this. Waiting for " + t.offer.to + "."
         : owner;
   const when =
-    t.call && !t.done
-      ? (hi ? "फ़ोन का अनुरोध" : "Call requested") + " " + taskTime(t, hi)
-      : taskTime(t, hi);
+    t.callbackState && !t.done
+      ? callStatus(t, hi) + " · " + taskTime(t, hi) + " IST"
+      : t.call && !t.done
+        ? (hi ? "फ़ोन का अनुरोध" : "Call requested") + " " + taskTime(t, hi)
+        : taskTime(t, hi);
   return when + " · " + label + " — " + status;
 }

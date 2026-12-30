@@ -1,3 +1,4 @@
+import { status, overdue, type Respond } from "../calls/promise";
 import { type ReactNode } from "react";
 import { ChevronRight, Heart, Phone, PenLine, HandHeart } from "lucide-react";
 import { pretty, taskTime, type Task, type Day } from "../../family";
@@ -17,6 +18,7 @@ export function ParentHome({
   home,
   note,
   call,
+  respond,
   writeDraft,
   setPopup,
   helpBoard,
@@ -33,6 +35,7 @@ export function ParentHome({
   home: Live["home"];
   note: (text: string, okay?: boolean) => void;
   call: () => void;
+  respond: Respond;
   writeDraft: (text: string) => void;
   setPopup: (popup: Popup) => void;
   helpBoard: ReactNode;
@@ -85,7 +88,7 @@ export function ParentHome({
       </button>
       {helpBoard}
       {request && (
-        <p className="callReceipt" aria-live="polite">
+        <div className="callPost" aria-live="polite">
           <Phone size={20} />{" "}
           <span>
             {request.owner
@@ -94,7 +97,44 @@ export function ParentHome({
                 })
               : L("callAwaitingHelper")}
           </span>
-        </p>
+          {request.owner && (
+            <>
+              {request.callbackState && (
+                <span className="promiseTime">{taskTime(request, hi)} IST</span>
+              )}
+              <b>{status(request, hi)}</b>
+              {request.offer && (
+                <p>
+                  {L("pendingOwner", {
+                    owner: request.owner,
+                    recipient: request.offer.to,
+                  })}
+                </p>
+              )}
+              {request.callbackState && request.callbackState !== "change" && (
+                <div className="row">
+                  {!overdue(request) &&
+                    request.callbackState === "proposed" && (
+                      <button
+                        className="primary"
+                        disabled={offline}
+                        onClick={() => respond(request, { action: "confirm" })}
+                      >
+                        {hi ? "हाँ, ठीक है" : "Works for me"}
+                      </button>
+                    )}
+                  <button
+                    className="outline"
+                    disabled={offline}
+                    onClick={() => respond(request, { action: "change" })}
+                  >
+                    {hi ? "दूसरा समय बताएँ" : "Ask for another time"}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       )}
       {day.note && (
         <p>
@@ -123,9 +163,14 @@ export function ParentHome({
       {!tasks.length && <p>{L("noPlansYetToday")}</p>}
       {lists.All.map((t) => (
         <div key={t.id} className="member">
-          <span>{taskTime(t, hi)}</span>
+          <span>
+            {t.call && !t.callbackState ? status(t, hi) : taskTime(t, hi)}
+          </span>
           <b>
             {displayTask(t)}
+            {t.completionNote && (
+              <small className="afterCall">{t.completionNote}</small>
+            )}
             {t.offer && t.owner && (
               <small className="underway">
                 {L("pendingOwner", {

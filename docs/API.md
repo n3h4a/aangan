@@ -196,3 +196,18 @@ The [dashboard API](../api/persistent.ts) uses the [storage adapter](../api/stor
 ## Hosted accounts
 
 See [account setup](ACCOUNTS.md). The household portal uses same-origin JSON POST requests under `/api/v1/account/`. Public actions are options, signup, login, recover, google, exchange, phone and sms. The session endpoints are renew, logout and others. Authenticated actions include password, security, enroll, verify and remove-factor. The dashboard also understands older short-lived sessions. A signed-in POST to `/api/v1/close-account` requires explicit confirmation and a recent session with no active household membership. Only disposable fixtures exercise deletion in CI.
+
+## Callback times
+
+The shared dashboard uses `POST /api/v1/households/{h}/tasks/{id}/callback` on an open call request. Include the quoted current version in `If-Match` and a new `Idempotency-Key` for each action. Repeat the exact body, key and version on a network retry. A successful write returns the new version. Refresh the snapshot before the next action.
+
+| Action | Who can do it | Result |
+| --- | --- | --- |
+| `promise` with `at` in epoch milliseconds | A helper on an unassigned call or its current owner | Sets the owner and a future minute within 24 hours. Moving the time cancels a pending transfer and asks the parent again. |
+| `confirm` | The requesting parent | Confirms the proposed time while it is still in the future. |
+| `change` | The requesting parent | Asks for another time. The owner remains responsible. |
+| `finish` with an optional `note` of up to 140 characters | The current owner | Closes the call and any open handoff. The note is shared with the household. |
+
+A request with no `callbackState` has no promised time. After a promise, `scheduledAt` is the callback instant. The UI uses India time and shows the date for another day. A missed time remains visible until someone acts. Handoffs expire after an hour and preserve the original owner until accepted. Accepting keeps the time. Two open items for one person in the same household cannot start in the same minute if either is a promised call. This check does not infer durations or inspect private calendars.
+
+Completion notes appear in the family plan on the India date of completion and remain in the household export. They are omitted from the group message summary. Use fictional information during the preview.

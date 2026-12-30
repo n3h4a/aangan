@@ -157,7 +157,10 @@ export function Composer({
           </button>
         </div>
       )}
-      <button className="primary">
+      <button
+        className="primary"
+        disabled={!!clash && clash.owner === owner && !!clash.callbackState}
+      >
         {together ? "Add to today’s plan" : "Save task"}
       </button>
     </form>

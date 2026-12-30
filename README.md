@@ -13,7 +13,15 @@
 
 **Joining someone you know?** From Your households, choose **Ask to join**. Share the personal link privately with the person running your home. They choose your role and send back an invitation for you to review. Pick the name your family knows, then leave a note or plan a call together. [Follow the steps](docs/ACCOUNTS.md#from-an-email-to-a-household).
 
-When Mumma asks for a call in Jaipur, her children in Delhi and Bengaluru can see who’s taking it. If plans change, the person who agreed stays responsible until another family member accepts.
+### “Mumma, I’ll call after chai.”
+
+1. [Start as Ma](https://aangan-d38.pages.dev/demo/?start=parent) and choose **Please call me**. Switch profiles on the same device to play Anaya.
+2. Open **Ma asked for a call**. Pick 15, 30 or 60 minutes or choose a time in India within the next 24 hours. Aangan checks for another plan at that minute.
+3. Switch back to Ma. Choose **Works for me** or **Ask for another time**. The family sees who promised to call, when and whether the time works.
+4. Running late? Open the call as Anaya and reschedule, or ask Kabir to take over. Until he accepts, it’s still Anaya’s call. If the time passes, the family can see it needs attention.
+5. After the conversation, choose **We spoke**. Leave a short note for the household if you like. Aangan doesn’t dial, record or listen to calls.
+
+[How callback times and handoffs work](docs/API.md#callback-times)
 
 | At home | When you live away |
 | --- | --- |

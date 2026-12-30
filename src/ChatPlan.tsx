@@ -111,6 +111,8 @@ export function FamilyUpdate({
       t.title,
       t.owner,
       t.time,
+      t.scheduledAt,
+      t.callbackState,
       t.done,
       t.offer?.to,
     ]);

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { overdue, status, collision, ist } from "../src/features/calls/promise";
 import { change, initial, expire } from "../src/family";
 const switchTo = async (page: Page, name: string) => {
   const label = /Switch demo profile|डेमो प्रोफ़ाइल बदलें/;
@@ -210,4 +211,84 @@ test("family profiles link to the right plan and journal filters work", async ({
   await page.getByRole("button", { name: "Journal", exact: true }).click();
   await page.getByText("Notes & love").click();
   await expect(page.locator(".events li")).toHaveCount(1);
+});
+
+test("family agrees a callback, transfers it and leaves a closing note", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.clock.setFixedTime(new Date("2026-12-30T05:15:00Z"));
+  await page.goto("/");
+  await switchTo(page, "Ma");
+  await page.getByText("Please call me", { exact: true }).click();
+  await switchTo(page, "Anaya");
+  await page.getByRole("button", { name: "Ma asked for a call" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText(/already have/)).toBeVisible();
+  await expect(dialog.getByText("I’ll do it")).toBeDisabled();
+  await dialog.getByText("30 min", { exact: true }).click();
+  await expect(dialog.getByText(/11:15 AM IST/)).toBeVisible();
+  await dialog.getByText("I’ll do it").click();
+  await switchTo(page, "Ma");
+  await page.getByText("Ask for another time").click();
+  await switchTo(page, "Anaya");
+  await page
+    .locator(".priority button")
+    .filter({ hasText: "New time requested" })
+    .click();
+  await dialog.getByText("Reschedule").click();
+  await dialog.getByText("1 hour", { exact: true }).click();
+  await dialog.getByText("Send new time").click();
+  await switchTo(page, "Ma");
+  await page.getByText("Works for me").click();
+  await expect(page.locator(".callPost")).toContainText("11:45 AM IST");
+  await switchTo(page, "Anaya");
+  await page
+    .locator(".priority button")
+    .filter({ hasText: "Time agreed" })
+    .click();
+  await dialog.getByText("Hand off", { exact: true }).click();
+  await dialog.getByText("Ask Kabir", { exact: true }).click();
+  await switchTo(page, "Kabir");
+  await page
+    .locator(".priority button")
+    .filter({ hasText: "Time agreed" })
+    .click();
+  await dialog.getByText("Accept", { exact: true }).click();
+  await page
+    .locator(".priority button")
+    .filter({ hasText: "Time agreed" })
+    .click();
+  await dialog.getByText("We spoke").click();
+  await dialog.locator("textarea").fill("Ma wants to try the new chai shop.");
+  await dialog.getByText("Finish call").click();
+  await switchTo(page, "Ma");
+  await expect(
+    page.getByText("Ma wants to try the new chai shop."),
+  ).toBeVisible();
+  await expect(page.getByText("Please call me", { exact: true })).toBeVisible();
+});
+
+test("a missed callback keeps its owner and the slot respects midnight in India", () => {
+  const at = Date.parse("2026-12-31T18:35:00Z");
+  const task = {
+    id: "call",
+    owner: "Riya",
+    time: ist(at),
+    call: true,
+    callbackState: "confirmed" as const,
+    title: "Call Ma",
+    scheduledAt: new Date(at).toISOString(),
+  };
+  expect(task.time).toBe("00:05");
+  expect(overdue(task, at - 1)).toBe(false);
+  expect(overdue(task, at)).toBe(true);
+  expect(task.owner).toBe("Riya");
+  expect(overdue({ ...task, done: true }, at)).toBe(false);
+  expect(status({ ...task, callbackState: "change" })).toBe(
+    "New time requested",
+  );
+  expect(collision([task], "other", "Riya", at)).toEqual(task);
+  expect(collision([task], "other", "Riya", at - 86400000)).toBeUndefined();
+  expect(collision([task], "other", "Kabir", at)).toBeUndefined();
 });

@@ -135,6 +135,8 @@ test(
         method = "GET",
         body?: object,
         status = 200,
+        version?: number,
+        retry = crypto.randomUUID(),
       ) => {
         const r = await handle(
           new Request("http://localhost/api/v1/" + path, {
@@ -142,7 +144,8 @@ test(
             headers: {
               authorization: "Bearer " + token,
               "content-type": "application/json",
-              "idempotency-key": crypto.randomUUID(),
+              "idempotency-key": retry,
+              ...(version ? { "if-match": '"' + version + '"' } : {}),
             },
             body: JSON.stringify(body),
           }),
@@ -185,6 +188,60 @@ test(
       201,
     );
     assert.equal((await admin.request(second)).checkIns[0].note, "Morning");
+    const requestCall = await helper.request(
+      second + "/check-ins",
+      "POST",
+      { kind: "call" },
+      201,
+    );
+    const target = second + "/tasks/" + requestCall.taskId + "/callback";
+    const at = Math.floor(Date.now() / 60000) * 60000 + 15 * 60000;
+    const retry = crypto.randomUUID();
+    const propose = { action: "promise", at };
+    await helper.request(target, "POST", propose, 403, 1);
+    await admin.request(
+      target,
+      "POST",
+      { ...propose, at: at - 3600000 },
+      400,
+      1,
+    );
+    const booked = await admin.request(target, "POST", propose, 200, 1, retry);
+    assert.deepEqual(
+      await admin.request(target, "POST", propose, 200, 1, retry),
+      booked,
+    );
+    await admin.request(target, "POST", { action: "confirm" }, 403, 2);
+    await helper.request(target, "POST", { action: "confirm" }, 412, 1);
+    await helper.request(target, "POST", { action: "confirm" }, 200, 2);
+    await helper.request(target, "POST", { action: "change" }, 200, 3);
+    await admin.request(target, "POST", { ...propose, at: at + 60000 }, 200, 4);
+    const moved = (await helper.request(second)).tasks[0];
+    assert.equal(Date.parse(moved.scheduledAt), at + 60000);
+    assert.equal(moved.callbackState, "proposed");
+    if (
+      new Date(at + 60000 + 19800000).getUTCDate() ===
+      new Date(Date.now() + 19800000).getUTCDate()
+    ) {
+      const busy = await admin.request(
+        second + "/tasks",
+        "POST",
+        { title: "Tea", owner: moved.owner, time: moved.time },
+        409,
+      );
+      assert.equal(busy.error, "slot_taken");
+    }
+    await helper.request(target, "POST", { action: "finish" }, 403, 5);
+    await admin.request(
+      target,
+      "POST",
+      { action: "finish", note: "Chai tomorrow" },
+      200,
+      5,
+    );
+    const ended = (await helper.request(second)).tasks[0];
+    assert.equal(ended.completionNote, "Chai tomorrow");
+    assert.ok(ended.done);
     await admin.request(second + "/delete", "POST", { confirm: extra.name });
     await helper.request("session", "DELETE");
     await admin.request("session", "DELETE");

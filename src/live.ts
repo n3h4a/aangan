@@ -133,7 +133,13 @@ export function useLive() {
   const [stamp, setStamp] = useState("");
   const [down, setDown] = useState(!navigator.onLine);
   const [busy, setBusy] = useState(false);
-  type Notice = "planChanged" | "saveFailed" | "unconfirmed" | "";
+  type Notice =
+    | "slotTaken"
+    | "timePassed"
+    | "planChanged"
+    | "saveFailed"
+    | "unconfirmed"
+    | "";
   const [notice, setNotice] = useState<Notice>("");
   const running = useRef(false);
   const read = useRef<AbortController | null>(null);
@@ -266,11 +272,18 @@ export function useLive() {
       }
       if (res.status >= 500) throw Error();
       retry.current = null;
-      if (!res.ok)
+      if (!res.ok) {
+        const code = (await res.json().catch(() => ({}))).error;
         setNotice(
-          [409, 412, 404].includes(res.status) ? "planChanged" : "saveFailed",
+          code === "slot_taken"
+            ? "slotTaken"
+            : code === "invalid_time"
+              ? "timePassed"
+              : [409, 412, 404].includes(res.status)
+                ? "planChanged"
+                : "saveFailed",
         );
-      else setNotice("");
+      } else setNotice("");
       return res.ok;
     } catch {
       if (!credentials) return;
