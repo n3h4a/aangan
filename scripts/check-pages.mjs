@@ -206,6 +206,18 @@ console.log("Pages routing, assets and private API checks passed");
       await guest.getByRole("button", { name: "Works for me" }).click();
       await guest.getByRole("button", { name: "हिन्दी" }).click();
       await guest.locator(".callPost").getByText("समय पक्का है").waitFor();
+      await guest.goto(origin + "/demo/?start=family#/notifications");
+      const inbox = guest.getByRole("dialog");
+      await inbox.getByText("Device reminders").click();
+      await inbox.getByText(/won’t ask for permission/).waitFor();
+      await inbox.getByLabel("My tasks and calls").selectOption("15");
+      await inbox.getByLabel("Until", { exact: true }).fill("22:00");
+      await inbox.getByText(/No quiet hours/).waitFor();
+      assert.ok(await inbox.evaluate(d => d.scrollWidth <= d.clientWidth + 1), "Reminder preferences fit a narrow screen");
+      await guest.goto(origin + "/demo/?start=parent&lang=hi#/notifications");
+      await guest.getByText("इस फ़ोन पर याद दिलाएँ").click();
+      await guest.getByText("शांत समय", { exact: true }).waitFor();
+      console.log("Device alert settings verified in English and Hindi at 320px");
       await guest.close();
       console.log("Callback promise and Hindi agreement verified at 320px");
     }
