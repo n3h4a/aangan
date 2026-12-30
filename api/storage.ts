@@ -7,6 +7,7 @@ import { Problem, requireThat, type Body } from "./contract.ts";
 
 export type Rpc = (name: string, args: Body) => Promise<any>;
 export type Storage = {
+  account?: (request: Request) => Promise<Response>;
   mode: "local" | "supabase";
   login: (
     body: Body,

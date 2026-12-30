@@ -1,3 +1,4 @@
+import { accounts, needsFactor } from "./accounts.ts";
 import { fields, Problem, requireThat, type Body } from "./contract.ts";
 import type { Storage } from "./storage.ts";
 
@@ -33,6 +34,7 @@ export function supabase(url: string, key: string): Storage {
   };
   return {
     mode: "supabase",
+    account: accounts(url, key),
     recipient: (value) => {
       requireThat(
         typeof value === "string" && /^[a-f0-9-]{36}$/i.test(value),
@@ -67,6 +69,7 @@ export function supabase(url: string, key: string): Storage {
       requireThat(token, 401, "identity_required");
       const user = await request("/auth/v1/user", token);
       requireThat(user?.id, 401, "invalid_session");
+      requireThat(!needsFactor(user, token), 403, "factorRequired");
       return {
         user: user.id,
         call: (name, args) => request("/rest/v1/rpc/" + name, token, args),

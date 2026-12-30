@@ -7,6 +7,7 @@ for (const [source, target] of [
   ["api/join.html", "index.html"],
   ["api/join.css", "style.css"],
   ["src/locales/access.js", "access.js"],
+  ["api/accounts.js", "accounts.js"],
   ["api/join.js", "app.js"],
   ["art/play.js", "play.js"],
   ["public/window.svg", "window.svg"],
@@ -32,6 +33,7 @@ const routes = [
   "/ " + landing + " 302",
   "/login /join/?access=login 302",
   "/signup /join/?access=signup 302",
+  "/recover /join/?access=recover 302",
   "/invite/:id /join/#:id 302",
   ...["home", "plan", "memories", "family", "settings"].map(
     (name) => "/" + name + " /app/#/" + name + " 302",
