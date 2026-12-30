@@ -317,9 +317,7 @@ export function App({ live }: { live?: Live }) {
           </section>
         )}
         {blocked}
-        {warn && (
-          <p role="alert">{L("storageWarning")}</p>
-        )}
+        {warn && <p role="alert">{L("storageWarning")}</p>}
         <Boundary key={tab}>
           <Suspense fallback={<Loading />}>
             {(tab === "Home" || tab === "Plan") && (

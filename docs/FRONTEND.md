@@ -21,8 +21,10 @@ A parent asking for a call and a sibling accepting a handoff share the same task
 | Focus, member portraits, status, error recovery and common layout | [components](../src/components) |
 | Dialog drafts and delayed save acknowledgements | [useDialogs](../src/hooks/useDialogs.ts) |
 | Task and note form validation | [forms](../src/lib/forms.ts) |
-| English and Hindi interface copy | [locales](../src/locales) |
+| English and Hindi interface copy | [locales](../src/locales) and the [language provider](../src/app/providers.tsx) |
 | Asset packaging and installed shell | [Vite build](../vite.config.ts), [Pages build](../scripts/pages.mjs), [worker](../worker.js) |
+
+Use the language provider for common controls and loading or error messages. Translate a saved error code when rendering it so the message follows a language change. Keep the shared installation guide separate from the fictional demo’s offline storage guidance.
 
 Keep editorial material such as daily questions in the [memory collection](../src/memories.ts). Keep request phrases stable because existing household notes use these phrases. The standalone access page loads its own bilingual copy before the React app opens. The app catalogs use named values, so languages can put names in a different order.
 
