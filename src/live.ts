@@ -153,6 +153,7 @@ export function useLive() {
     credentials = null;
     setHome(undefined);
     const route = location.hash.slice(2);
+    if(route==="notifications") sessionStorage.setItem("aangan.openInbox","1");
     location.replace(
       location.hash.startsWith("#/") &&
         ["home", "plan", "family", "memories", "settings"].includes(route)
@@ -160,6 +161,15 @@ export function useLive() {
         : "/join/",
     );
   }
+  async function alerts(data:object){
+    const before=credentials;
+    if(!before||!navigator.onLine)throw Error("offline");
+    const res=await fetch(base+"/alerts",{method:"POST",headers:{...auth(),"Content-Type":"application/json"},
+      signal:AbortSignal.timeout(8000),body:JSON.stringify(data)});
+    if(!res.ok||before!==credentials)throw Error("unavailable");
+    return res.json();
+  }
+  const changes=useRef<BroadcastChannel|null>(null);
   const renewing = useRef(false);
   async function renew() {
     if (
@@ -283,7 +293,7 @@ export function useLive() {
                 ? "planChanged"
                 : "saveFailed",
         );
-      } else setNotice("");
+      } else {setNotice("");changes.current?.postMessage("refresh");}
       return res.ok;
     } catch {
       if (!credentials) return;
@@ -311,6 +321,7 @@ export function useLive() {
   useEffect(() => {
     if (!connected || signedOut) return;
     if (!credentials) {
+      if(!navigator.onLine){ setDown(true); window.addEventListener("online",exit,{once:true});return ()=>window.removeEventListener("online",exit); }
       exit();
       return;
     }
@@ -333,7 +344,22 @@ export function useLive() {
       if (retry.current) void commit(retry.current);
       else void sync();
     };
-    const tick = setInterval(refresh, 2000);
+    let channel:BroadcastChannel|undefined;
+    try {
+      channel=new BroadcastChannel("aangan-household");
+      channel.onmessage=()=>{if(!document.hidden)refresh()};
+      changes.current=channel;
+    } catch { /* Polling also works when storage is restricted. */ }
+    let lastBackground=0;
+    const tick=setInterval(()=>{
+      if(document.hidden&&!retry.current){
+        if(Date.now()-lastBackground<20000)return;
+        lastBackground=Date.now();
+      }
+      refresh();
+    },2000);
+    const visible=()=>{if(!document.hidden)refresh()};
+    document.addEventListener("visibilitychange",visible);
     const restore = (e: PageTransitionEvent) => {
       if (e.persisted) location.reload();
     };
@@ -346,6 +372,9 @@ export function useLive() {
       stopRead();
       clearTimeout(expiry);
       clearInterval(tick);
+      channel?.close();
+      changes.current=null;
+      document.removeEventListener("visibilitychange",visible);
       window.removeEventListener("pageshow", restore);
       window.removeEventListener("online", refresh);
       window.removeEventListener("offline", refresh);
@@ -355,6 +384,13 @@ export function useLive() {
   async function signOut() {
     // Hide the plan before waiting for a device that may be offline.
     const handle = credentials?.session.handle;
+    const stopAlerts=async()=>{
+      const reg=await navigator.serviceWorker?.getRegistration("./");
+      const sub=await reg?.pushManager?.getSubscription();
+      if(!sub)return;
+      await sub.unsubscribe();
+      if(navigator.onLine)await fetch(base+"/alerts",{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({op:"disable",endpoint:sub.endpoint}),signal:AbortSignal.timeout(3500)});
+    };
     const headers = auth();
     sessionStorage.removeItem("aangan.live");
     credentials = null;
@@ -362,6 +398,7 @@ export function useLive() {
     retry.current = null;
     setHome(undefined);
     setSignedOut(true);
+    await stopAlerts().catch(()=>{});
     if (!navigator.onLine) return;
     try {
       await fetch(handle ? "/api/v1/account/logout" : "/api/v1/session", {
@@ -382,6 +419,8 @@ export function useLive() {
     busy,
     notice,
     save,
+    alerts,
+    pending:!!retry.current,
     signOut,
     signedOut,
     sync,

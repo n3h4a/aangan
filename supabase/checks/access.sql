@@ -11,7 +11,14 @@ begin
   perform set_config('fixture.call', (select id::text from aangan.tasks where title = 'Call Ma'), true);
   perform set_config('fixture.offer', (select id::text from aangan.transfers where status = 'pending'), true);
   if (select count(*) from pg_class where relnamespace = 'aangan'::regnamespace
-      and relkind = 'r' and relrowsecurity) <> 10 then raise exception 'RLS missing'; end if;
+      and relkind = 'r' and relrowsecurity) <> 12 or exists(select 1 from pg_class
+      where relnamespace='aangan'::regnamespace and relkind='r' and not relrowsecurity)
+    then raise exception 'RLS missing'; end if;
+  if has_table_privilege('authenticated','aangan.devices','select')
+     or has_table_privilege('authenticated','aangan.push_config','select')
+     or has_function_privilege('anon','public.aangan_alert_settings(uuid,text,jsonb)','execute')
+     or has_function_privilege('authenticated','aangan.due_devices(timestamptz)','execute')
+    then raise exception 'Device data exposed'; end if;
 end $$;
 
 set local role anon;

@@ -2,12 +2,16 @@
   "id": "./",
   "name": "Aangan · Family care",
   "short_name": "Aangan",
-  "description": "A shared daily plan, notes and handoffs for a demo family.",
+  "description": "Family calls, notes and plans in one place.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#fffcf6",
   "background_color": "#fffcf6",
+  "shortcuts": [
+    { "name": "Family updates", "url": "./#/notifications" },
+    { "name": "Family plan", "url": "./#/plan" }
+  ],
   "icons": [
     {
       "src": "./icon-192.png",

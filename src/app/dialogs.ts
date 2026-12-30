@@ -21,6 +21,7 @@ export function initialPopup(
   hash: string,
 ): Popup {
   if (hash === "#/settings") return "profile";
+  if(hash==="#/notifications")return "notifications";
   if (shared) return null;
   if (hash === "#chai") return "together";
   if (hash === "#letters") return "letters";

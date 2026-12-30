@@ -64,3 +64,27 @@ self.addEventListener("fetch", (event) => {
     })(),
   );
 });
+
+// Only the installed shared scope can receive a server reminder. Payloads
+// never supply URLs, titles or names. Scan this scope's windows only.
+if (base.endsWith("/app/")) {
+  self.addEventListener("push", event => {
+    event.waitUntil(self.registration.showNotification("Aangan", {
+      body: "A moment for home · घर की खबर देखें",
+      tag: "aangan-home",
+      icon: new URL("icon-192.png", base).href,
+      badge: new URL("sun.svg", base).href,
+    }));
+  });
+  self.addEventListener("notificationclick", event => {
+    event.notification.close();
+    event.waitUntil((async () => {
+      const windows = await self.clients.matchAll({ type: "window" });
+      const existing = windows.find(client => client.url.startsWith(base));
+      if (existing) {
+        await existing.focus();
+        existing.postMessage("aangan-open-inbox");
+      } else await self.clients.openWindow(base + "#/notifications");
+    })());
+  });
+}
