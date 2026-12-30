@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Download, Share, Smartphone, Monitor, WifiOff } from "lucide-react";
 
+import type { Translate } from "./locales";
+
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -80,7 +82,6 @@ export function useInstallation() {
   };
 }
 
-type Translate = (en: string, hi: string) => string;
 export function OfflineNotice({
   L,
   shared,
@@ -91,15 +92,7 @@ export function OfflineNotice({
   return (
     <div role="status" className="offline">
       <WifiOff size={20} />
-      {shared
-        ? L(
-            "Offline · View only. Keep this tab open to reconnect.",
-            "कनेक्शन टूट गया है। आप सिर्फ़ देख सकते हैं। फिर से जुड़ने के लिए यह टैब खुला रखें।",
-          )
-        : L(
-            "Offline · View only. Reconnect to make changes. Nothing will be sent.",
-            "इंटरनेट बंद है। आप सिर्फ़ देख सकते हैं। बदलाव के लिए फिर से जुड़ें। कोई संदेश नहीं भेजा जाएगा।",
-          )}
+      {shared ? L("sharedOffline") : L("demoOffline")}
     </div>
   );
 }
@@ -118,16 +111,11 @@ export function InstallGuide({
         <img src="./icon-192.png" alt="" width="72" height="72" />
         <div>
           <h3>Aangan</h3>
-          <small>{L("Family care · Demo", "परिवार की देखभाल · डेमो")}</small>
+          <small>{shared ? L("sharedCare") : L("familyCareDemo")}</small>
         </div>
       </div>
       {app.running ? (
-        <p>
-          {L(
-            "Aangan is installed. Open it from your app list.",
-            "आँगन इंस्टॉल हो गया है। ऐप सूची से खोलें।",
-          )}
-        </p>
+        <p>{L("installedHint")}</p>
       ) : (
         <>
           {app.install && (
@@ -137,7 +125,7 @@ export function InstallGuide({
               onClick={app.install}
             >
               <Download size={18} />
-              {L("Install now", "अभी इंस्टॉल करें")}
+              {L("installNow")}
             </button>
           )}
           <ul className="guide">
@@ -146,10 +134,7 @@ export function InstallGuide({
               <div>
                 <b>Android · Chrome</b>
                 <br />
-                {L(
-                  "Open ⋮ and choose Add to Home screen or Install app. Confirm Install.",
-                  "⋮ खोलें और होम स्क्रीन पर जोड़ें या ऐप इंस्टॉल करें चुनें। फिर इंस्टॉल करें।",
-                )}
+                {L("androidInstall")}
               </div>
             </li>
             <li>
@@ -157,10 +142,7 @@ export function InstallGuide({
               <div>
                 <b>iPhone · Safari</b>
                 <br />
-                {L(
-                  "Tap Share, then Add to Home Screen. Enable Open as Web App if shown, then tap Add.",
-                  "शेयर दबाएँ, फिर होम स्क्रीन पर जोड़ें चुनें। वेब ऐप के रूप में खोलें दिखे तो चालू करें और जोड़ें दबाएँ।",
-                )}
+                {L("iosInstall")}
               </div>
             </li>
             <li>
@@ -168,39 +150,22 @@ export function InstallGuide({
               <div>
                 <b>Chrome · Edge</b>
                 <br />
-                {L(
-                  "Use the install icon in the address bar or the Apps option in the browser menu.",
-                  "पता बार के इंस्टॉल चिह्न या ब्राउज़र मेन्यू के ऐप्स विकल्प का इस्तेमाल करें।",
-                )}
+                {L("desktopInstall")}
               </div>
             </li>
           </ul>
         </>
       )}
       {shared ? (
-        <small>
-          {L(
-            "Reopening the shared plan requires a connection to the local server. You may need to sign in again.",
-            "साझा योजना फिर से खोलने के लिए स्थानीय सर्वर से जुड़ें। आपको फिर से साइन इन करना पड़ सकता है।",
-          )}
-        </small>
+        <small>{L("sharedReconnect")}</small>
       ) : (
         <small>
           {app.status === "ready"
-            ? L("Ready for offline reading.", "ऑफ़लाइन पढ़ने के लिए तैयार।")
+            ? L("readyForOfflineReading")
             : app.status === "failed"
-              ? L(
-                  "Offline setup failed. Reconnect and reload.",
-                  "ऑफ़लाइन सेटअप विफल हुआ। इंटरनेट से जुड़कर फिर खोलें।",
-                )
-              : L(
-                  "Preparing offline access…",
-                  "ऑफ़लाइन सुविधा तैयार हो रही है…",
-                )}{" "}
-          {L(
-            "Demo data stays on this device. An installed app may start with a separate copy.",
-            "डेमो इसी डिवाइस पर रहता है। ऐप में अलग कॉपी खुल सकती है।",
-          )}
+              ? L("offlineSetupFailedReconnectAndReload")
+              : L("preparingOfflineAccess")}{" "}
+          {L("demoDataStaysOnThisDevice")}
         </small>
       )}
     </>

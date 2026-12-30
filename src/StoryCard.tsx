@@ -1,3 +1,4 @@
+import { translator } from "./locales";
 import { Cups, ChaiTurns } from "./ChaiTurns";
 import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, RotateCcw, ChevronDown } from "lucide-react";
@@ -37,6 +38,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
   const [step, turn] = useState(0);
   const [extra, skip] = useState(0);
   const [translate, toggle] = useState(false);
+  const L = translator(hi);
   const lang = hi || translate ? 1 : 0;
   const pool =
     filter === -1 ? daily : daily.filter((item) => item.group === filter);
@@ -53,7 +55,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
       ? skip((extra + 1) % deeper.cards.length)
       : turn((step + 1) % pool.length);
   const begin = () => {
-    const starter = deep ? "" : hi ? "मुझे याद है, " : "I remember ";
+    const starter = deep ? "" : L("iRemember");
     const title = deep
       ? "Make time to talk"
       : "Share stories · " + topic.label[0];
@@ -64,7 +66,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
       <section
         id="memories"
         className={"conversation tone" + (deep ? 1 : item.group % 3)}
-        aria-label={hi ? "बारी-बारी से" : "Take turns"}
+        aria-label={L("takeTurns")}
       >
         <ChaiTurns
           question={question}
@@ -78,16 +80,12 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
     <section
       id="memories"
       className={"conversation tone" + (deep ? 1 : item.group % 3)}
-      aria-label={hi ? "यादों की बातें" : "Conversation starters"}
+      aria-label={L("conversationStarters")}
     >
       <div className="row spread">
         <span className="kicker">
           <BookOpen size={17} />
-          {hi
-            ? "यादों की बातें"
-            : parent
-              ? "Share a memory"
-              : "For your next call"}
+          {parent ? L("shareMemory") : "For your next call"}
         </span>
         {!parent && (
           <button
@@ -103,25 +101,23 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
       </div>
       <div className="memoryPicker">
         {deep ? (
-          <strong>{hi ? "मन की बात" : "A deeper question"}</strong>
+          <strong>{L("aDeeperQuestion")}</strong>
         ) : (
           <label>
             <span>
-              {today ? (hi ? "आज · " : "Today · ") : ""}
+              {today ? L("today") : ""}
               {topic.label[hi ? 1 : 0]}
             </span>
             <ChevronDown size={16} />
             <select
-              aria-label={hi ? "विषय चुनें" : "Choose a topic"}
+              aria-label={L("chooseATopic")}
               value={filter}
               onChange={(e) => {
                 setFilter(Number(e.target.value));
                 turn(0);
               }}
             >
-              <option value={-1}>
-                {hi ? "आज का सवाल" : "Today’s question"}
-              </option>
+              <option value={-1}>{L("todaysQuestion")}</option>
               {topics.map((t, i) => (
                 <option key={i} value={i}>
                   {t.label[hi ? 1 : 0]}
@@ -130,12 +126,9 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
             </select>
           </label>
         )}
-        <button
-          aria-label={hi ? "अगला सवाल" : "Another question"}
-          onClick={next}
-        >
+        <button aria-label={L("anotherQuestion")} onClick={next}>
           <RotateCcw size={16} />
-          {hi ? "बदलें" : "Skip"}
+          {L("skip")}
         </button>
       </div>
       <p aria-live="polite" lang={lang ? "hi" : "en"}>
@@ -143,31 +136,23 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
       </p>
       {deep && (
         <div className="gentle">
-          {hi
-            ? "जवाब देना ज़रूरी नहीं है। मन हो तभी बात करें।"
-            : parent
-              ? "You can keep this one to yourself. There’s no need to answer."
-              : "Ask first, “Is now a good time?” It’s okay to just listen."}
+          {parent
+            ? L("gentlePrompt")
+            : "Ask first, “Is now a good time?” It’s okay to just listen."}
         </div>
       )}
       <div className="memoryActions">
         <button disabled={offline} onClick={begin}>
-          {hi ? "जवाब लिखें" : parent ? "Tell this story" : "Plan a chat"}
+          {parent ? L("tellStory") : "Plan a chat"}
           <ArrowRight size={17} />
         </button>
         <button onClick={() => setDeep(!deep)}>
-          {deep
-            ? hi
-              ? "हल्की बातें"
-              : "Back to memories"
-            : hi
-              ? "मन की बात"
-              : "Go deeper"}
+          {deep ? L("backToMemories") : L("goDeeper")}
         </button>
       </div>
       <button className="takeTurns" onClick={() => play(true)}>
         <Cups />
-        {hi ? "बारी-बारी से खेलें" : "Take turns over chai"}
+        {L("takeTurnsOverChai")}
         <ArrowRight size={16} />
       </button>
       {!today && !deep && (
@@ -178,7 +163,7 @@ function Deck({ hi, parent, offline, choose, day }: Props & { day: number }) {
             turn(0);
           }}
         >
-          {hi ? "आज का सवाल" : "Today’s question"}
+          {L("todaysQuestion")}
         </button>
       )}
     </section>

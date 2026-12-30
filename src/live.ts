@@ -133,7 +133,8 @@ export function useLive() {
   const [stamp, setStamp] = useState("");
   const [down, setDown] = useState(!navigator.onLine);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  type Notice = "planChanged" | "saveFailed" | "unconfirmed" | "";
+  const [notice, setNotice] = useState<Notice>("");
   const running = useRef(false);
   const read = useRef<AbortController | null>(null);
   const retry = useRef<Write | null>(null);
@@ -142,7 +143,13 @@ export function useLive() {
   function exit() {
     sessionStorage.removeItem("aangan.live");
     setHome(undefined);
-    location.replace("/join/");
+    const route = location.hash.slice(2);
+    location.replace(
+      location.hash.startsWith("#/") &&
+        ["home", "plan", "family", "memories", "settings"].includes(route)
+        ? "/join/?access=login&view=" + route
+        : "/join/",
+    );
   }
   async function sync() {
     if (!credentials || running.current || read.current || !navigator.onLine)
@@ -206,9 +213,7 @@ export function useLive() {
       retry.current = null;
       if (!res.ok)
         setNotice(
-          [409, 412, 404].includes(res.status)
-            ? "The plan changed. Review the latest update before trying again."
-            : "Could not save this change. Please check the details.",
+          [409, 412, 404].includes(res.status) ? "planChanged" : "saveFailed",
         );
       else setNotice("");
       return res.ok;
@@ -216,7 +221,7 @@ export function useLive() {
       if (!credentials) return;
       retry.current = job;
       setDown(true);
-      setNotice("Change unconfirmed. Reconnecting…");
+      setNotice("unconfirmed");
       // The retry queue owns this change now. Never submit the draft twice.
       return true;
     } finally {

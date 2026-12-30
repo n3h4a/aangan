@@ -55,6 +55,9 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await expect(page.getByText(/Last sync/)).toBeVisible();
     await expect(page.getByText("Pick up the prescriptions")).toHaveCount(0);
     await parent.getByText("Install Aangan").click();
+    const guide = parent.getByRole("dialog");
+    await expect(guide).toContainText("Shared family space");
+    await expect(guide).not.toContainText("Demo");
     await expect(parent.getByText(/Reopening the shared plan/)).toBeVisible();
     await parent.getByLabel("Close").click();
     await parent.context().setOffline(true);

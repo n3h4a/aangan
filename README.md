@@ -1,6 +1,6 @@
 <h1 align="center"><img src="docs/courtyard.svg" width="100%" alt="Aangan · Home, a little closer."></h1>
 
-<p align="center"><strong>Share the everyday work of looking after ageing parents, even when you live apart.</strong></p>
+<p align="center"><strong>A private digital home for families who live apart.</strong></p>
 <p align="center">
   <a href="https://aangan-d38.pages.dev/demo/?start=family"><strong>Try the family demo</strong></a>　·　
   <a href="https://aangan-d38.pages.dev/demo/?start=parent&amp;lang=hi">माँ बनकर देखें</a>　·　
@@ -8,6 +8,15 @@
   <a href="docs/INSTALL.md">Install on a phone</a>　·　
   <a href="https://github.com/n3h4a/aangan/actions">Build checks</a>
 </p>
+
+When Mumma asks for a call in Jaipur, her children in Delhi and Bengaluru can see who’s taking it. If plans change, the person who agreed stays responsible until another family member accepts.
+
+| At home | When you live away |
+| --- | --- |
+| **Independence** · Choose when to check in, ask for help or pass on a question. | **Coordination** · See the [shared plan](https://aangan-d38.pages.dev/demo/?start=family#/plan) and agree on a handoff. |
+| **Connection** · Ask for a call or tell everyone about your day. | **Memories** · Read a [letter from home](https://aangan-d38.pages.dev/demo/?start=family#letters) or ask about a favourite memory. |
+
+**Private preview** · Use fictional details. The demo is separate from signed-in households. Aangan does not monitor emergencies.
 
 ## “फ़ुर्सत मिले तो ज़रा ये फ़ोन देख लेना”
 
@@ -93,7 +102,7 @@ In Aangan, **asking and accepting are separate steps**. Anaya stays responsible 
 
 ## Inside the project
 
-[API guide](docs/API.md) · [Database](docs/DATABASE.md) · [Family flow checks](docs/VERIFICATION.md) · [Cloud setup](docs/PREVIEW.md) · [Roadmap](docs/ROADMAP.md)
+[Frontend guide](docs/FRONTEND.md) · [API guide](docs/API.md) · [Database](docs/DATABASE.md) · [Family flow checks](docs/VERIFICATION.md) · [Cloud setup](docs/PREVIEW.md) · [Aangan 2.0](docs/AANGAN-2.md)
 
 ### Check the cloud build
 
@@ -143,7 +152,7 @@ For the installable version, build the production preview and follow the [home-s
 | Kabir declines, Anaya cancels or the hour passes | Anaya |
 | Anaya finishes before Kabir answers | Anaya, with the task marked complete |
 
-The [task rules](src/family.ts) are separate from the [React views](src/main.tsx). The [test suite](tests/family.spec.ts) checks transfers, local persistence, task filters, Hindi call requests and layouts from 320 to 1440 pixels wide.
+The [task rules](src/family.ts) are separate from the [React views](src/features). The [test suite](tests/family.spec.ts) checks transfers, local persistence, task filters, Hindi call requests and layouts from 320 to 1440 pixels wide.
 
 ### See it from Ma’s side
 
@@ -197,6 +206,6 @@ The build runs TypeScript checks and writes the site to `dist/`. Playwright runs
 
 The next product test is simple. After a handoff, ask two relatives and the parent separately who is arranging the ride. Do all three give the same answer?
 
-The [20-phase roadmap](docs/ROADMAP.md) covers interviews, accessibility testing, installation on phones, authentication, private households and a family pilot. The proposed hosting budget is **₹0 for the pilot**, subject to [Cloudflare](https://developers.cloudflare.com/pages/functions/pricing/) and [Supabase](https://supabase.com/pricing) free-tier limits.
+The [current ten phases](docs/AANGAN-2.md) build on the [original preview roadmap](docs/ROADMAP.md). The proposed hosting budget is **₹0 for the pilot**, subject to [Cloudflare](https://developers.cloudflare.com/pages/functions/pricing/) and [Supabase](https://supabase.com/pricing) free-tier limits.
 
 <p align="center"><img src="public/sun.svg" width="42" alt=""><br>Built by <a href="https://github.com/n3h4a">Neha</a></p>

@@ -20,6 +20,22 @@ for (let attempt = 0; attempt < 60; attempt++) {
 assert.equal(home?.status, 302);
 const destination = new URL(home.headers.get("location"), origin).href;
 assert.ok([origin + "/join/", origin + "/demo/"].includes(destination));
+const currentBuild = origin.startsWith("http:") || process.env.GITHUB_REF === "refs/heads/main";
+if (currentBuild) {
+  assert.equal((await get("/join/access.js")).status, 200);
+  const example = "12345678-1234-1234-1234-123456789abc";
+  for (const [path, target] of [
+    ["/login", "/join/?access=login"],
+    ["/signup", "/join/?access=signup"],
+    ["/invite/" + example, "/join/#" + example],
+    ...["home", "plan", "family", "memories", "settings"].map((name) => ["/" + name, "/app/#/" + name]),
+  ]) {
+    const response = await get(path);
+    assert.equal(response.status, 302, path);
+    assert.equal(new URL(response.headers.get("location"), origin).href, origin + target, path);
+  }
+  assert.equal((await get("/handoffs")).status, 404);
+}
 const join = await get("/join/");
 assert.match(join.headers.get("cache-control"), /no-store/);
 assert.match(await join.text(), /Household access/);
@@ -36,13 +52,20 @@ assert.equal(privatePage.headers.get("cache-control"), "no-store");
 assert.equal((await get("/api/v1/session", { method: "POST", headers: { Origin: "https://other.example" } })).status, 403);
 console.log("Pages routing, assets and private API checks passed");
 
-if (origin.startsWith("https:")) {
+{
   const { chromium } = await import("@playwright/test");
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
     page.setDefaultTimeout(15000);
     await page.emulateMedia({ reducedMotion: "reduce" });
+    if (currentBuild) {
+      await page.goto(origin + "/signup");
+      await page.getByText(/Ask the preview organiser/).waitFor();
+      await page.goto(origin + "/plan");
+      await page.getByLabel("Email").waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("view"), "plan");
+    }
     await page.goto(origin + "/join/");
     await page.getByLabel("Email").waitFor();
     await page.locator("#reply").waitFor();
@@ -96,6 +119,7 @@ if (origin.startsWith("https:")) {
     assert.equal(await page.getByLabel("Responsible person").inputValue(), "");
     await page.getByLabel("Close", { exact: true }).click();
     await page.getByRole("button", { name: "Plan", exact: true }).click();
+    await page.locator(".circle").waitFor();
     for (const width of [320, 390, 620]) {
       await page.setViewportSize({ width, height: 820 });
       assert.ok(await page.locator(".circle").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "All demo portraits fit at " + width);
@@ -105,12 +129,21 @@ if (origin.startsWith("https:")) {
     assert.equal(await page.locator(".task").count(), 1);
     await page.getByRole("button", { name: "Show tasks for Anaya" }).click();
     assert.equal(await page.locator(".task").count(), 2);
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await page.reload();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    console.log("Ready to reopen offline", page.url());
     await page.context().setOffline(true);
     await page.reload();
     await page.getByRole("heading", { name: /Namaste/ }).waitFor();
+    if (currentBuild) {
+      await page.getByRole("button", { name: "Journal", exact: true }).click();
+      await page.getByRole("searchbox").waitFor();
+      await page.reload();
+      await page.getByRole("searchbox").waitFor();
+    }
     for (const suffix of ["?start=parent", "?start=parent&lang=hi"]) {
       await page.goto(origin + "/demo/" + suffix);
       await page.getByRole("button", { name: suffix.endsWith("hi") ? "मुझे फ़ोन करें" : "Please call me" }).waitFor();

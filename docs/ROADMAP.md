@@ -1,6 +1,8 @@
 # Aangan · 20 phases to launch
 
-[← Project overview](../README.md)
+[← Project overview](../README.md) · [Current ten-phase plan](AANGAN-2.md)
+
+This is the original development record. The Aangan 2.0 plan supersedes its phase numbers and pilot targets.
 
 **Phase 18 · Free preview** · [Deployment and rollback](PREVIEW.md) are ready for a dedicated preview environment. Live checks and the [physical phone checks](VERIFICATION.md) are still open.
 

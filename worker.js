@@ -47,12 +47,15 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   // A stable demo entry lets older clients fetch the current shell on first visit.
   // Only the public shell is cached, never a response carrying query data.
+  // Browser history can include a page fragment. It never selects a new
+  // document. Keep the exact URL and query allowlist for offline reads.
+  const url = request.url.split("#", 1)[0];
   const demoEntry = base.endsWith("/demo/") && [
     "?start=family",
     "?start=parent",
     "?start=parent&lang=hi",
-  ].some((suffix) => request.url === base + suffix);
-  const target = request.url === base || demoEntry ? home : request.url;
+  ].some((suffix) => url === base + suffix);
+  const target = url === base || demoEntry ? home : url;
   if (!assets.has(target)) return;
   event.respondWith(
     (async () => {

@@ -1,3 +1,4 @@
+import { translator } from "./locales";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -100,6 +101,7 @@ export function FamilyUpdate({
 }) {
   const [picked, set] = useState<string[]>([]);
   const [hi, hindi] = useState(false);
+  const L = translator(hi);
   const [status, tell] = useState("");
   const [stamp, refresh] = useState(() => Date.now());
   const token = (t: Task) =>
@@ -115,7 +117,7 @@ export function FamilyUpdate({
   const selected = tasks.filter((t) => picked.includes(token(t)));
   const lines = selected.map((t) => summaryLine(t, hi));
   const preview = [
-    (hi ? "घर की बात · " : "Family update · ") +
+    L("familyUpdate") +
       new Date(stamp).toLocaleString(hi ? "hi-IN" : "en-IN", {
         dateStyle: "medium",
         timeStyle: "short",
@@ -185,11 +187,7 @@ export function FamilyUpdate({
               {localTitle(t, hi)}
               <small>
                 {taskTime(t, hi)} ·{" "}
-                {t.done
-                  ? hi
-                    ? "हो गया"
-                    : "Done"
-                  : t.owner || (hi ? "अभी तय नहीं" : "Still open")}
+                {t.done ? L("done") : t.owner || L("stillOpen")}
               </small>
             </span>
           </label>
@@ -204,7 +202,7 @@ export function FamilyUpdate({
         <div className="previewChat" lang={hi ? "hi" : "en"}>
           <b>
             <UsersRound size={17} />
-            {hi ? "भेजने से पहले देख लें" : "Check before sharing"}
+            {L("checkBeforeSharing")}
           </b>
           <div dir="auto">{preview}</div>
         </div>

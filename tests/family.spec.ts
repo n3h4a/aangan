@@ -1,7 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 import { change, initial, expire } from "../src/family";
 const switchTo = async (page: Page, name: string) => {
-  await page.getByLabel("Switch demo profile").click();
+  const label = /Switch demo profile|डेमो प्रोफ़ाइल बदलें/;
+  await page.getByLabel(label).click();
   await page
     .getByRole("dialog")
     .getByRole("button", { name: new RegExp("^" + name) })

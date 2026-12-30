@@ -1,0 +1,31 @@
+export type Popup =
+  | "ask"
+  | "commit"
+  | "calendar"
+  | "chat"
+  | "update"
+  | "letters"
+  | "install"
+  | "profile"
+  | "new"
+  | "together"
+  | "task"
+  | "transfer"
+  | "notifications"
+  | "reset"
+  | "note"
+  | null;
+export function initialPopup(
+  shared: boolean,
+  parent: boolean,
+  hash: string,
+): Popup {
+  if (hash === "#/settings") return "profile";
+  if (shared) return null;
+  if (hash === "#chai") return "together";
+  if (hash === "#letters") return "letters";
+  if (hash === "#from-chat" && !parent) return "chat";
+  if (hash === "#help" && parent) return "ask";
+  if (hash === "#routine" && !parent) return "calendar";
+  return null;
+}

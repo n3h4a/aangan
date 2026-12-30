@@ -1,0 +1,48 @@
+import { useCopy } from "../../app/providers";
+import { useRef, useEffect, type ReactNode } from "react";
+import { X } from "lucide-react";
+export function Modal({
+  blocked,
+  title,
+  onClose,
+  children,
+}: {
+  blocked?: ReactNode;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const L = useCopy();
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current!;
+    const trigger = document.activeElement;
+    d.showModal();
+    return () => {
+      d.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus({ preventScroll: true });
+    };
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose();
+      }}
+    >
+      <section>
+        <div className="row spread">
+          <h2>{title}</h2>
+          <button className="icon" aria-label={L("close")} onClick={onClose}>
+            <X />
+          </button>
+        </div>
+        {blocked}
+        <fieldset disabled={!!blocked}>{children}</fieldset>
+      </section>
+    </dialog>
+  );
+}

@@ -1,91 +1,67 @@
 const el = (id) => document.getElementById(id);
 let session, expiryTimer;
 let mode;
+const params = new URLSearchParams(location.search);
+const entryRoute = params.get("access");
+const requestedView = params.get("view");
+const destination = ["home", "plan", "memories", "family", "settings"].includes(
+  requestedView,
+)
+  ? "/app/#/" + requestedView
+  : "/app/";
 const invitation = location.hash.slice(1);
 if (invitation) history.replaceState(null, "", location.pathname);
 window.addEventListener("hashchange", () => location.reload());
 
 let hindi = false;
+function accessText(key) {
+  return accessCopy[key][hindi ? 1 : 0];
+}
 function translateLogin() {
-  const say = (en, hi) => (hindi ? hi : en);
-  document.documentElement.lang = say("en", "hi");
-  el("language").textContent = say("हिन्दी", "English");
-  el("jump").textContent = say("Sign in", "साइन इन");
-  el("jump").setAttribute("aria-label", say("Family sign in", "साइन इन लिंक"));
-  el("eyebrow").textContent = say("A family journal", "परिवार की डायरी");
-  el("guideTitle").textContent = say("A day in Aangan", "आँगन में एक दिन");
+  document.documentElement.lang = accessText("languageCode");
+  el("language").textContent = accessText("languageToggle");
+  el("jump").textContent = accessText("jump");
+  el("jump").setAttribute("aria-label", accessText("signInLabel"));
+  el("eyebrow").textContent = accessText("journal");
+  el("guideTitle").textContent = accessText("guide");
   el("steps").replaceChildren(
     ...[
-      [
-        "08:45",
-        "Ma leaves a note after her morning chai.",
-        "सुबह की चाय के बाद माँ संदेश लिखती हैं।",
-      ],
-      [
-        "11:00",
-        "Anaya takes care of the pharmacy run.",
-        "अनाया दवाइयाँ लाने की ज़िम्मेदारी लेती है।",
-      ],
-      [
-        "19:00",
-        "Kabir picks up the evening call when Anaya works late.",
-        "अनाया को देर हुई तो कबीर शाम को माँ से बात करता है।",
-      ],
-    ].map(([time, en, hi]) => {
+      ["08:45", accessText("example0845")],
+      ["11:00", accessText("example1100")],
+      ["19:00", accessText("example1900")],
+    ].map(([time, text]) => {
       const item = document.createElement("li");
       const clock = document.createElement("time");
       clock.textContent = time;
-      item.append(clock, say(en, hi));
+      item.append(clock, text);
       return item;
     }),
   );
   if (!el("courtyard")) {
     const end = document.createElement("em");
-    end.textContent = say("a little closer.", "थोड़ा और पास।");
-    el("headline").replaceChildren(say("Home, ", "घर, "), end);
-    el("promise").textContent = say(
-      "Read Ma’s morning note, plan a call and share the errands that keep home running, even from another city.",
-      "माँ का संदेश पढ़ें, बात करने का समय तय करें और अलग-अलग शहरों में रहकर भी घर के काम बाँटें।",
-    );
+    end.textContent = accessText("titleEnd");
+    el("headline").replaceChildren(accessText("titleStart"), end);
+    el("promise").textContent = accessText("promise");
   }
-  if (el("demo"))
-    el("demo").textContent = say("Try the family demo", "परिवार का डेमो देखें");
+  if (el("demo")) el("demo").textContent = accessText("familyDemo");
   if (el("parentDemo")) {
-    el("parentDemo").textContent = say("Try as Ma", "माँ बनकर देखें");
+    el("parentDemo").textContent = accessText("parentDemo");
     el("parentDemo").href = "/demo/?start=parent" + (hindi ? "&lang=hi" : "");
-    if (!el("courtyard"))
-      el("sample").textContent = say(
-        "No sign-in needed for the demo · Fictional family",
-        "डेमो में साइन इन की ज़रूरत नहीं · काल्पनिक परिवार",
-      );
+    if (!el("courtyard")) el("sample").textContent = accessText("sample");
   }
-  el("who").textContent = say("Household access", "परिवार का खाता");
-  el("welcome").textContent = say("Welcome back", "स्वागत है");
+  el("who").textContent = accessText("access");
+  el("welcome").textContent = accessText("welcome");
   el("intro").textContent = invitation
-    ? say(
-        "Sign in to review your invitation. You decide whether to join.",
-        "निमंत्रण देखने के लिए साइन इन करें। जुड़ने का फ़ैसला आपका है।",
-      )
-    : say(
-        "Sign in with your family account.",
-        "अपने परिवार के खाते से साइन इन करें।",
-      );
-  el("emailLabel").textContent = say("Email", "ईमेल");
-  el("secretLabel").textContent = say("Password", "पासवर्ड");
-  el("enter").textContent = say("Sign in", "साइन इन करें");
+    ? accessText("invitation")
+    : accessText("signInPrompt");
+  el("emailLabel").textContent = accessText("email");
+  el("secretLabel").textContent = accessText("password");
+  el("enter").textContent = accessText("signIn");
   el("reveal").textContent =
-    el("secret").type === "password"
-      ? say("Show", "दिखाएँ")
-      : say("Hide", "छिपाएँ");
-  el("help").textContent = say("How do I get access?", "खाता कैसे मिलेगा?");
-  el("answer").textContent = say(
-    "Ask the preview organiser to create your account. If you have a family invitation, open its link and sign in with that account.",
-    "पहले आयोजक से खाता बनवाएँ। परिवार का निमंत्रण मिला है तो उसका लिंक खोलें और उसी खाते से साइन इन करें।",
-  );
-  document.querySelector("footer").textContent = say(
-    "Private preview · Use fictional information only",
-    "परीक्षण के लिए केवल काल्पनिक जानकारी इस्तेमाल करें",
-  );
+    el("secret").type === "password" ? accessText("show") : accessText("hide");
+  el("help").textContent = accessText("help");
+  el("answer").textContent = accessText("answer");
+  document.querySelector("footer").textContent = accessText("footer");
 }
 el("language").onclick = () => {
   hindi = !hindi;
@@ -129,7 +105,9 @@ function login() {
   view(mode === "supabase" ? "account" : "signin");
   if (mode === "supabase") {
     translateLogin();
-    if (invitation) showAccess();
+    if (entryRoute === "signup") el("help").closest("details").open = true;
+    if (invitation || entryRoute === "login" || entryRoute === "signup")
+      showAccess();
     el("reveal").onclick = () => {
       const field = el("secret");
       field.type = field.type === "password" ? "text" : "password";
@@ -151,8 +129,7 @@ async function api(path, method = "GET", data) {
   const body = await response.json();
   if (current !== session) throw Error("Sign in again.");
   if (response.status === 401) {
-    if (!current && el("secret"))
-      throw Error(hindi ? "ईमेल और पासवर्ड जाँचें।" : "Check your sign-in details.");
+    if (!current && el("secret")) throw Error(accessText("badLogin"));
     login();
     throw Error(
       current
@@ -220,7 +197,7 @@ async function house(id) {
   el("back").onclick = () => run(homes);
   el("dashboard").onclick = () => {
     sessionStorage.setItem("aangan.live", JSON.stringify({ session, id }));
-    location.replace("/app/");
+    location.replace(destination);
   };
   el("name").textContent = home.name;
   const others = Object.keys(home.members).filter(
@@ -351,7 +328,7 @@ async function run(action) {
   if (submit) {
     submit.disabled = true;
     el("language").disabled = true;
-    submit.textContent = hindi ? "साइन इन हो रहा है…" : "Signing in…";
+    submit.textContent = accessText("signingIn");
   }
   el("status").textContent = "";
   try {
@@ -359,16 +336,14 @@ async function run(action) {
   } catch (error) {
     el("status").textContent =
       submit && error instanceof TypeError
-        ? hindi
-          ? "इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।"
-          : "Check your connection and try again."
+        ? accessText("connection")
         : error.message;
     if (submit && el("secret")) el("secret").focus();
   } finally {
     if (submit) {
       el("language").disabled = false;
       submit.disabled = false;
-      submit.textContent = hindi ? "साइन इन करें" : "Sign in";
+      submit.textContent = accessText("signIn");
     }
     pending = false;
   }
