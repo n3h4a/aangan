@@ -228,7 +228,9 @@ console.log("Pages routing, assets and private API checks passed");
       ), "Four parent controls fit at larger size");
       await guest.getByRole("button", { name: "मेरी योजना देखें" }).click();
       assert.ok(await guest.locator("#my-plan").evaluate(el => document.activeElement === el), "Plan received focus");
-      console.log("Parent reading controls and plan focus verified at 320px");
+      await guest.goto(origin + "/demo/?start=family");
+      await guest.getByRole("heading", { name: "Next on your list" }).waitFor();
+      console.log("Parent reading controls, plan focus and family priority verified at 320px");
       await guest.close();
       console.log("Callback promise and Hindi agreement verified at 320px");
     }
