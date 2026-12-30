@@ -1,3 +1,4 @@
+import {status} from "../calls/promise";
 import { Check, ChevronRight, CircleDashed, Clock3 } from "lucide-react";
 import { taskTime, type Task, type Action } from "../../family";
 import { Face } from "../../components/ui/Face";
@@ -19,7 +20,7 @@ export function TaskRow({
   const own = t.owner === person && !(t.done && t.call);
   return (
     <li key={t.id} className={"task" + (t.done ? " done" : "")}>
-      {own ? (
+      {own && !t.call ? (
         <button
           className="tick"
           disabled={offline}
@@ -50,7 +51,7 @@ export function TaskRow({
           <span>{displayTask(t)}</span>
           <small>
             <Clock3 size={14} />
-            {taskTime(t)}
+            {t.call&&!t.callbackState?status(t):taskTime(t)}{t.callbackState&&" · "+status(t)}
             {t.offer && (
               <em>
                 {" "}
@@ -76,7 +77,7 @@ export function TaskRow({
               {own ? "You" : t.owner}
             </>
           ) : (
-            <b className="take">Take task</b>
+            <b className="take">{t.call?"Pick time":"Take task"}</b>
           )}
         </span>
         <ChevronRight className="go" size={18} />

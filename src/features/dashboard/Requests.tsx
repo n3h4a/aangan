@@ -1,3 +1,5 @@
+import {status} from "../calls/promise";
+import {taskTime} from "../../family";
 import { ArrowLeftRight, ChevronRight, Phone } from "lucide-react";
 import { type Task } from "../../family";
 import { type Plan } from "../../features/tasks/plan";
@@ -22,6 +24,9 @@ export function Requests({
               <ChevronRight />
             </button>
           ))}
+          {calls.filter(c=>c.owner).map(c=><button className="alert" key={c.id} onClick={()=>show(c)}>
+          <Phone/><span>{c.owner} · {c.title}{c.callbackState&&" · "+taskTime(c)+" IST"}<br/>{status(c)}</span><ChevronRight/>
+          </button>)}
           {calls
             .filter((c) => !c.owner)
             .map((c) => (

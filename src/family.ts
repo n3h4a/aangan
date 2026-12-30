@@ -22,6 +22,9 @@ export type Task<Member extends string = Helper> = {
   offer?: { to: Member; expires: number };
   done?: boolean;
   call?: boolean;
+  callbackState?: "proposed"|"confirmed"|"change"|null;
+  completionNote?:string|null;
+  finishedAt?:string|null;
 };
 export type Entry = { who: Person; text: string; time: string };
 export type Letter = {

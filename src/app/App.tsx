@@ -1,3 +1,4 @@
+import {respondToCall} from "../features/calls/promise";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { CalendarDays, Download } from "lucide-react";
 import {
@@ -260,6 +261,7 @@ export function App({ live }: { live?: Live }) {
     setDay,
     setMessage,
   });
+  const respond=respondToCall(writes,tasks,person,parent,offline);
   const call = callRequest(writes, request, tasks, L);
 
   const shelf = (
@@ -381,7 +383,7 @@ export function App({ live }: { live?: Live }) {
                     live={live}
                     home={home}
                     note={note}
-                    call={call}
+                    call={call} respond={respond}
                     writeDraft={writeDraft}
                     setPopup={setPopup}
                     helpBoard={helpBoard}
@@ -601,7 +603,7 @@ export function App({ live }: { live?: Live }) {
             </Modal>
           )}
           {popup === "task" && chosen && (
-            <TaskDialog
+            <TaskDialog tasks={tasks} respond={respond}
               chosen={chosen}
               blocked={blocked}
               displayTask={displayTask}

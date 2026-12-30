@@ -1,6 +1,6 @@
 import { type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { pretty, taskDay, type Task, type Action } from "../../family";
+import { pretty, taskDay, taskTime, type Task, type Action } from "../../family";
 import { coverage } from "../../coverage";
 
 import { Face } from "../../components/ui/Face";
@@ -25,7 +25,7 @@ export function HandoffDialog({
   return (
     <Modal blocked={blocked} title="Hand off a task" onClose={close}>
       <p>
-        You’ll keep “{chosen.title}” until they accept. The request expires in
+        You’ll keep “{chosen.title}” until they accept. {chosen.callbackState&&"The call stays at "+taskTime(chosen)+" IST."} The request expires in
         an hour.
       </p>
       <p className="hint">

@@ -110,7 +110,7 @@ export function FamilyUpdate({
       t.version,
       t.title,
       t.owner,
-      t.time,
+      t.time,t.scheduledAt,t.callbackState,
       t.done,
       t.offer?.to,
     ]);
