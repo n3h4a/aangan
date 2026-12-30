@@ -520,7 +520,7 @@ export function App({ live }: { live?: Live }) {
             />
           )}
           {popup === "notifications" && (
-            <Inbox
+            <Inbox hi={hi}
               live={live}
               home={home}
               plan={plan}
