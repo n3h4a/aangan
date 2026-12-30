@@ -192,3 +192,7 @@ The API returns JSON such as `{"error":"transfer_closed"}` and sets `Cache-Contr
 ## Implementation boundaries
 
 The [dashboard API](../api/persistent.ts) uses the [storage adapter](../api/storage.ts) for embedded PostgreSQL or Supabase. The isolated memory adapter is available to contract tests and the scripted walkthrough only.
+
+## Hosted accounts
+
+See [account setup](ACCOUNTS.md). The household portal uses same-origin JSON POST requests under `/api/v1/account/`. Public actions are options, signup, login, recover, google, exchange, phone and sms. The session endpoints are renew, logout and others. Authenticated actions include password, security, enroll, verify and remove-factor. The dashboard also understands older short-lived sessions. A signed-in POST to `/api/v1/close-account` requires explicit confirmation and a recent session with no active household membership. Only disposable fixtures exercise deletion in CI.

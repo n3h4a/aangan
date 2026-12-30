@@ -26,6 +26,7 @@ if (currentBuild) {
   const example = "12345678-1234-1234-1234-123456789abc";
   for (const [path, target] of [
     ["/login", "/join/?access=login"],
+    ["/recover", "/join/?access=recover"],
     ["/signup", "/join/?access=signup"],
     ["/invite/" + example, "/join/#" + example],
     ...["home", "plan", "family", "memories", "settings"].map((name) => ["/" + name, "/app/#/" + name]),
@@ -61,7 +62,17 @@ console.log("Pages routing, assets and private API checks passed");
     await page.emulateMedia({ reducedMotion: "reduce" });
     if (currentBuild) {
       await page.goto(origin + "/signup");
-      await page.getByText(/Ask the preview organiser/).waitFor();
+      await page.getByRole("heading", { name: "A place for your family" }).waitFor();
+      await page.locator("#existing").click();
+      await page.getByRole("button", { name: "Forgot password?" }).click();
+      await page.getByRole("button", { name: "Send reset link" }).waitFor();
+      assert.equal(await page.locator("input[name=password]").isVisible(), false);
+      if (origin.startsWith("https:")) {
+        const result = await get("/api/v1/account/options", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body:"{}" });
+        assert.equal(result.status, 200);
+        const { signup, google, phone, confirm } = await result.json();
+        console.log("Login options", { signup, google, phone, confirm });
+      }
       await page.goto(origin + "/plan");
       await page.getByLabel("Email").waitFor();
       assert.equal(new URL(page.url()).searchParams.get("view"), "plan");

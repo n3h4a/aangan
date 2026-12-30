@@ -13,9 +13,25 @@ const pages = new Map([
     "/join/access.js",
     ["../src/locales/access.js", "text/javascript; charset=utf-8"],
   ],
+  ["/join/accounts.js", ["./accounts.js", "text/javascript; charset=utf-8"]],
   ["/join/app.js", ["./join.js", "text/javascript; charset=utf-8"]],
   ["/join/style.css", ["./join.css", "text/css"]],
   ["/join/sun.svg", ["../public/sun.svg", "image/svg+xml"]],
+  ["/join/courtyard.svg", ["../public/courtyard.svg", "image/svg+xml"]],
+  [
+    "/join/fraunces.woff2",
+    [
+      "../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2",
+      "font/woff2",
+    ],
+  ],
+  [
+    "/join/dm.woff2",
+    [
+      "../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2",
+      "font/woff2",
+    ],
+  ],
   ["/join/terrace.webp", ["../public/terrace.webp", "image/webp"]],
 ]);
 const types: Record<string, string> = {
@@ -77,7 +93,7 @@ function httpServer(handle: ReturnType<typeof createApi>) {
         res.writeHead(302, { Location: "/join/" }).end();
         return;
       }
-      const page = pages.get(req.url ?? "");
+      const page = pages.get(req.url?.split("?")[0] ?? "");
       if (page && req.method === "GET") {
         const content = readFileSync(new URL(page[0], import.meta.url));
         res.writeHead(200, {
@@ -97,6 +113,8 @@ function httpServer(handle: ReturnType<typeof createApi>) {
             ? { "x-demo-user": "unsupported" }
             : {}),
           authorization: req.headers.authorization ?? "",
+          origin: req.headers.origin ?? "",
+          cookie: req.headers.cookie ?? "",
           ...Object.fromEntries(
             ["if-match", "idempotency-key"].flatMap((name) => {
               const value = req.headers[name];
@@ -115,6 +133,7 @@ function httpServer(handle: ReturnType<typeof createApi>) {
       );
       res.writeHead(response.status, {
         ...Object.fromEntries(response.headers),
+        "set-cookie": response.headers.getSetCookie(),
         "cache-control": "no-store",
       });
       res.end(await response.text());

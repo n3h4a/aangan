@@ -1,3 +1,5 @@
+import { databaseServer } from "../../api/server.ts";
+import { once } from "node:events";
 import { persistentApi } from "../../api/persistent.ts";
 import { supabase } from "../../api/storage.ts";
 import { test } from "node:test";
@@ -197,5 +199,107 @@ test(
       [anaya, kabir, ma, mira].map((client) => client.signOut()),
     );
     await assert.rejects(anaya.plans());
+    const portal = databaseServer(supabase(url, key)).listen(4193, "127.0.0.1");
+    t.after(() => portal.close());
+    await once(portal, "listening");
+    const entry = "http://127.0.0.1:4193/join/";
+    const account = await browser.newPage({
+      viewport: { width: 320, height: 720 },
+    });
+    account.setDefaultTimeout(7000);
+    account.on("pageerror", (e) => console.log("Portal error", e.name));
+    account.on("response", (res) => {
+      if (res.status() >= 400)
+        console.log("Account test", new URL(res.url()).pathname, res.status());
+    });
+    await account.goto(entry + "?access=signup");
+    await account
+      .getByLabel("Email", { exact: true })
+      .fill("founder@aangan.test");
+    await account.getByLabel("Password", { exact: true }).fill(password);
+    await account.locator("#enter").click();
+    await account.getByText("Your households").waitFor();
+    assert.ok(
+      (await account.context().cookies()).some(
+        (c) => c.httpOnly && c.name.startsWith("aangan-"),
+      ),
+    );
+    await account.getByLabel("Your name in this household").fill("Aai");
+    await account.getByText("🌻 Apna Ghar").click();
+    await account.getByLabel("My view").selectOption("parent");
+    await account.getByText("Create household").click();
+    await account.getByText("Open dashboard").waitFor();
+    assert.match(
+      await account.locator("#members").innerText(),
+      /Aai · parent · Admin/,
+    );
+    await account.locator("#back").click();
+    await account.locator("summary").click();
+    assert.ok(await account.locator("#closeAccount").isDisabled());
+    await account.locator("#otherDevices").click();
+    await account.getByText(/Other devices will need/).waitFor();
+    const started = account.waitForResponse((res) =>
+      res.url().endsWith("/account/enroll"),
+    );
+    await account.locator("#factorToggle").click();
+    assert.equal((await started).status(), 200);
+    await account.locator("#setupKey").waitFor();
+    assert.ok((await account.locator("#setupKey").innerText()).length > 8);
+    await account.locator("#stopSetup").click();
+    await account.waitForFunction(() =>
+      document.querySelector("#factorToggle")?.matches(":not([hidden])"),
+    );
+    await account.getByText("Manage", { exact: true }).click();
+    account.once("dialog", (d) => d.accept("🌻 Apna Ghar"));
+    await account.locator("#delete").click();
+    await account.getByText("Your households").waitFor();
+    await account.locator("#logout").click();
+    await account.getByRole("heading", { name: "Welcome back" }).waitFor();
+    await account
+      .getByLabel("Email", { exact: true })
+      .fill("founder@aangan.test");
+    await account.getByLabel("Password", { exact: true }).fill(password);
+    await account.locator("#enter").click();
+    await account.getByText("Your households").waitFor();
+    await account.locator("summary").click();
+    account.once("dialog", (d) => d.accept("DELETE"));
+    await account.locator("#closeAccount").click();
+    await account.getByText("Your account was deleted.").waitFor();
+    const [count] =
+      await db`select count(*)::int as total from auth.users where email='founder@aangan.test'`;
+    assert.equal(count.total, 0);
+    // No outbound delivery. Read only the disposable local Supabase mailbox.
+    await account.goto(entry + "?access=recover");
+    await account.getByLabel("Email", { exact: true }).fill("mira@aangan.test");
+    await account.locator("#enter").click();
+    await account.getByText(/check your inbox/i).waitFor();
+    const inbox = "http://127.0.0.1:54324/api/v1/";
+    let mail;
+    for (let i = 0; i < 25 && !mail; i++) {
+      const result = await (await fetch(inbox + "messages")).json();
+      mail = result.messages?.find((m: any) =>
+        m.To?.some((r: any) => r.Address === "mira@aangan.test"),
+      );
+      if (!mail) await delay(200);
+    }
+    assert.ok(mail, "No recovery email in the test inbox");
+    const message = await (await fetch(inbox + "message/" + mail.ID)).json();
+    const link = message.HTML.match(
+      /href="([^"]*\/auth\/v1\/verify[^"]*)"/,
+    )?.[1]?.replaceAll("&amp;", "&");
+    assert.ok(
+      link && new URL(link).origin === url,
+      "Expected local recovery link",
+    );
+    await account.goto(link);
+    await account
+      .getByRole("heading", { name: "Choose a new password" })
+      .waitFor();
+    const updated = crypto.randomUUID() + "Aa1!";
+    await account.getByLabel("Password", { exact: true }).fill(updated);
+    await account.locator("#enter").click();
+    await account.getByText(/Password updated/).waitFor();
+    const fresh = await signIn(url, key, "mira@aangan.test", updated);
+    await fresh.signOut();
   },
 );

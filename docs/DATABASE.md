@@ -109,9 +109,9 @@ The [HTTP adapter](../api/persistent.ts) serves the household portal and dashboa
 | Mode | Identity and data |
 | --- | --- |
 | Embedded PostgreSQL | PGlite uses a directory outside the checkout. `AANGAN_DATA` overrides the default under Local AppData on Windows or the user’s home elsewhere. The server prints the directory. A single process owns it. Local identities are fictional. Restarting invalidates the codes and sessions, while the memberships and plans remain. |
-| Supabase | Apply the migrations in order, provision Auth accounts and set server environment variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Use the project origin without a trailing slash. The server accepts HTTPS or the local Supabase test endpoint. Configuring just one setting fails startup. |
+| Supabase | Apply the migrations in order, configure Auth providers and set server environment variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Use the project origin without a trailing slash. The server accepts HTTPS or the local Supabase test endpoint. Configuring just one setting fails startup. |
 
-For Supabase, sign in at `/join/` with an existing account. Share your account ID with the inviting administrator. The invitation is bound to that account. Each person supplies a display name when creating or joining a household. The dashboard uses membership IDs for updates. A new membership after rejoining has its own ID.
+For Supabase, see [account setup](ACCOUNTS.md). Sign in at `/join/` or use `/signup` when registration is enabled. The new household creator can pick either view. Share your account ID with the inviting administrator. The invitation is bound to that account. Each person supplies a display name when creating or joining a household. The dashboard uses membership IDs for updates. A new membership after rejoining has its own ID.
 
 The server forwards the user's access token to the Supabase Data API. It needs no service key or database password. The local Auth substitute is for disposable tests and the fictional embedded demo only. Do not apply it to Supabase. Use a private environment and synthetic data for integration checks.
 

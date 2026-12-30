@@ -3,7 +3,7 @@ import { type Task, type Day } from "./family";
 
 type Login = {
   id: string;
-  session: { user: string; token: string; expires: number };
+  session: { user: string; token: string; expires: number; handle?: string };
 };
 type Visit = {
   id: string;
@@ -35,7 +35,7 @@ function login(): Login | null {
   if (!connected) return null;
   try {
     const saved = JSON.parse(sessionStorage.getItem("aangan.live") || "null");
-    return saved?.session?.expires > Date.now() &&
+    return (saved?.session?.expires > Date.now() || saved?.session?.handle) &&
       /^[0-9a-f-]{36}$/.test(saved.id)
       ? saved
       : null;
@@ -139,9 +139,12 @@ export function useLive() {
   const read = useRef<AbortController | null>(null);
   const retry = useRef<Write | null>(null);
   const base = "/api/v1/households/" + credentials?.id;
-  const auth = { authorization: "Bearer " + credentials?.session.token };
+  const auth = () => ({
+    authorization: "Bearer " + credentials?.session.token,
+  });
   function exit() {
     sessionStorage.removeItem("aangan.live");
+    credentials = null;
     setHome(undefined);
     const route = location.hash.slice(2);
     location.replace(
@@ -151,20 +154,72 @@ export function useLive() {
         : "/join/",
     );
   }
+  const renewing = useRef(false);
+  async function renew() {
+    if (
+      !credentials?.session.handle ||
+      renewing.current ||
+      running.current ||
+      !navigator.onLine
+    )
+      return;
+    renewing.current = true;
+    stopRead();
+    const before = credentials;
+    setBusy(true);
+    try {
+      const result = await fetch("/api/v1/account/renew", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ handle: before.session.handle }),
+        signal: AbortSignal.timeout(12000),
+      });
+      if (credentials !== before) return;
+      if (!result.ok) {
+        if (result.status === 401 || result.status === 400) exit();
+        else setDown(true);
+        return;
+      }
+      const session = await result.json();
+      if (credentials !== before) return;
+      if (session.user !== before.session.user || session.factor) {
+        exit();
+        return;
+      }
+      sessionStorage.setItem(
+        "aangan.live",
+        JSON.stringify({ session, id: before.id }),
+      );
+      credentials = { session, id: before.id };
+      setDown(false);
+      setStamp("");
+    } catch {
+      if (credentials === before) setDown(true);
+    } finally {
+      renewing.current = false;
+      setBusy(false);
+    }
+  }
   async function sync() {
-    if (!credentials || running.current || read.current || !navigator.onLine)
+    if (
+      !credentials ||
+      renewing.current ||
+      running.current ||
+      read.current ||
+      !navigator.onLine
+    )
       return;
     const ctrl = new AbortController();
     read.current = ctrl;
     const timeout = setTimeout(() => ctrl.abort(), 6000);
     try {
       const res = await fetch(base, {
-        headers: auth,
+        headers: auth(),
         signal: ctrl.signal,
         cache: "no-store",
       });
       if (ctrl !== read.current) return;
-      if (res.status === 401 || res.status === 404) {
+      if (res.status === 401 || res.status === 403 || res.status === 404) {
         exit();
         return;
       }
@@ -196,7 +251,7 @@ export function useLive() {
       const res = await fetch(base + "/" + job.path, {
         method: job.body ? "POST" : "DELETE",
         headers: {
-          ...auth,
+          ...auth(),
           "Content-Type": "application/json",
           "Idempotency-Key": job.key,
           ...(job.version ? { "If-Match": '"' + job.version + '"' } : {}),
@@ -246,14 +301,20 @@ export function useLive() {
       exit();
       return;
     }
-    const expiry = setTimeout(
-      exit,
-      Math.max(0, credentials.session.expires - Date.now()),
-    );
+    const expiry = credentials.session.handle
+      ? undefined
+      : setTimeout(exit, Math.max(0, credentials.session.expires - Date.now()));
     const refresh = () => {
       if (!navigator.onLine) {
         stopRead();
         setDown(true);
+        return;
+      }
+      if (
+        credentials?.session.handle &&
+        credentials.session.expires - Date.now() < 60000
+      ) {
+        void renew();
         return;
       }
       if (retry.current) void commit(retry.current);
@@ -280,6 +341,8 @@ export function useLive() {
   }, [signedOut]);
   async function signOut() {
     // Hide the plan before waiting for a device that may be offline.
+    const handle = credentials?.session.handle;
+    const headers = auth();
     sessionStorage.removeItem("aangan.live");
     credentials = null;
     stopRead();
@@ -288,9 +351,10 @@ export function useLive() {
     setSignedOut(true);
     if (!navigator.onLine) return;
     try {
-      await fetch("/api/v1/session", {
-        method: "DELETE",
-        headers: auth,
+      await fetch(handle ? "/api/v1/account/logout" : "/api/v1/session", {
+        method: handle ? "POST" : "DELETE",
+        body: handle ? JSON.stringify({ handle }) : undefined,
+        headers: { ...headers, "Content-Type": "application/json" },
         signal: AbortSignal.timeout(4000),
       });
       location.replace("/join/");

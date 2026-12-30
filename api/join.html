@@ -7,6 +7,7 @@
     <link rel="icon" href="sun.svg" />
     <link rel="stylesheet" href="style.css" />
     <script src="access.js" defer></script>
+    <script src="accounts.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -51,6 +52,18 @@
         </div>
       </section>
       <footer>Aangan · Use fictional information only</footer>
+      <datalist id="names">
+        <option value="Mumma"></option>
+        <option value="Mummy"></option>
+        <option value="Maa"></option>
+        <option value="Aai"></option>
+        <option value="Amma"></option>
+        <option value="Papa"></option>
+        <option value="Baba"></option>
+        <option value="Dadi"></option>
+        <option value="Nani"></option>
+        <option value="Dadu"></option>
+      </datalist>
     </main>
     <template id="signin">
       <h1>Welcome home.</h1>
@@ -70,12 +83,35 @@
       </form>
     </template>
     <template id="account">
+      <div class="modes" role="group">
+        <button id="existing" aria-label="Existing account" type="button">
+          Sign in</button
+        ><button id="newAccount" type="button">Create account</button>
+      </div>
       <h2 id="welcome">Sign in</h2>
       <p id="intro">Sign in with your family account.</p>
       <form id="login">
-        <label
+        <label id="emailRow"
           ><span id="emailLabel">Email</span
           ><input name="email" type="email" autocomplete="username" required
+        /></label>
+        <label hidden id="phoneRow"
+          ><span id="phoneLabel"></span
+          ><input
+            type="tel"
+            name="phone"
+            autocomplete="tel"
+            placeholder="+91 98765 43210"
+            maxlength="19"
+        /></label>
+        <label hidden id="codeRow"
+          ><span id="codeLabel"></span
+          ><input
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            name="code"
+            maxlength="10"
+            pattern="[0-9]{4,10}"
         /></label>
         <label for="secret" id="secretLabel">Password</label>
         <div class="password">
@@ -88,15 +124,15 @@
           />
           <button type="button" id="reveal" aria-controls="secret">Show</button>
         </div>
+        <p id="pwHint" class="hint" hidden></p>
+        <button type="button" class="subtle" id="forgot">
+          Forgot password?
+        </button>
         <button class="primary" id="enter">Sign in</button>
-        <details>
-          <summary id="help">How do I get access?</summary>
-          <p id="answer">
-            This preview is invite-only. Ask the person running the preview to
-            create an account for you. If you have a family invitation, open its
-            link and sign in with that account.
-          </p>
-        </details>
+        <button type="button" class="alternate" id="sms" hidden></button>
+        <button type="button" class="alternate" id="google" hidden></button>
+        <button type="button" class="subtle" id="returnLogin" hidden></button>
+        <p class="hint" id="notice"></p>
       </form>
     </template>
     <template id="review">
@@ -110,7 +146,11 @@
       </p>
       <form id="consent">
         <label class="account-name"
-          >Your name in this household<input name="display" maxlength="60"
+          >Your name in this household<input
+            name="display"
+            placeholder="Mumma, Baba, Aai, or your own name"
+            maxlength="60"
+            list="names"
         /></label>
         <label class="check"
           ><input type="checkbox" required />I agree to join and share my
@@ -126,9 +166,49 @@
       <h1>Your households</h1>
       <p id="address" class="hint"></p>
       <div id="list"></div>
+      <details id="security" hidden>
+        <summary>Account and security</summary>
+        <button type="button" id="otherDevices">Sign out other devices</button>
+        <button type="button" id="factorToggle">Authenticator app</button>
+        <div id="enrollment" hidden>
+          <p>
+            Enter this setup key in your authenticator app. Keep it private.
+            You’ll need the app each time you sign in.
+          </p>
+          <code id="setupKey"></code>
+          <form id="verifyFactor">
+            <label
+              >Six-digit code<input
+                name="code"
+                autocomplete="one-time-code"
+                inputmode="numeric"
+                pattern="[0-9]{6}"
+                required
+            /></label>
+            <button class="primary">Verify and enable</button
+            ><button type="button" id="stopSetup">Cancel</button>
+          </form>
+        </div>
+        <p id="closeHint" class="hint"></p>
+        <button id="closeAccount" class="danger" type="button">
+          Delete my account
+        </button>
+      </details>
       <form id="create">
+        <div id="homeTitle" hidden>
+          <h2>What should we call your home?</h2>
+          <p>
+            Use a family nickname or an illustration. Everyone in the household
+            will see it.
+          </p>
+          <div id="suggestions"></div>
+        </div>
         <label class="account-name"
-          >Your name in this household<input name="display" maxlength="60"
+          >Your name in this household<input
+            name="display"
+            placeholder="Mumma, Baba, Aai, or your own name"
+            maxlength="60"
+            list="names"
         /></label>
         <label
           >New household name<input
@@ -137,6 +217,16 @@
             maxlength="60"
             required
         /></label>
+        <label id="kind" hidden
+          >My view<select name="role">
+            <option value="helper">Family member · coordinate plans</option>
+            <option value="parent">Parent · check in and ask for help</option>
+          </select></label
+        >
+        <p class="hint" id="adminHint" hidden>
+          You are the administrator in either view. Invite other parents,
+          siblings, grandparents or trusted caregivers after creating it.
+        </p>
         <button class="primary">Create household</button>
       </form>
     </template>

@@ -9,8 +9,14 @@ const destination = ["home", "plan", "memories", "family", "settings"].includes(
 )
   ? "/app/#/" + requestedView
   : "/app/";
-const invitation = location.hash.slice(1);
-if (invitation) history.replaceState(null, "", location.pathname);
+const callback = params.get("code");
+const callbackError =
+  params.has("error") || /^#(error|access_token)=/.test(location.hash);
+const invitation = /^[0-9a-f-]{36}$/.test(location.hash.slice(1))
+  ? location.hash.slice(1)
+  : "";
+if (location.hash || callback || callbackError)
+  history.replaceState(null, "", location.pathname);
 window.addEventListener("hashchange", () => location.reload());
 
 let hindi = false;
@@ -59,8 +65,7 @@ function translateLogin() {
   el("enter").textContent = accessText("signIn");
   el("reveal").textContent =
     el("secret").type === "password" ? accessText("show") : accessText("hide");
-  el("help").textContent = accessText("help");
-  el("answer").textContent = accessText("answer");
+  paintAccount();
   document.querySelector("footer").textContent = accessText("footer");
 }
 el("language").onclick = () => {
@@ -95,19 +100,22 @@ function view(template) {
 }
 function showAccess() {
   document.querySelector(".panel").scrollIntoView({ block: "center" });
-  document.querySelector("#login input")?.focus({ preventScroll: true });
+  document
+    .querySelector("#login input:enabled")
+    ?.focus({ preventScroll: true });
 }
 el("jump").onclick = showAccess;
-function login() {
+function login(start = "login") {
   clearTimeout(expiryTimer);
   sessionStorage.removeItem("aangan.live");
   session = undefined;
   view(mode === "supabase" ? "account" : "signin");
   if (mode === "supabase") {
+    step = ["signup", "recover"].includes(start) ? start : "login";
+    pendingSession = undefined;
+    bindAccount();
     translateLogin();
-    if (entryRoute === "signup") el("help").closest("details").open = true;
-    if (invitation || entryRoute === "login" || entryRoute === "signup")
-      showAccess();
+    if (invitation || entryRoute || callback || callbackError) showAccess();
     el("reveal").onclick = () => {
       const field = el("secret");
       field.type = field.type === "password" ? "text" : "password";
@@ -127,7 +135,7 @@ async function api(path, method = "GET", data) {
     body: JSON.stringify(data),
   });
   const body = await response.json();
-  if (current !== session) throw Error("Sign in again.");
+  if (current?.user !== session?.user) throw Error("Sign in again.");
   if (response.status === 401) {
     if (!current && el("secret")) throw Error(accessText("badLogin"));
     login();
@@ -137,6 +145,12 @@ async function api(path, method = "GET", data) {
         : "Check your sign-in details.",
     );
   }
+  if (body.error === "recent_login_required")
+    throw Error("Sign out and sign in again before deleting your account.");
+  if (response.status === 503 && path === "close-account")
+    throw Error(
+      "Could not confirm deletion. Please sign in again to check your account.",
+    );
   if (response.status === 404)
     throw Error("This link or household is unavailable for your account.");
   if (response.status === 410)
@@ -163,6 +177,7 @@ function button(parent, text, action) {
 async function homes() {
   const items = await api("households");
   view("homes");
+  if (mode === "supabase") securityPanel(items);
   if (mode === "supabase")
     el("address").textContent =
       "Share this account ID with the administrator inviting you. " +
@@ -326,9 +341,10 @@ async function run(action) {
   pending = true;
   const submit = el("enter");
   if (submit) {
-    submit.disabled = true;
+    for (const b of document.querySelectorAll("#content button"))
+      b.disabled = true;
     el("language").disabled = true;
-    submit.textContent = accessText("signingIn");
+    submit.textContent = accessText("working");
   }
   el("status").textContent = "";
   try {
@@ -338,12 +354,15 @@ async function run(action) {
       submit && error instanceof TypeError
         ? accessText("connection")
         : error.message;
-    if (submit && el("secret")) el("secret").focus();
+    if (submit) announce(el("status").textContent);
   } finally {
     if (submit) {
       el("language").disabled = false;
-      submit.disabled = false;
-      submit.textContent = accessText("signIn");
+      if (submit.isConnected) {
+        for (const b of document.querySelectorAll("#content button"))
+          b.disabled = false;
+        translateLogin();
+      }
     }
     pending = false;
   }
@@ -351,7 +370,9 @@ async function run(action) {
 el("logout").onclick = () =>
   run(async () => {
     try {
-      await api("session", "DELETE");
+      if (session?.handle)
+        await account("logout", { handle: session.handle }, session);
+      else await api("session", "DELETE");
     } finally {
       login();
     }
@@ -363,23 +384,11 @@ document.addEventListener("submit", (e) => {
   const values = Object.fromEntries(new FormData(form));
   run(async () => {
     if (form.id === "login") {
-      if (!el("secret")) form.reset();
-      else {
-        el("secret").value = "";
-        el("secret").type = "password";
-        translateLogin();
-      }
-      session = await api(
-        "session",
-        "POST",
-        mode === "supabase" ? values : { code: values.code.trim() },
+      if (mode === "supabase") return submitAccount(values);
+      form.reset();
+      await signedIn(
+        await api("session", "POST", { code: values.code.trim() }),
       );
-      expiryTimer = setTimeout(
-        login,
-        Math.max(0, session.expires - Date.now()),
-      );
-      await homes();
-      if (invitation && /^[0-9a-f-]{36}$/.test(invitation)) await review();
     } else if (form.id === "create") {
       const home = await api(
         "households",
@@ -404,12 +413,27 @@ async function start() {
   if (mode === "local")
     document.querySelector("footer").textContent =
       "Saved on this computer · Use fictional information only";
+  if (mode === "supabase") {
+    if (callback || callbackError) {
+      login();
+      if (callbackError) return announce(accessText("invalidLink"));
+      return run(async () =>
+        signedIn(await account("exchange", { code: callback })),
+      );
+    }
+  }
   const live = JSON.parse(sessionStorage.getItem("aangan.live") || "null");
   if (!invitation && live?.session?.expires > Date.now()) {
     session = live.session;
-    expiryTimer = setTimeout(login, session.expires - Date.now());
+    schedule();
     run(homes);
-  } else login();
+  } else {
+    login(entryRoute);
+    if (mode === "supabase") {
+      options = await account("options").catch(() => ({}));
+      if (el("secret")) translateLogin();
+    }
+  }
 }
 start().catch(() => {
   el("status").textContent = "Couldn’t connect. Reload to try again.";
