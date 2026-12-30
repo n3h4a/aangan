@@ -286,3 +286,190 @@ function securityPanel(items) {
       announce("Your account was deleted.");
     });
 }
+
+// A request only identifies a recipient. The administrator still creates the
+// invitation, and the recipient must sign in and explicitly accept it.
+function piece(tag, text, style) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (style) node.className = style;
+  return node;
+}
+function shareCard(parent, link, label, message) {
+  const field = piece("input");
+  field.readOnly = true;
+  field.value = link;
+  field.setAttribute("aria-label", label);
+  field.onclick = () => field.select();
+  const feedback = piece("div", "", "hint");
+  feedback.setAttribute("role", "status");
+  parent.append(field);
+  button(parent, "Copy link", async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      feedback.textContent = "Link copied. Send it privately.";
+    } catch {
+      field.focus();
+      field.select();
+      feedback.textContent = "Select Copy to copy the highlighted link.";
+    }
+  });
+  if (navigator.share) button(parent, "Share privately", async () => {
+    try {
+      await navigator.share({title:"Aangan", text:message, url:link});
+    } catch (e) {
+      if (e.name !== "AbortError") feedback.textContent = "Try copying the link instead.";
+    }
+  });
+  parent.append(feedback);
+}
+function familyName(form) {
+  const input = form.elements.display;
+  const label = piece("label","Family relationship (optional)");
+  const select = piece("select");
+  for(const name of ["","Mother","Father","Grandparent","Daughter","Son","Sibling","Partner","Friend","Caregiver","Other"]) {
+    select.add(new Option(name || "Just use my name",name));
+  }
+  label.append(select);
+  const custom = piece("input");
+  custom.hidden = true;
+  custom.maxLength = 24;
+  custom.placeholder = "e.g. Maasi";
+  custom.setAttribute("aria-label","Your relationship");
+  const preview = piece("p","","namePreview");
+  const update = () => {
+    const other = select.value === "Other";
+    custom.hidden = !other;
+    custom.required = other;
+    const relation = other ? custom.value.trim() : select.value;
+    const name = input.value.trim();
+    const full = relation ? name+" · "+relation : name;
+    input.setCustomValidity(full.length>60 ? "Shorten your name or relationship to fit 60 characters together." : "");
+    custom.setCustomValidity(other && !relation ? "Enter a relationship." : "");
+    preview.textContent = name ? "Your family will see “"+full+"”" : "Choose what everyone calls you. Your relationship won’t change your permissions.";
+    return full;
+  };
+  input.parentElement.after(label,custom,preview);
+  for (const node of [input,select,custom]) node.oninput = update;
+  update();
+  form.addEventListener("formdata",e=>{e.formData.set("display",update())});
+}
+function welcomeHome(items) {
+  const title = el("content").querySelector("h1");
+  title.before(piece("div",hindi?"अपना आँगन":"Make yourself at home","stamp"));
+  const intro = piece("div","","postcard");
+  const request = piece("div","","postcard");
+  const create = el("create");
+  el("address").hidden = true;
+  el("security").before(create,request);
+  familyName(create);
+  request.append(piece("h2", "Already have a family here?"),piece("p","Send your personal link to the person who manages your home. It contains your account ID. They can invite you, but it gives them no access to your account."));
+  shareCard(request,location.origin+"/join/#request="+session.user,"My request link","Please invite me to our family on Aangan. Open this link and choose our home.");
+  if (requestedPerson) {
+    intro.append(piece("h2","Someone would like to join"),piece("p","Confirm who sent the link privately. Choose a home you manage, then check their role before inviting them."));
+    button(intro,"Dismiss request",()=>{requestedPerson="";intro.remove()});
+  } else {
+    intro.append(piece("h2",items.length?"Where are you headed?":"Who are you here with?"),piece("p",hindi?"अपने परिवार के लिए घर बनाएँ या परिवार से न्योता माँगें।":"Start a private space for calls, everyday plans and little notes. If someone already started one, ask to join theirs."));
+  }
+  const choices = piece("div","","choices");
+  function jump(node) {
+    node.scrollIntoView({block:"start"});
+    node.querySelector("input,button")?.focus({preventScroll:true});
+  }
+  button(choices,"Start a home",()=>jump(create));
+  button(choices,"Ask to join",()=>jump(request));
+  intro.append(choices);
+  title.after(intro);
+  if(items.length) {
+    create.hidden=true;
+    choices.firstElementChild.onclick=()=>{create.hidden=false;jump(create)};
+  }
+}
+function firstVisit(home,path,admin,pending) {
+  const parent = home.members[home.viewer] === "parent";
+  const empty = parent ? !home.checkIns?.some(x=>x.actor===home.viewer) : !home.tasks?.some(x=>x.owner===home.viewer);
+  const alone = Object.keys(home.members).length===1;
+  const dashboard = el("dashboard");
+  if(admin){
+    const label=el("invite").elements.recipient.parentElement;
+    label.before(piece("p","Ask your relative to sign in, choose Ask to join and send their link privately. Check who sent it before you invite them.","hint"));
+    const field = label.querySelector("input");
+    label.firstChild.textContent = "Personal link or account ID";
+    field.oninput = ()=>{
+      const prefix=location.origin+"/join/#request=";
+      const raw = field.value.trim();
+      field.value=raw.startsWith(prefix)?raw.slice(prefix.length):raw;
+    };
+    if(requestedPerson) field.value=requestedPerson;
+    const role = el("invite").elements.role;
+    role.options[0].text="Family · manage plans";
+    role.options[1].text="Parent · ask for calls";
+    el("invite").append(piece("p","After creating the invitation, send its link back to that person. Only their signed-in account can accept.","hint"));
+  }
+  if(!empty && !alone && !requestedPerson && !pending.length)return;
+  const welcome=piece("div","","postcard");
+  welcome.append(piece("div",hindi?"घर में आपका स्वागत है":"A little hello","stamp"),piece("h2",(home.names?.[home.viewer]||"Welcome").split(" · ")[0]+", you’re home."));
+  const actions=piece("div","","choices");
+  welcome.append(piece("p",alone?"It’s just you here for now. Anything you add will be visible to people who join later.":"Only your household will see what you share here."),actions);
+  if(admin) button(actions,pending.length?"Share invitation":"Invite family",()=> {
+    const target=pending.length?el("links"):el("invite");
+    target.scrollIntoView({block:"center"});
+    target.querySelector("input")?.focus({preventScroll:true});
+  });
+  dashboard.before(welcome);
+  if(empty){
+    const draft=piece("form");
+    draft.hidden=true;
+    const label=piece("label",parent?"A note for everyone":"What will you take care of?");
+    const input=piece("input");
+    input.required=true;
+    input.maxLength=parent?140:80;
+    input.value=parent?(hindi?"आज चाय पर तुम्हारी याद आई।":"Had my chai. Thought of you today."):(hindi?"घर पर फ़ोन करना":"Call home after chai");
+    label.append(input);
+    draft.append(label);
+    const time=piece("input");
+    if(!parent){
+      const when=piece("label","Today’s time in India");
+      time.type="time";
+      time.required=true;
+      when.append(time);
+      draft.append(when);
+    }
+    const submit=piece("button",parent?"Share note":"Add to my plan","primary");
+    const feedback=piece("p","","hint");
+    feedback.setAttribute("role","status");
+    draft.append(submit,feedback);
+    welcome.append(draft);
+    button(actions,parent?"Leave a note":"Plan my first call",()=>{
+      draft.hidden=!draft.hidden;
+      if(!draft.hidden) input.focus();
+    });
+    let previous,key;
+    draft.onsubmit=e=>{
+      e.preventDefault();
+      run(async()=>{
+        const value=input.value.trim();
+        if(!value){input.focus();return}
+        const body=parent?{kind:"note",note:value}:{title:value,owner:home.viewer,time:time.value};
+        const signature=JSON.stringify(body);
+        if(previous!==signature) key=crypto.randomUUID();
+        previous=signature;
+        submit.disabled=true;
+        feedback.textContent="Saving…";
+        try{
+          await api(path+(parent?"/check-ins":"/tasks"),"POST",body,key);
+          const result=piece("p",parent?"Note saved for your family.":"Added to your plan for "+body.time+" IST.","receipt");
+          result.setAttribute("role","status");
+          actions.lastElementChild.remove();
+          draft.replaceWith(result);
+          dashboard.focus();
+        }catch(e){
+          submit.disabled=false;
+          feedback.textContent="Couldn’t confirm the save. Retry with the same details or check your dashboard.";
+          throw e;
+        }
+      });
+    };
+  }
+  button(welcome,"Maybe later",()=>{welcome.remove();dashboard.focus()});
+}

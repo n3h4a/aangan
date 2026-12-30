@@ -813,3 +813,33 @@ footer {
     padding: 9px 12px;
   }
 }
+
+#about {font: 510 clamp(23px, 3vw, 36px)/1.25 Fraunces,Georgia,serif;}
+#begin {background:#ffda9e;color:#163f39;margin-bottom:28px;}
+body:not(.entry) {background:linear-gradient(#f9e6cc, #f8f5ec 460px);}
+body:not(.entry) #banner {height:110px;}
+body:not(.entry) .panel {box-shadow:0 15px 55px #61340f12;}
+body:not(.entry) h2 {font-size:clamp(25px,4vw,34px);}
+body:not(.entry) #who {color:#835239;}
+.postcard {
+position:relative;
+margin:20px 0;
+border-radius:6px 22px 22px 22px;
+border:1px solid #e6cfaa;
+padding:clamp(16px,4vw,28px);
+background:radial-gradient(circle at 98% 0%, #f8ca8170,transparent 106px),#fff1d9;
+}
+.postcard:before {content:"";position:absolute;top:-5px;left:20px;width:58px;height:11px;transform:rotate(-4deg);background:#e7bc77ad;}
+.postcard h2 {margin:8px 0;}
+.postcard p {margin:10px 0 16px;}
+.stamp {font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:#9c4227;}
+.choices {display:flex;gap:8px;flex-wrap:wrap;}
+.choices button, #links button:first-of-type {background:var(--ink);color:var(--cream);}
+.choices button+button {background:#fffdf5;color:var(--ink);border:1px solid #c2ab85;}
+.receipt,.namePreview {background:#e9efe3;border-radius:12px;padding:12px;font-size:15px;}
+#links .line {background:#eff2e6;padding:16px;border-radius:16px;}
+#links .line input {flex-basis:100%;}
+#links .line span {font-size:14px;}
+#invite,#create {scroll-margin-top:18px;}
+.postcard form {margin-top:14px;}
+#security {margin-top:24px;}

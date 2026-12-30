@@ -53,6 +53,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: |
+          npx prettier --write api/join.js api/accounts.js api/join.css api/join.html supabase/checks/integration.test.ts
+          git diff -U0 -- api supabase/checks
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db
