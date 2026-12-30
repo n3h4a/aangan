@@ -18,6 +18,12 @@ Forgot your password? Use the recovery link above. Request one link at a time an
 
 Signing out of other devices revokes their renewal rights. Current access tokens can remain valid until expiry. Sign out on the device itself before handing a shared phone back.
 
+## What the release checks cover
+
+The [browser test](../supabase/checks/integration.test.ts) uses an isolated Supabase instance and a disposable inbox on GitHub Actions. A new founder waits for confirmation, follows the email link in the same browser, creates a household as a parent and manages the account. A second user follows a recovery link and signs in with the new password.
+
+The [live checks](../scripts/check-pages.mjs) read the provider settings and open the forms without sending email. Before inviting families, verify both messages reach an outside test inbox you control and that each link returns to Aangan.
+
 ## Hosting checklist
 
 Cloudflare serves `aangan-d38.pages.dev` from `phase-18-preview`. A push to `main` creates a preview deployment. After testing a release, move both branches to the same reviewed commit, preserving both histories. The live checks compare `/join/revision.txt` to the commit being tested before opening the account forms.
