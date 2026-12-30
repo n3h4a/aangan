@@ -261,7 +261,7 @@ export function App({ live }: { live?: Live }) {
     setDay,
     setMessage,
   });
-  const respond=respondToCall(writes,tasks,person,parent,offline);
+  const respond=respondToCall(writes,tasks,person,parent,offline,hi);
   const call = callRequest(writes, request, tasks, L);
 
   const shelf = (

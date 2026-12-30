@@ -1,4 +1,5 @@
 {
+  "cancelPromisedCall": "Cancel this call? {owner} will see that you no longer need it.",
   "slotTaken": "Another plan uses this call time. Choose a different minute.",
   "timePassed":"Choose a future time within the next 24 hours.",
   "viewUnavailable": "This part of Aangan couldn't open.",

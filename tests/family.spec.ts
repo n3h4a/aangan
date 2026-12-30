@@ -230,7 +230,7 @@ test("family agrees a callback, transfers it and leaves a closing note",async({p
  await switchTo(page,"Ma");
  await page.getByText("Ask for another time").click();
  await switchTo(page,"Anaya");
- await page.getByRole("button",{name:/New time requested/}).click();
+ await page.locator(".priority button").filter({hasText:"New time requested"}).click();
  await dialog.getByText("Reschedule").click();
  await dialog.getByText("1 hour",{exact:true}).click();
  await dialog.getByText("Send new time").click();

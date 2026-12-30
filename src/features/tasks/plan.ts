@@ -12,7 +12,7 @@ export function buildPlan(
   const tasks = [...source].sort(
     (a, b) => taskDay(a) - taskDay(b) || a.time.localeCompare(b.time),
   );
-  const behind = tasks.some((t) => !t.done && taskDay(t) < taskDay());
+  const behind = tasks.some((t) => !t.done && taskDay(t) !== taskDay());
   const mine = tasks.filter((t) => t.owner === person && !t.done);
   const waiting = tasks.filter((t) => t.offer?.to === person);
   const open = tasks.filter((t) => !t.owner);

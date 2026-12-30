@@ -25,7 +25,7 @@ export function status(t:Task,hi=false){
   if(t.callbackState==="confirmed")return hi?"समय पक्का है":"Time agreed";
   return hi?"जवाब बाकी है":"Awaiting reply";
 }
-export function respondToCall({live,log,finish}:Writes,tasks:Task[],person:string,parent:boolean,offline:boolean):Respond {
+export function respondToCall({live,log,finish}:Writes,tasks:Task[],person:string,parent:boolean,offline:boolean,hi:boolean):Respond {
   return (t,reply)=>{
     if(!t.call||t.done||offline)return;
     if(live){
@@ -54,6 +54,6 @@ export function respondToCall({live,log,finish}:Writes,tasks:Task[],person:strin
       next.callbackState=reply.action==="confirm"?"confirmed":"change";
       event=reply.action==="confirm"?"confirmed the call time.":"asked for another time.";
     }
-    log({tasks:tasks.map(x=>x.id===t.id?next:x)},event,"Call updated");
+    log({tasks:tasks.map(x=>x.id===t.id?next:x)},event, hi?"फ़ोन का समय अपडेट हुआ":"Call updated");
   };
 }

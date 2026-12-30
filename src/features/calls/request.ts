@@ -8,6 +8,7 @@ export function callRequest(
   L: Translate,
 ) {
   return function call() {
+    if(request?.owner && !window.confirm(L("cancelPromisedCall",{owner:request.owner}))) return;
     if (live) {
       if (request) live.save("tasks/" + request.id, undefined, request.version);
       else live.save("check-ins", { kind: "call" });
