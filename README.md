@@ -110,6 +110,12 @@ In Aangan, **asking and accepting are separate steps**. Anaya stays responsible 
 
 **Public preview** · The demo uses fictional people and saves changes in this browser. Use sample details only. Aangan is for everyday coordination and cannot dispatch urgent help.
 
+## A simpler morning for Ma
+
+[Open Ma’s dashboard in Hindi](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi). Tap **मुझे फ़ोन करें** once to ask for a call. The button now takes you to the request, so a second tap won’t cancel it. **बड़े अक्षर** enlarges the controls and **मेरी योजना देखें** jumps to the plan. With a matching on-device voice, **मेरी योजना सुनें** reads the next few commitments aloud.
+
+[Open the family dashboard](https://aangan-d38.pages.dev/demo/?start=family) to pick up the call. The first task card shows what’s yours to do next, or where someone could use a hand. [Reading and navigation guide](docs/FRONTEND.md#reading-and-navigation)
+
 ## Three things to try on a phone
 
 - **Share a note without typing.** Switch to Ma, choose हिन्दी, then संदेश लिखें. Pick a phrase and edit it before saving. Try asking for a call and switch back to Anaya to see the request above the plan.

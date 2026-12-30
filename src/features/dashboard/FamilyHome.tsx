@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Plus, Sun } from "lucide-react";
 import { pretty, type Task, type Day } from "../../family";
 import { type Live } from "../../live";
 import { StoryCard } from "../../StoryCard";
@@ -42,8 +42,20 @@ export function FamilyHome({
   plan: Plan;
 }) {
   const { tasks, behind, done, open, lists } = plan;
+  const next =
+    lists.Mine.find((t) => !t.call) ?? open.find((t) => !t.done && !t.call);
+  const others = lists.All.filter((t) => t !== next).slice(0, next ? 4 : 5);
   return (
-    <div className="homeGrid">
+    <div className={"homeGrid" + (next ? " withNext" : "")}>
+      {next && (
+        <section className="nextTask" aria-labelledby="nextLabel">
+          <h2 id="nextLabel">
+            <Sun size={17} />
+            {next.owner ? "Next on your list" : "Needs a hand"}
+          </h2>
+          <ul>{taskRow(next)}</ul>
+        </section>
+      )}
       <div className="homeStories">
         <Postcard
           author={home?.author ?? "Ma"}
@@ -85,14 +97,12 @@ export function FamilyHome({
               <Plus size={18} /> Add task
             </button>
           </div>
-          {chatBar}
-          {reminder}
           {tasks.length ? (
             <>
               <small>
                 {done.length} of {tasks.length} done · {open.length} unassigned
               </small>
-              <ul>{lists.All.slice(0, 5).map(taskRow)}</ul>
+              {others.length > 0 && <ul>{others.map(taskRow)}</ul>}
             </>
           ) : (
             <p>Nothing planned yet. Start with a little time together.</p>
@@ -108,6 +118,8 @@ export function FamilyHome({
             See full plan
             <ArrowRight size={16} />
           </button>
+          {chatBar}
+          {reminder}
         </section>
         <section className="activity">
           <div className="row spread">

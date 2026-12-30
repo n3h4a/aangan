@@ -1,12 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { Listen } from "../../components/ui/Listen";
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Heart,
   CalendarDays,
   Search,
-  Volume2,
-  Square,
   Type,
   PenLine,
   Copy,
@@ -16,72 +15,6 @@ import type { Letter } from "../../family";
 import { Post } from "../../Letters";
 
 import type { Translate as Language } from "../../locales";
-
-function Listen({ text, L }: { text: string; L: Language }) {
-  const [voices, list] = useState<SpeechSynthesisVoice[]>([]);
-  const [playing, play] = useState(false);
-  const [failed, fail] = useState(false);
-  const active = useRef<SpeechSynthesisUtterance | null>(null);
-  const engine = window.speechSynthesis;
-  useEffect(() => {
-    if (!engine) return;
-    const load = () => list(engine.getVoices().filter((v) => v.localService));
-    load();
-    engine.addEventListener("voiceschanged", load);
-    return () => {
-      engine.removeEventListener("voiceschanged", load);
-      if (active.current) {
-        active.current = null;
-        engine.cancel();
-      }
-    };
-  }, [engine, text]);
-  const code = /[\u0900-\u097f]/.test(text) ? "hi" : "en";
-  const voice =
-    voices.find((v) => v.lang === code + "-IN") ??
-    voices.find((v) => v.lang.split(/[-_]/)[0] === code);
-  if (!voice || !window.SpeechSynthesisUtterance) return null;
-  function speak() {
-    if (playing) {
-      active.current = null;
-      engine.cancel();
-      play(false);
-      return;
-    }
-    const phrase = new SpeechSynthesisUtterance(text);
-    phrase.voice = voice!;
-    phrase.lang = voice!.lang;
-    phrase.rate = 0.9;
-    active.current = phrase;
-    const finish = () => {
-      if (active.current === phrase) {
-        active.current = null;
-        play(false);
-      }
-    };
-    phrase.onend = finish;
-    phrase.onerror = () => {
-      if (active.current === phrase) {
-        fail(true);
-        finish();
-      }
-    };
-    fail(false);
-    play(true);
-    engine.speak(phrase);
-  }
-  return (
-    <>
-      <button onClick={speak}>
-        {playing ? <Square size={17} /> : <Volume2 size={17} />}
-        {playing ? L("stop") : L("readAloud")}
-      </button>
-      {failed && (
-        <small role="status">{L("voiceUnavailableOnThisDevice")}</small>
-      )}
-    </>
-  );
-}
 
 function Reply({
   name,

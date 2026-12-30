@@ -119,7 +119,7 @@ export function HelpBoard({
                 <span>
                   {t.done ? <Check size={18} /> : null}
                   {t.owner ? name(t.owner) : L("stillOpen")} ·{" "}
-                  {t.done ? L("done") : pretty(t.time) + " IST"}
+                  {t.done ? L("done") : pretty(t.time, hi) + (hi ? "" : " IST")}
                 </span>
                 {!parent && (
                   <button onClick={() => show(t)}>

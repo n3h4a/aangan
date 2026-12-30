@@ -113,6 +113,7 @@ function project(s: Snapshot) {
     name: s.name,
     author: note && display(note.actor),
     noteId: note?.id,
+    noteAt: note?.at,
     noteDate:
       note &&
       new Date(note.at).toLocaleDateString("en-GB", {

@@ -1,0 +1,474 @@
+.skipHome {
+  position: fixed;
+  z-index: 15;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-150%);
+  background: var(--ink);
+  color: white;
+  border-radius: 10px;
+  padding: 12px;
+}
+.skipHome:focus {
+  transform: none;
+}
+main:focus-visible {
+  outline: 2px solid #8d381b;
+  outline-offset: 3px;
+}
+:where(
+  a,
+  button,
+  summary,
+  select,
+  input,
+  textarea,
+  [tabindex="-1"]
+):focus-visible {
+  outline: 3px solid #8d381b;
+  outline-offset: 3px;
+}
+.conversation button:focus-visible,
+.conversation label:focus-within {
+  outline: 3px solid #ffe894;
+  outline-offset: 3px;
+}
+:where(a, button, summary, select, input, textarea, [tabindex="-1"]) {
+  scroll-margin-block: 18px;
+}
+:lang(hi):is(h1, h2, h3, blockquote, .letterDoor b, .kicker, .promiseTime) {
+  letter-spacing: normal;
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
+}
+:lang(hi) i {
+  font-style: normal;
+}
+.parentPage {
+  max-width: 900px;
+}
+.parentPage .parent {
+  margin-top: clamp(12px, 2vw, 26px);
+}
+.parent .parentWelcome {
+  background: linear-gradient(108deg, #fae3c0, #fff3db 70%);
+  border: 1px solid #efdcbb;
+  position: relative;
+  gap: 4px;
+  padding: 0 clamp(12px, 4%, 36px);
+}
+.parent .parentWelcome img {
+  align-self: flex-end;
+  width: clamp(94px, 34%, 190px);
+  margin: 10px 0 -1%;
+}
+.parent .parentWelcome > div {
+  padding: 18px 0;
+}
+.parentWelcome h1 {
+  font-size: clamp(30px, 4.4vw, 52px);
+  margin: 5px 0;
+}
+.parentWelcome .dayLabel {
+  font-weight: 600;
+  color: #755031;
+  font-size: clamp(14px, 2vw, 17px);
+}
+.parent .parentWelcome p {
+  font-size: clamp(17px, 2.3vw, 22px);
+  margin: 0;
+}
+.dayTools {
+  display: flex;
+  align-items: center;
+  gap: 2px 15px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.dayTools button {
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #94aba1;
+}
+.dayTools button:last-of-type {
+  margin-left: auto;
+}
+.dayTools button:hover,
+.dayTools [aria-pressed="true"] {
+  color: #96391f;
+}
+.parent .parentChoices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.parent .parentChoices button {
+  border-radius: 18px;
+  padding: 16px 9px;
+  background: #fffef9;
+  color: var(--ink);
+  border: 1px solid #c9d7cd;
+  font-size: 20px;
+  line-height: 1.38;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  min-height: 106px;
+}
+.parent .parentChoices button svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.8;
+}
+.parent .parentChoices .okayTile {
+  background: #194f44;
+  color: #fffaf0;
+  border-color: #194f44;
+}
+.parent .parentChoices .callTile {
+  background: #a53c26;
+  color: white;
+  border-color: #a53c26;
+}
+.parent .parentChoices .openCall {
+  background: #ffe4c5;
+  color: #75331d;
+  border-color: #dfbb98;
+}
+.parentChoices button:hover:enabled {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.parentChoices button:active:enabled {
+  box-shadow: inset 0 0 0 3px currentColor;
+}
+.parent .callPost {
+  font-size: 19px;
+  line-height: 1.5;
+}
+.parent .callPost p {
+  margin: 6px 0;
+  font-size: 17px;
+}
+.callPost .cancelRequest {
+  display: flex;
+  margin-top: 8px;
+  font-size: 16px;
+  color: #8b301b;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.homeNote {
+  background: #fffdf7;
+  border-left: 4px solid #c68147;
+  padding: 14px 18px;
+  border-radius: 2px 16px 16px 2px;
+  margin: 22px 0;
+  overflow-wrap: anywhere;
+}
+.homeNote small {
+  font-size: 16px;
+  font-weight: 550;
+}
+.homeNote p {
+  font-size: 19px;
+  line-height: 1.5;
+  margin: 5px 0;
+  white-space: pre-wrap;
+}
+.homeNote b {
+  color: #92341f;
+}
+.dayColumns {
+  display: grid;
+  gap: clamp(25px, 4vw, 50px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 26px;
+}
+.dayColumns .letterDoor {
+  margin-top: 0;
+}
+.dayColumns section > small {
+  margin-top: 5px;
+  font-size: 16px;
+}
+.dayList {
+  margin-top: 16px;
+}
+.dayList li {
+  display: grid;
+  grid-template-columns: minmax(85px, 29%) 1fr;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  border-top: 1px solid #d5dcd3;
+  padding: 15px 0;
+  font-size: 18px;
+}
+.dayList li span {
+  display: block;
+}
+.dayList .timeSlot {
+  color: #93411e;
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  font-weight: 650;
+}
+.dayList .finished .timeSlot {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  color: #30574d;
+}
+.dayList .finished b {
+  color: #4b625b;
+}
+.dayList b + span {
+  color: #476059;
+  margin-top: 3px;
+  font-size: 17px;
+}
+.dayList .afterCall {
+  color: var(--ink);
+}
+.bigPrint:is(main, div)
+  :is(.parent, dialog, .syncbar, footer)
+  :is(
+    button:not(.icon),
+    small,
+    p,
+    label,
+    input,
+    select,
+    textarea,
+    .dayLabel,
+    .timeSlot,
+    .dayList li,
+    .dayList b + span,
+    .letterDoor b,
+    .callPost,
+    .helpAnswer,
+    .helpWaiting,
+    .helpWho,
+    .dayTools button,
+    .memoryPicker label
+  ) {
+  font-size: 21px;
+  line-height: 1.55;
+  letter-spacing: normal;
+}
+.parent .parentChoices button:nth-child(3) {
+  background: #f8eddb;
+  border-color: #e5d6ba;
+  color: #704425;
+}
+.parent .parentChoices button:nth-child(4) {
+  background: #fffdf9;
+  border-color: #d4c6a9;
+}
+.bigPrint {
+  overflow-wrap: anywhere;
+}
+.bigPrint .dayList li {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.bigPrint .parentChoices button,
+.bigPrint .dayList b {
+  font-size: 24px;
+}
+.bigPrint .dayTools {
+  justify-content: space-between;
+}
+.bigPrint .dayTools button:last-of-type {
+  margin-left: 0;
+}
+.bigPrint dialog :is(label, p, button),
+.bigPrint .parent button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.bigPrint .letterDoor {
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  padding-inline: 10px;
+  gap: 10px;
+}
+.bigPrint .whatHelp {
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+.bigPrint .parentWelcome img {
+  width: 28%;
+}
+.bigPrint .parentWelcome h1 {
+  font-size: clamp(33px, 5vw, 60px);
+}
+.controls .switch {
+  min-width: 44px;
+}
+.priority {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0;
+}
+.priority .alert {
+  margin: 0;
+  border: 1px solid #ecc28e;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.priority .alert:hover {
+  background: #ffdbb0;
+}
+.nextTask {
+  background: #e7efe6;
+  border: 1px solid #d3e1d4;
+  border-radius: 19px;
+  padding: 12px 16px 5px;
+  min-width: 0;
+}
+.nextTask h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    700 15px/1.4 "DM Sans Variable",
+    sans-serif;
+  letter-spacing: 0;
+  color: #345a50;
+}
+.nextTask .task {
+  gap: 4px;
+  border: none;
+}
+.nextTask .detail {
+  padding: 6px 0;
+  gap: 6px;
+}
+.nextTask .take {
+  color: #762e18;
+}
+.nextTask .tasktitle {
+  font-size: 18px;
+}
+.nextTask .owner .face {
+  display: none;
+}
+.nextTask small {
+  color: #41574e;
+  font-size: 14px;
+}
+.snapshot .tick,
+.nextTask .tick {
+  width: 44px;
+}
+.snapshot .tasktitle {
+  font-size: 16px;
+}
+.snapshot .tasktitle small,
+.snapshot .owner {
+  font-size: 14px;
+}
+.homeGrid.withNext .homeStories {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+}
+.homeGrid.withNext .nextTask {
+  grid-column: 2;
+  grid-row: 1;
+}
+.homeGrid.withNext .homeSide {
+  grid-column: 2;
+  grid-row: 2;
+}
+.homeGrid.withNext {
+  row-gap: 22px;
+  grid-template-rows: auto 1fr;
+}
+
+@media (max-width: 840px) {
+  body:has(nav) main :is(a, button, select, input) {
+    scroll-margin-bottom: 96px;
+  }
+  .homeGrid.withNext {
+    grid-template-rows: auto;
+    gap: 18px;
+  }
+  .homeGrid.withNext .nextTask {
+    grid-row: 1;
+    grid-column: 1;
+    padding: 10px 14px 3px;
+  }
+  .homeGrid.withNext .snapshot {
+    grid-row: 3;
+  }
+  .nextTask .tasktitle {
+    font-size: 17px;
+  }
+  .nextTask .go {
+    display: block;
+  }
+  .parent .parentChoices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .parent .parentChoices button {
+    min-height: 94px;
+    padding: 12px 6px;
+    font-size: 18px;
+  }
+  .parentPage.bigPrint .parentChoices button {
+    font-size: 22px;
+  }
+  .dayColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dayTools {
+    gap: 1px 10px;
+  }
+  .dayTools button {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .parentWelcome h1 {
+    font-size: clamp(26px, 7vw, 40px);
+  }
+  .parent .parentWelcome > div {
+    padding: 13px 0;
+  }
+  .parentWelcome h1 {
+    margin: 3px 0;
+  }
+  .dayList li {
+    grid-template-columns: minmax(83px, 28%) 1fr;
+  }
+  .parentPage .syncbar {
+    gap: 2px 12px;
+  }
+}
+@media (max-width: 390px) {
+  .parent .parentWelcome {
+    padding: 0 10px 0 14px;
+    border-radius: 18px;
+  }
+  .parent .parentWelcome img {
+    width: 32%;
+  }
+  .dayTools button:last-of-type svg:last-child {
+    display: none;
+  }
+  .nextTask .go {
+    display: none;
+  }
+  .parentPage .dayLabel {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

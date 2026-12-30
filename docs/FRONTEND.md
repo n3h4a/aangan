@@ -50,3 +50,15 @@ Try the [plan](https://aangan-d38.pages.dev/demo/?start=family#/plan) or the [jo
 - Load Plan, Family, Journal, the task editor, the calendar and the letter reader in separate chunks. The service worker prepares the public chunks for later offline reading. It does not cache private API responses.
 - Keep the responsive SVG illustrations and compressed WebP portraits. Reserve the illustration space before images arrive. The handoff lab is available only through the development build.
 - The [architecture tests](../tests/architecture.spec.ts) cover language parity, form boundaries, household projections, deep links and keyboard navigation. [Pages checks](../scripts/check-pages.mjs) exercise the packaged app, routes, animation controls and offline reading. See [verification](VERIFICATION.md) for the physical-device checks still required.
+
+## Reading and navigation
+
+A parent can ask for a call with one tap. Once the request appears, that spot links to its status. Cancellation sits separately below. A proposed time still needs the parent’s agreement. The app never dials a telephone number.
+
+Family members see pending handoffs and callback requests at the top. Home then highlights their earliest unfinished non-call task, or an unassigned one when they have none. That item appears only once in the preview. The full Plan keeps its chronological order. A handoff changes the responsible person only after acceptance.
+
+Parents can choose English or Hindi and increase text size. Each explicit choice is saved in this browser when storage is available. The demo and shared app keep separate reading preferences. These contain no names, messages or account identifiers. The Hindi demo link explicitly opens in Hindi. Times are in India time.
+
+**Listen to my plan** is available only if the device reports a matching local voice. It reads the current callback, up to three open items and the remaining count. It never starts automatically. Free-form notes, past letters and completion messages are excluded. Task titles and owners can be spoken, so use it where you’re comfortable being overheard.
+
+[Dashboard checks](../tests/reading.spec.ts) include automatic accessibility scans of the sample family and both parent languages, keyboard focus, a simulated local voice and touch controls at narrow widths. These checks cannot establish how easy the app feels on a real phone. For the pilot, ask a parent to request a call without coaching. Record whether they can find it in two taps, understand the waiting state and find the proposed time. Check TalkBack and VoiceOver, zoom, voice quality and blocked storage with fictional details.

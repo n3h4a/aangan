@@ -24,7 +24,7 @@ Keep the courtyard, opening doors, Mishti, Ma’s chai, Indian illustrations, Hi
 | 03 | Introduce the product, choose names and relationships, share invitations and guide the first action | A relative understands the audience and completes a first shared action within two minutes. |
 | 04 | Agree on a callback time, reschedule, handle conflicts, expiry, handoffs and completion notes | Each family member can identify the owner and promised time. |
 | 05 | [Notifications](INSTALL.md#device-reminders), quiet hours, background scheduling, cross-device updates, reconnects and the installed app | A dropped connection never produces a false confirmation. |
-| 06 | Prioritise the dashboard, improve the Hindi experience, offer simpler controls and test accessibility | A parent can ask for a call in two taps without coaching. |
+| 06 | [Prioritise the dashboard](FRONTEND.md#reading-and-navigation), improve the Hindi experience, offer simpler controls and test accessibility | A parent can ask for a call in two taps without coaching. |
 | 07 | Verify household access, private storage, consent, deletion, backups, performance and monitoring | A removed member loses access and a backup can be restored. |
 | 08 | Test real devices, measure meaningful household actions and run a consent-based pilot | Ten households try five tasks over two weeks, after privacy and reliability checks. |
 | 09 | Expand everyday routines, the shared calendar, voice, photo memories and practical guidance | Families voluntarily return to use these features. |
