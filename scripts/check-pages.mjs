@@ -218,6 +218,17 @@ console.log("Pages routing, assets and private API checks passed");
       await guest.getByText("इस फ़ोन पर याद दिलाएँ").click();
       await guest.getByText("शांत समय", { exact: true }).waitFor();
       console.log("Device alert settings verified in English and Hindi at 320px");
+      await guest.getByRole("dialog").getByLabel("बंद करें").click();
+      await guest.getByRole("button", { name: "बड़े अक्षर", exact: true }).click();
+      await guest.reload();
+      await guest.getByRole("button", { name: "सामान्य अक्षर", exact: true }).waitFor();
+      assert.ok(await guest.locator(".parentChoices").evaluate(el =>
+        [...el.querySelectorAll("button")].length === 4 &&
+        [...el.querySelectorAll("button")].every(b => b.clientHeight >= 48 && b.scrollWidth <= b.clientWidth + 1)
+      ), "Four parent controls fit at larger size");
+      await guest.getByRole("button", { name: "मेरी योजना देखें" }).click();
+      assert.ok(await guest.locator("#my-plan").evaluate(el => document.activeElement === el), "Plan received focus");
+      console.log("Parent reading controls and plan focus verified at 320px");
       await guest.close();
       console.log("Callback promise and Hindi agreement verified at 320px");
     }

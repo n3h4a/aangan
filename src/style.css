@@ -1080,7 +1080,6 @@ textarea {
   }
   @keyframes enter {
     from {
-      opacity: 0.35;
       transform: translateY(5px);
     }
   }
