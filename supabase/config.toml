@@ -22,7 +22,11 @@ enable_signup = true
 
 [auth.email]
 enable_signup = true
-enable_confirmations = false
+enable_confirmations = true
+
+# The disposable inbox receives fixture confirmations and both browser flows.
+[auth.rate_limit]
+email_sent = 30
 
 [analytics]
 enabled = false

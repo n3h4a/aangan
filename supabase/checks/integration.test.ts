@@ -4,7 +4,7 @@ import { persistentApi } from "../../api/persistent.ts";
 import { supabase } from "../../api/storage.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fixture } from "./fixture.ts";
+import { fixture, mailLink } from "./fixture.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "@playwright/test";
 import { signIn, type ChangeRequest } from "../../src/supabase.ts";
@@ -218,6 +218,9 @@ test(
       .fill("founder@aangan.test");
     await account.getByLabel("Password", { exact: true }).fill(password);
     await account.locator("#enter").click();
+    await account.getByText(/check your inbox/i).waitFor();
+    assert.equal(await account.getByText("Your households").isVisible(), false);
+    await account.goto(await mailLink("founder@aangan.test", "signup"));
     await account.getByText("Your households").waitFor();
     assert.ok(
       (await account.context().cookies()).some(
@@ -273,25 +276,7 @@ test(
     await account.getByLabel("Email", { exact: true }).fill("mira@aangan.test");
     await account.locator("#enter").click();
     await account.getByText(/check your inbox/i).waitFor();
-    const inbox = "http://127.0.0.1:54324/api/v1/";
-    let mail;
-    for (let i = 0; i < 25 && !mail; i++) {
-      const result = await (await fetch(inbox + "messages")).json();
-      mail = result.messages?.find((m: any) =>
-        m.To?.some((r: any) => r.Address === "mira@aangan.test"),
-      );
-      if (!mail) await delay(200);
-    }
-    assert.ok(mail, "No recovery email in the test inbox");
-    const message = await (await fetch(inbox + "message/" + mail.ID)).json();
-    const link = message.HTML.match(
-      /href="([^"]*\/auth\/v1\/verify[^"]*)"/,
-    )?.[1]?.replaceAll("&amp;", "&");
-    assert.ok(
-      link && new URL(link).origin === url,
-      "Expected local recovery link",
-    );
-    await account.goto(link);
+    await account.goto(await mailLink("mira@aangan.test", "recovery"));
     await account
       .getByRole("heading", { name: "Choose a new password" })
       .waitFor();
