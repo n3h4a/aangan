@@ -187,6 +187,28 @@ console.log("Pages routing, assets and private API checks passed");
         return img.naturalWidth > 0;
       }));
     }
+    if (currentBuild) {
+      // Use a fresh fictional household. Never write to a signed-in account.
+      const guest = await browser.newPage({ viewport: { width: 320, height: 740 }, reducedMotion: "reduce" });
+      guest.setDefaultTimeout(15000);
+      await guest.goto(origin + "/demo/?start=parent");
+      const switchTo = async (name) => {
+        await guest.getByLabel("Switch demo profile").click();
+        await guest.getByRole("dialog").getByRole("button", { name }).click();
+      };
+      await guest.getByRole("button", { name: "Please call me" }).click();
+      await switchTo(/^Riya/);
+      await guest.getByRole("button", { name: "Ma asked for a call" }).click();
+      await guest.getByRole("button", { name: "30 min", exact: true }).click();
+      assert.ok(await guest.locator("dialog").evaluate(d => d.scrollWidth <= d.clientWidth + 1), "Callback editor fits a narrow screen");
+      await guest.getByRole("button", { name: "I’ll do it" }).click();
+      await switchTo(/^Ma/);
+      await guest.getByRole("button", { name: "Works for me" }).click();
+      await guest.getByRole("button", { name: "हिन्दी" }).click();
+      await guest.locator(".callPost").getByText("समय पक्का है").waitFor();
+      await guest.close();
+      console.log("Callback promise and Hindi agreement verified at 320px");
+    }
     console.log("Live sign-in, family demo and offline parent views with artwork passed");
   } finally {
     await browser.close();
