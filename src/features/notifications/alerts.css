@@ -1,0 +1,106 @@
+.deviceAlerts {
+  margin: 16px 0;
+  border-radius: 18px;
+  background: #f5f3e9;
+  border: 1px solid #e7e3d4;
+  overflow-wrap: anywhere;
+}
+.deviceAlerts summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  cursor: pointer;
+  padding: 10px 13px;
+  border-radius: 18px;
+}
+.deviceAlerts summary::-webkit-details-marker {
+  display: none;
+}
+.deviceAlerts summary:focus-visible {
+  outline: 3px solid #af4517;
+}
+.deviceAlerts summary > svg:first-child {
+  color: var(--orange);
+}
+.deviceAlerts summary small {
+  margin-left: auto;
+  color: var(--muted);
+}
+.deviceAlerts[open] summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.alertBody {
+  padding: 0 13px 14px;
+}
+.lockPreview {
+  background: linear-gradient(120deg, #163e38, #32584d);
+  color: #fffaf0;
+  border-radius: 15px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 8px;
+  align-items: center;
+  font-size: 15px;
+}
+.lockPreview svg {
+  color: #ffd68d;
+}
+.lockPreview span {
+  grid-column: 1/-1;
+}
+.alertBody p {
+  font-size: 15px;
+  margin: 10px 0;
+}
+.alertBody label {
+  margin: 10px 0;
+}
+.alertBody .night,
+.alertBody .night b,
+.alertBody .extraAlerts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.alertBody .extraAlerts {
+  min-height: 44px;
+  font-weight: 500;
+}
+.alertBody .extraAlerts input {
+  margin: 0;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  accent-color: var(--ink);
+}
+.alertBody .night {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-top: 1px solid #dad9ca;
+  padding-top: 14px;
+}
+.alertBody .night small {
+  color: var(--muted);
+}
+.quietTimes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
+  gap: 8px;
+}
+.quietTimes label {
+  margin: 6px 0 0;
+}
+.quietTimes input {
+  min-width: 0;
+  padding: 8px 6px;
+  min-height: 46px;
+}
+.alertBody .primary,
+.alertBody .link {
+  width: 100%;
+}
+.alertBody .primary:disabled {
+  opacity: 0.65;
+}

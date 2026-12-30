@@ -188,6 +188,52 @@ test(
       201,
     );
     assert.equal((await admin.request(second)).checkIns[0].note, "Morning");
+    // Disposable test only. The scheduler is never installed on CI.
+    await db`update aangan.push_config set application_key='test-only'`;
+    const alerts = second + "/alerts";
+    const device = {
+      endpoint:
+        "https://fcm.googleapis.com/fcm/send/fictional-test-no-delivery",
+      zone: "Asia/Kolkata",
+      start: "22:00",
+      end: "07:00",
+      lead: 10,
+      updates: true,
+    };
+    const activate = { ...device, op: "enable" };
+    await admin.request(
+      alerts,
+      "POST",
+      {
+        ...activate,
+        endpoint: "https://untrusted.example/absolutely-not-a-device",
+      },
+      400,
+    );
+    await admin.request(
+      alerts,
+      "POST",
+      { ...activate, zone: "Neverland" },
+      400,
+    );
+    const opted = await admin.request(alerts, "POST", activate);
+    assert.equal(opted.enabled, true);
+    assert.equal(opted.start, "22:00");
+    assert.ok(!JSON.stringify(opted).includes(device.endpoint));
+    assert.equal(
+      (
+        await helper.request(alerts, "POST", {
+          op: "status",
+          endpoint: device.endpoint,
+        })
+      ).enabled,
+      false,
+    );
+    assert.ok(
+      !JSON.stringify(await admin.request(second + "/export")).includes(
+        device.endpoint,
+      ),
+    );
     const requestCall = await helper.request(
       second + "/check-ins",
       "POST",
@@ -217,6 +263,18 @@ test(
     await helper.request(target, "POST", { action: "change" }, 200, 3);
     await admin.request(target, "POST", { ...propose, at: at + 60000 }, 200, 4);
     const moved = (await helper.request(second)).tasks[0];
+    const due = async (ms: number) =>
+      (
+        await db`select count(*)::int as n from aangan.due_devices(${new Date(ms)})`
+      )[0].n;
+    await admin.request(alerts, "POST", {
+      ...activate,
+      updates: false,
+      start: "00:00",
+      end: "00:00",
+    });
+    assert.equal(await due(at - 10 * 60000), 0);
+    assert.equal(await due(at - 9 * 60000), 1);
     assert.equal(Date.parse(moved.scheduledAt), at + 60000);
     assert.equal(moved.callbackState, "proposed");
     if (
@@ -238,6 +296,33 @@ test(
       { action: "finish", note: "Chai tomorrow" },
       200,
       5,
+    );
+    assert.equal(await due(at - 9 * 60000), 0);
+    await admin.request(alerts, "POST", activate);
+    await helper.request(
+      second + "/check-ins",
+      "POST",
+      { kind: "note", note: "Another morning" },
+      201,
+    );
+    const night = Date.parse(
+      new Date(Date.now() + 19800000).toISOString().slice(0, 10) +
+        "T22:00:00+05:30",
+    );
+    await db`update aangan.devices set sent_until=to_timestamp(${night / 1000}-60),alert_after=to_timestamp(${night / 1000}-60)`;
+    await db`insert into aangan.events(household_id,actor_id,description,created_at) values(${extra.id},${moved.requestedBy},'Quiet hours test',to_timestamp(${night / 1000}))`;
+    assert.equal(await due(night + 60000), 0);
+    assert.equal(await due(night + 9 * 3600000), 1);
+    await db`update aangan.devices set sent_until=to_timestamp(${night / 1000}+32400)`;
+    assert.equal(await due(night + 9 * 3600000), 0);
+    assert.equal(
+      (
+        await admin.request(alerts, "POST", {
+          op: "disable",
+          endpoint: device.endpoint,
+        })
+      ).enabled,
+      false,
     );
     const ended = (await helper.request(second)).tasks[0];
     assert.equal(ended.completionNote, "Chai tomorrow");

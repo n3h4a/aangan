@@ -125,3 +125,13 @@ The server forwards the user's access token to the Supabase Data API. It needs n
 ## Phase 4
 
 [Callback promises](../supabase/migrations/20261231000100_callback_promises.sql) adds time agreement and closure fields to existing requests. Apply it before releasing the dashboard. The private write function locks the active member and task, checks versions, records a retry receipt and creates a family event in one transaction. A trigger serialises bookings per household and owner so a concurrent task, handoff acceptance or callback cannot double-book the same minute. Unscheduled requests, closed tasks and unassigned work do not reserve a minute. The public wrapper runs with caller permissions.
+
+## Background reminders
+
+Apply the [device migration](../supabase/migrations/20270101000100_device_alerts.sql) before deploying the API. The two private tables use row security and deny client table access. The member function checks active membership. Device addresses never enter the household snapshot. Leaving the household removes registrations.
+
+For hosted Supabase, deploy [aangan-reminders](../supabase/functions/aangan-reminders/index.ts) with its own ticket authentication and gateway JWT verification disabled for this function only. Configure the project URL in [the hosted schedule](../supabase/hosted/alerts.sql) and run it once. This needs Vault, pg_net and pg_cron. The first run creates a Web Push signing key in Vault. The client only receives the public key. Never copy the private key into frontend configuration.
+
+Every minute the scheduler checks current assignments and unread events. If work is due, it issues a single-use ticket valid for 50 seconds. The sender leases up to 30 eligible devices for three minutes. A successful provider response advances the watermark. Expired subscriptions are removed on 404 or 410. Rate limits defer delivery for an hour. The push is empty and the service worker supplies the text. Provider acceptance cannot confirm that a person read a reminder.
+
+Check cron history and the last non-empty run via `aangan.push_config.last_run`. Idle checks skip the network. Pause dispatch with `select cron.alter_job(jobid, active := false) from cron.job where jobname = 'aangan-reminders'`. Leave the hosted schedule out of disposable test databases.

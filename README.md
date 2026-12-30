@@ -30,6 +30,12 @@
 
 **Private preview** · Use fictional details. The demo is separate from signed-in households. Aangan does not monitor emergencies.
 
+### Ten minutes before the call
+
+[Try the reminder controls](https://aangan-d38.pages.dev/demo/?start=family#/notifications). Open **Device reminders**, choose how early you want a nudge and set the hours you keep for sleep. The demo never asks to send a notification.
+
+In a signed-in home, the bell lets you turn on reminders for this browser. If Kabir accepts a handoff before the reminder is due, the reminder follows the new owner. A locked phone just says **A moment for home · घर की खबर देखें**. Open Aangan for the details. [How alerts, quiet hours and reconnects work](docs/INSTALL.md#device-reminders).
+
 ## “फ़ुर्सत मिले तो ज़रा ये फ़ोन देख लेना”
 
 [Ask for help as Ma in Hindi](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#help). Choose **फ़ोन या ऐप**, read the note and tap **घरवालों से पूछें**. Open the [family view](https://aangan-d38.pages.dev/demo/?start=family) in the same browser. Choose **I can help** and confirm a time. [Go back to Ma](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi) to see who said yes. The demo saves fictional changes in this browser. For different devices, use separate signed-in household accounts.
@@ -138,7 +144,7 @@ npm start
 
 The dashboards check for changes every two seconds. If one tab loses its connection, it shows the last synced plan and disables edits until it reconnects.
 
-> Keep the terminal codes private and use fictional information only. Sessions expire after an hour. Restarting the local server changes the codes and clears sessions. Household data survives in the PostgreSQL directory printed on startup. Aangan sends no external notifications, places no calls and does not monitor emergencies.
+> Keep the terminal codes private and use fictional information only. Sessions expire after an hour. Restarting the local server changes the codes and clears sessions. Household data survives in the PostgreSQL directory printed on startup. This local server sends no external notifications, places no calls and does not monitor emergencies.
 
 ### Explore the sample day on one screen
 

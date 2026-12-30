@@ -1,3 +1,4 @@
+import { AlertSettings } from "./AlertSettings";
 import { ArrowLeftRight, Check, Phone } from "lucide-react";
 import { type Task, type Day } from "../../family";
 import { type Live } from "../../live";
@@ -6,6 +7,7 @@ import { Updates } from "../../components/feedback/Updates";
 import { type Plan } from "../../features/tasks/plan";
 import { type Translate } from "../../locales";
 export function Inbox({
+  hi,
   live,
   home,
   plan,
@@ -15,6 +17,7 @@ export function Inbox({
   close,
   show,
 }: {
+  hi: boolean;
   live: Live | undefined;
   home: Live["home"];
   plan: Plan;
@@ -27,6 +30,7 @@ export function Inbox({
   const { waiting, request } = plan;
   return (
     <Modal title={L("notifications")} onClose={close}>
+      <AlertSettings live={live} hi={hi} offline={offline} />
       {live && home ? (
         <div className="inbox">
           <div className="row spread">

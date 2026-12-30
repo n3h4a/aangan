@@ -114,6 +114,22 @@ export function App({ live }: { live?: Live }) {
     finish,
   } = useDialogs(!!live, parent);
   const { tab, setTab } = useNavigation(parent, close);
+  useEffect(() => {
+    if (!live) return;
+    const open = (e: MessageEvent) => {
+      if (
+        e.data === "aangan-open-inbox" &&
+        !document.querySelector("dialog[open]")
+      )
+        setPopup("notifications");
+    };
+    if (sessionStorage.getItem("aangan.openInbox")) {
+      sessionStorage.removeItem("aangan.openInbox");
+      setPopup("notifications");
+    }
+    navigator.serviceWorker?.addEventListener("message", open);
+    return () => navigator.serviceWorker?.removeEventListener("message", open);
+  }, [!!live, setPopup]);
   const filter = usePlan();
   const { setView, focusOn } = filter;
   const journal = useJournal(day);
@@ -306,7 +322,14 @@ export function App({ live }: { live?: Live }) {
           <section className="syncbar">
             <b>{home.name}</b>
             <small>
-              {live.stamp && L("lastSync")} {live.stamp} IST
+              {live.stamp && L("lastSync")} {live.stamp} IST{" "}
+              {live.pending
+                ? L("retrying")
+                : live.down || app.offline
+                  ? L("offlineStatus")
+                  : live.busy
+                    ? L("syncing")
+                    : ""}
             </small>
             <button
               className="link"
@@ -509,6 +532,7 @@ export function App({ live }: { live?: Live }) {
           )}
           {popup === "notifications" && (
             <Inbox
+              hi={hi}
               live={live}
               home={home}
               plan={plan}

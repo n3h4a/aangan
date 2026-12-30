@@ -211,3 +211,15 @@ The shared dashboard uses `POST /api/v1/households/{h}/tasks/{id}/callback` on a
 A request with no `callbackState` has no promised time. After a promise, `scheduledAt` is the callback instant. The UI uses India time and shows the date for another day. A missed time remains visible until someone acts. Handoffs expire after an hour and preserve the original owner until accepted. Accepting keeps the time. Two open items for one person in the same household cannot start in the same minute if either is a promised call. This check does not infer durations or inspect private calendars.
 
 Completion notes appear in the family plan on the India date of completion and remain in the household export. They are omitted from the group message summary. Use fictional information during the preview.
+
+## Device reminders
+
+Send an authenticated POST to `/api/v1/households/{h}/alerts`. Active members manage only their own device settings. Keep subscription URLs out of logs and query strings.
+
+| Operation | Body fields in addition to `op` | Result |
+| --- | --- | --- |
+| `status` | Optional `endpoint` | Public application key and this member’s matching preferences. A null key means delivery is unavailable. |
+| `enable` | `endpoint`, IANA `zone`, `start` and `end` in HH:MM, `lead` in minutes and boolean `updates` | Register or replace this endpoint, up to five per membership. |
+| `disable` | `endpoint` | Remove the current membership’s matching registration. |
+
+Allowed lead times are 0, 5, 10, 15 and 30. Responses include `enabled` and never echo the endpoint. On a lost response check status before showing success. The standalone demo never registers a device.
