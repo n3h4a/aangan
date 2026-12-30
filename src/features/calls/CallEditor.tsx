@@ -5,7 +5,7 @@ import { collision, due, minute, india, ist, status, type Respond } from "./prom
 import "./calls.css";
 
 export function CallEditor({task:t,tasks,person,respond}:{task:Task;tasks:Task[];person:string;respond:Respond}){
- const [editing,edit]=useState(!t.owner||!t.callbackState);
+ const [editing,edit]=useState(!t.owner);
  const [closing,finish]=useState(false);
  const [note,write]=useState("");
  const [at,setAt]=useState(()=>Math.floor(Date.now()/minute)*minute+15*minute);
@@ -28,7 +28,7 @@ export function CallEditor({task:t,tasks,person,respond}:{task:Task;tasks:Task[]
   {!t.done&&(!t.owner||mine)&&<>
    {mine&&!editing&&!closing&&<div className="row">
     <button className="primary" onClick={()=>finish(true)}>We spoke</button>
-    <button className="outline" onClick={()=>edit(true)}>Reschedule</button>
+    <button className="outline" onClick={()=>edit(true)}>{t.callbackState?"Reschedule":"Set call time"}</button>
    </div>}
    {editing&&!closing&&<form onSubmit={e=>{e.preventDefault();if(!busy&&!same&&!invalid)respond(t,{action:"promise",at})}}>
     <label htmlFor="callbackTime">When can you call? <small>India time</small></label>
@@ -41,7 +41,7 @@ export function CallEditor({task:t,tasks,person,respond}:{task:Task;tasks:Task[]
     {t.offer&&<p>Changing the time cancels the pending handoff.</p>}
     <div className="row">
      <button className="primary" disabled={invalid||!!busy||same}>{t.owner?"Send new time":"I’ll do it"}</button>
-     {mine&&<button type="button" className="outline" onClick={()=>{edit(false);if(!t.callbackState)finish(true)}}>{t.callbackState?"Keep time":"We spoke"}</button>}
+     {mine&&<button type="button" className="outline" onClick={()=>edit(false)}>{t.callbackState?"Keep time":"Back"}</button>}
     </div>
    </form>}
    {closing&&<form onSubmit={e=>{e.preventDefault();respond(t,{action:"finish",note:note.trim()||undefined})}}>

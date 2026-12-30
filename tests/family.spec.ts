@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import {overdue, status, collision, ist} from "../src/features/calls/promise";
 import { change, initial, expire } from "../src/family";
 const switchTo = async (page: Page, name: string) => {
   const label = /Switch demo profile|डेमो प्रोफ़ाइल बदलें/;
@@ -250,4 +251,18 @@ test("family agrees a callback, transfers it and leaves a closing note",async({p
  await switchTo(page,"Ma");
  await expect(page.getByText("Ma wants to try the new chai shop.")).toBeVisible();
  await expect(page.getByText("Please call me",{exact:true})).toBeVisible();
+});
+
+test("a missed callback keeps its owner and the slot respects midnight in India",()=>{
+const at=Date.parse("2026-12-31T18:35:00Z");
+const task={id:"call",owner:"Riya",time:ist(at),call:true,callbackState:"confirmed" as const,title:"Call Ma",scheduledAt:new Date(at).toISOString()};
+expect(task.time).toBe("00:05");
+expect(overdue(task,at-1)).toBe(false);
+expect(overdue(task,at)).toBe(true);
+expect(task.owner).toBe("Riya");
+expect(overdue({...task,done:true},at)).toBe(false);
+expect(status({...task,callbackState:"change"})).toBe("New time requested");
+expect(collision([task],"other","Riya",at)).toEqual(task);
+expect(collision([task],"other","Riya",at-86400000)).toBeUndefined();
+expect(collision([task],"other","Kabir",at)).toBeUndefined();
 });

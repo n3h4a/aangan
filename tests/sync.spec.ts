@@ -111,6 +111,8 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await page.getByRole("button", { name: "Ma asked for a call" }).click();
     await page.getByText("I’ll do it").click();
     await expect(parent.getByText("Anaya will call you.")).toBeVisible();
+    await parent.getByRole("button",{name:"Works for me"}).click();
+    await expect(page.locator(".priority")).toContainText("Time agreed");
     await page.getByText("Call Ma", { exact: true }).click();
     await page.getByText("Hand off", { exact: true }).click();
     await page.getByText("Ask Kabir").click();
@@ -185,7 +187,11 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await page.getByRole("button", { name: "Ma asked for a call" }).click();
     await page.getByText("I’ll do it").click();
     await expect(parent.getByText("Anaya will call you.")).toBeVisible();
-    await page.getByLabel("Complete Call Ma").click();
+    await page.locator(".priority button").filter({hasText:"Awaiting reply"}).click();
+    await page.getByText("We spoke",{exact:true}).click();
+    await page.getByLabel("Leave a note for the household").fill("Tea on Sunday");
+    await page.getByText("Finish call",{exact:true}).click();
+    await expect(parent.getByText("Tea on Sunday")).toBeVisible();
     await expect(parent.getByText("Please call me")).toBeEnabled();
     await page.reload();
     await expect(page.locator(".done").getByText("Call Ma")).toBeVisible();
@@ -290,6 +296,7 @@ async function auditCache(page: Page) {
       "The jasmine is blooming.",
       "First rain in Jaipur",
       "Bring the jasmine",
+      "Tea on Sunday",
     ];
     let entries = 0;
     for (const name of await caches.keys()) {
