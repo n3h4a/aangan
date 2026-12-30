@@ -9,6 +9,8 @@
   <a href="https://github.com/n3h4a/aangan/actions">Build checks</a>
 </p>
 
+**Starting your own household?** [Create an account](https://aangan-d38.pages.dev/signup) or [recover your password](https://aangan-d38.pages.dev/recover). Choose a name everyone recognises, then start in the parent or family view. This is a private preview. Use fictional household details. [Account and provider guide](docs/ACCOUNTS.md).
+
 When Mumma asks for a call in Jaipur, her children in Delhi and Bengaluru can see who’s taking it. If plans change, the person who agreed stays responsible until another family member accepts.
 
 | At home | When you live away |

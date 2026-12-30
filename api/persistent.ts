@@ -45,10 +45,16 @@ export function persistentApi(store: Storage) {
       if (post && path === "/api/v1/session")
         return reply(await store.login(body), 201);
       const { user, call, signOut } = await store.authorize(request);
-      if (post && path === "/api/v1/close-account" && store.mode === "supabase") {
+      if (
+        post &&
+        path === "/api/v1/close-account" &&
+        store.mode === "supabase"
+      ) {
         fields(body, "confirm");
         requireThat(body.confirm === "DELETE", 400, "confirm_required");
-        return reply(await call("aangan_close_account", { confirmation: body.confirm }));
+        return reply(
+          await call("aangan_close_account", { confirmation: body.confirm }),
+        );
       }
       if (path === "/api/v1/session") {
         if (del) {
@@ -89,10 +95,21 @@ export function persistentApi(store: Storage) {
       requireThat(root === "households", 404, "not_found");
       if (n === 1 && get) return reply(await call("aangan_homes", {}));
       if (n === 1 && post) {
-        if(store.mode==="supabase"&&body.role!==undefined){
-          fields(body,"name","display","role")
-          requireThat(body.role==="helper"||body.role==="parent",400,"invalid_role")
-          return reply(await call("aangan_start_home",{title:text(body.name,60),label:name(),kind:body.role}),201)
+        if (store.mode === "supabase" && body.role !== undefined) {
+          fields(body, "name", "display", "role");
+          requireThat(
+            body.role === "helper" || body.role === "parent",
+            400,
+            "invalid_role",
+          );
+          return reply(
+            await call("aangan_start_home", {
+              title: text(body.name, 60),
+              label: name(),
+              kind: body.role,
+            }),
+            201,
+          );
         }
         fields(body, "name", "display");
         return reply(

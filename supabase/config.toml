@@ -17,6 +17,7 @@ enabled = false
 [auth]
 enabled = true
 site_url = "http://127.0.0.1:5173"
+additional_redirect_urls = ["http://127.0.0.1:4193/join/"]
 enable_signup = true
 
 [auth.email]

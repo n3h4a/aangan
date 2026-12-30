@@ -17,6 +17,9 @@ const pages = new Map([
   ["/join/app.js", ["./join.js", "text/javascript; charset=utf-8"]],
   ["/join/style.css", ["./join.css", "text/css"]],
   ["/join/sun.svg", ["../public/sun.svg", "image/svg+xml"]],
+  ["/join/courtyard.svg", ["../public/courtyard.svg", "image/svg+xml"]],
+  ["/join/fraunces.woff2", ["../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2", "font/woff2"]],
+  ["/join/dm.woff2", ["../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2", "font/woff2"]],
   ["/join/terrace.webp", ["../public/terrace.webp", "image/webp"]],
 ]);
 const types: Record<string, string> = {

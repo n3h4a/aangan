@@ -36,7 +36,7 @@ The deployment retains separate base paths for the fictional demo and the authen
 | --- | --- |
 | `/`, `/join/` | Courtyard and account access on the configured preview |
 | `/demo/` | Fictional family. Profile switching is confined to this experience. |
-| `/login`, `/signup` | Focus sign-in or expand the current preview access instructions. Self-service signup comes in Phase 02. |
+| `/login`, `/signup`, `/recover` | Open the corresponding [account form](ACCOUNTS.md). Provider availability determines whether registration, Google or SMS are offered. |
 | `/invite/:id` | Open the existing invitation review. Generated links keep the invitation ID in the fragment. A recipient must sign in and accept. |
 | `/home`, `/plan`, `/family`, `/memories` | Enter the signed-in app at the requested section. Parents retain their independent home. |
 | `/settings` | Open the existing household profile and management options. |
