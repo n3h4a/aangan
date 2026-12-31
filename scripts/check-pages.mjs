@@ -157,7 +157,25 @@ console.log("Pages routing, assets and private API checks passed");
     await page.locator(".circle").waitFor();
     for (const width of [320, 390, 620]) {
       await page.setViewportSize({ width, height: 820 });
-      assert.ok(await page.locator(".circle").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "All demo portraits fit at " + width);
+      const portraits = await page.locator(".circle").evaluate(async el => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const rect = el.getBoundingClientRect();
+        const buttons = [...el.querySelectorAll("button")];
+        return {
+          width: el.clientWidth,
+          content: el.scrollWidth,
+          count: buttons.length,
+          fits: buttons.every(button => {
+            const b = button.getBoundingClientRect();
+            return b.left >= rect.left - 1 && b.right <= rect.right + 1 &&
+              b.width >= 44 && b.height >= 44;
+          })
+        };
+      });
+      console.log("Portrait layout", width, JSON.stringify(portraits));
+      assert.equal(portraits.count, 4);
+      assert.ok(portraits.fits && portraits.content <= portraits.width + 1, "All demo portraits fit at " + width);
     }
     await page.setViewportSize({ width: 320, height: 820 });
     assert.ok(await page.locator(".circle").evaluate(async el => {
