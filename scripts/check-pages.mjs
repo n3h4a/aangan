@@ -159,6 +159,20 @@ console.log("Pages routing, assets and private API checks passed");
       await page.setViewportSize({ width, height: 820 });
       assert.ok(await page.locator(".circle").evaluate(el => el.scrollWidth <= el.clientWidth + 1), "All demo portraits fit at " + width);
     }
+    await page.setViewportSize({ width: 320, height: 820 });
+    assert.ok(await page.locator(".circle").evaluate(async el => {
+      await document.fonts.ready;
+      const labels = [...el.querySelectorAll("b, small")];
+      const sizes = labels.map(label => label.style.fontSize);
+      try {
+        labels.forEach(label => { label.style.fontSize = "20px"; });
+        return labels.length > 0 && [el, ...el.querySelectorAll("button"), ...labels]
+          .every(item => item.scrollWidth <= item.clientWidth + 1);
+      } finally {
+        labels.forEach((label, i) => { label.style.fontSize = sizes[i]; });
+      }
+    }), "Family names and counts wrap at larger text sizes on a narrow screen");
+    console.log("Plan portraits and larger labels verified at 320px");
     const gaps = page.getByRole("button", { name: /Needs a hand/ });
     await gaps.click();
     assert.equal(await page.locator(".task").count(), 1);

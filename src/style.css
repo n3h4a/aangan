@@ -1262,10 +1262,13 @@ textarea {
     flex: 1 0 52px;
   }
   .circle button:first-child {
+    min-width: 0;
     flex-basis: 106px;
   }
   .circle b,
   .circle small {
+    max-width: 100%;
+    overflow-wrap: anywhere;
     font-size: 12px;
   }
   .circle .face,
