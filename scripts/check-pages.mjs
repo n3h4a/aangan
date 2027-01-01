@@ -274,6 +274,11 @@ console.log("Pages routing, assets and private API checks passed");
       await guest.goto(origin + "/demo/?start=family");
       await guest.getByRole("heading", { name: "Next on your list" }).waitFor();
       console.log("Parent reading controls, plan focus and family priority verified at 320px");
+      await guest.goto(origin + "/demo/?start=parent&lang=hi#/settings");
+      const privacy = guest.locator("dialog .privacy");
+      await privacy.locator("summary").click();
+      await privacy.locator("p").filter({ hasText: "ब्राउज़र" }).waitFor();
+      console.log("Hindi privacy explanation verified at 320px");
       await guest.close();
       console.log("Callback promise and Hindi agreement verified at 320px");
     }

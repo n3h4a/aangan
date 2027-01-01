@@ -53,7 +53,7 @@ jobs:
           docker exec "$DATABASE_CONTAINER" pg_dump -U postgres -Fc --exclude-table-data=aangan.devices --exclude-table-data=aangan.push_config --exclude-table-data=aangan.write_receipts aangan_test |
             docker exec -i "$DATABASE_CONTAINER" pg_restore -U postgres -d recovery_test --exit-on-error --single-transaction
           docker exec -i "$DATABASE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d recovery_test -c "insert into aangan.push_config default values"
-          for file in supabase/checks/{schema,access,privacy}.sql; do
+          for file in supabase/checks/{schema,access,privacy,history}.sql; do
             docker exec -i "$DATABASE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d recovery_test < "$file"
           done
           echo "Restored both households, checked relationships, consent and revoked access"
@@ -89,3 +89,6 @@ jobs:
         env:
           PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN || 'https://aangan-d38.pages.dev' }}
         run: node scripts/check-pages.mjs "$PREVIEW_ORIGIN"
+      - name: Check public privacy and service signals
+        if: github.ref == 'refs/heads/phase-18-preview' || github.ref == 'refs/heads/main'
+        run: node scripts/monitor.mjs
