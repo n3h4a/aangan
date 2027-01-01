@@ -19,7 +19,9 @@ test("write, revise, keep and remove a story with no demo API traffic", async ({
   await box.getByText("Write a story", { exact: true }).tap();
   await box.getByLabel("Title", { exact: true }).fill("The last bus home");
   const prose = "We rode past the old cinema. ".repeat(120);
-  await box.getByLabel("Your story", { exact: true }).fill(prose);
+  const editor = box.getByRole("textbox", { name: "Your story", exact: true });
+  await editor.fill(prose);
+  await expect(editor).toHaveValue(prose);
   if (browserName === "chromium") {
     const prompts: string[] = [];
     page.once("dialog", (d) => {
@@ -28,9 +30,9 @@ test("write, revise, keep and remove a story with no demo API traffic", async ({
     });
     await page.keyboard.press("Escape");
     await expect.poll(() => prompts).toEqual(["confirm"]);
-    await expect(box.getByLabel("Your story", { exact: true })).toHaveValue(
-      prose,
-    );
+    await expect(box).toBeVisible();
+    await expect(editor).toBeVisible();
+    await expect(editor).toHaveValue(prose);
   }
   const share = box.getByText("Add to demo", { exact: true });
   await expect(share).toBeDisabled();
