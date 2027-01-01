@@ -43,6 +43,12 @@ export function Modal({
           if (!e.repeat) onClose();
         }
       }}
+      onClose={(e) => {
+        // Some platform dismissals cannot be cancelled. A mounted editor
+        // still owns its draft until its parent accepts the close request.
+        const dialog = e.currentTarget;
+        if (dialog.isConnected && !dialog.open) dialog.showModal();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

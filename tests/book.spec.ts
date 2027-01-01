@@ -21,8 +21,13 @@ test("write, revise, keep and remove a story with no demo API traffic", async ({
   const prose = "We rode past the old cinema. ".repeat(120);
   await box.getByLabel("Your story", { exact: true }).fill(prose);
   if (browserName === "chromium") {
-    page.once("dialog", (d) => d.dismiss());
+    const prompts: string[] = [];
+    page.once("dialog", (d) => {
+      prompts.push(d.type());
+      return d.dismiss();
+    });
     await page.keyboard.press("Escape");
+    await expect.poll(() => prompts).toEqual(["confirm"]);
     await expect(box.getByLabel("Your story", { exact: true })).toHaveValue(
       prose,
     );
