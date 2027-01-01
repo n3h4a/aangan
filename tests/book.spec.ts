@@ -1,0 +1,82 @@
+import {test,expect} from "@playwright/test";
+test.use({viewport:{width:320,height:710},hasTouch:true,isMobile:true,reducedMotion:"reduce"});
+test("write, revise, keep and remove a story with no demo API traffic",async({page,browserName})=>{
+ const requests:string[]=[];
+ page.on("request",r=>{if(r.url().includes("/api/")||r.method()==="POST")requests.push(r.url())});
+ await page.goto("/?start=family#/book");
+ const box=page.getByRole("dialog");
+ await box.getByText("Write a story",{exact:true}).tap();
+ await box.getByLabel("Title",{exact:true}).fill("The last bus home");
+ const prose="We rode past the old cinema. ".repeat(120);
+ await box.getByLabel("Your story",{exact:true}).fill(prose);
+ const share=box.getByText("Add to demo",{exact:true});
+ await expect(share).toBeDisabled();
+ await box.getByRole("checkbox").check();await share.tap();
+ await expect(box.locator(".longStory")).toContainText(prose.trim());
+ await box.getByText("Edit page").tap();
+ await box.getByLabel("Title",{exact:true}).fill("The night bus");
+ await box.getByRole("checkbox").check();await share.tap();
+ await box.getByText("Make a keepsake").tap();
+ await box.getByLabel(/Dedication/).fill("For Aai");
+ await expect(box.getByText("Print this page")).toBeDisabled();
+ await box.getByRole("checkbox").check();
+ await expect(box.getByText("Print this page")).toBeEnabled();
+ if(browserName==="chromium"){
+ await page.emulateMedia({media:"print"});
+ await expect(page.locator(".bookPrint")).toBeVisible();
+ await expect(page.locator("#root")).toBeHidden();
+ await expect(page.locator(".bookPrint")).toContainText("The night bus");
+ await expect(page.locator(".bookPrint")).not.toContainText("The blue biscuit tin");
+ await page.emulateMedia({media:"screen"});
+ }
+ await box.getByText("Cancel",{exact:true}).tap();
+ await expect(box).not.toContainText("For Aai");
+ await box.getByText("Back to book").tap();
+ await box.getByRole("searchbox").fill("night");
+ await box.locator(".bookRow").tap();
+ page.once("dialog",d=>d.accept());
+ await box.getByText("Remove page").tap();
+ await expect(box).not.toContainText("The night bus");
+ expect(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage]))).not.toContain("The night bus");
+ expect(requests).toEqual([]);
+});
+test("a recipe becomes a checkable guide with local progress",async({page})=>{
+ await page.goto("/?start=parent");
+ await page.getByRole("button",{name:/Family book/}).tap();
+ const d=page.getByRole("dialog");
+ await d.getByText("Add a recipe",{exact:true}).tap();
+ await d.getByLabel("Title",{exact:true}).fill("Cucumber chaat");
+ await d.getByLabel(/Ingredients/).fill("Cucumber\nLime");
+ await d.getByLabel(/Method/).fill("Slice.\nSqueeze.");
+ await d.getByRole("checkbox").check();
+ await d.getByText("Add to demo").tap();
+ await d.getByRole("checkbox").first().check();
+ await expect(d).toContainText("1 / 4");
+ await d.getByText("Clear checks").tap();
+ await expect(d).toContainText("0 / 4");
+ await d.getByText("Back to book").tap();
+ await d.getByRole("button",{name:"Recipe",exact:true}).tap();
+ await expect(d.locator(".bookRow")).toHaveCount(2);
+ await page.reload();
+ await page.getByRole("button",{name:/Family book/}).tap();
+ await expect(d).not.toContainText("Cucumber chaat");
+});
+test("the book switches languages without translating or losing a draft",async({page})=>{
+ await page.goto("/?start=parent&lang=hi#/book");
+ const box=page.getByRole("dialog");
+ await expect(box).toHaveAttribute("lang","hi");
+ for(const code of ["mr","bn","en"]){
+ await box.locator(".bookLanguage select").selectOption(code);
+ await expect(box).toHaveAttribute("lang",code);
+ expect(await box.evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBeTruthy()
+ }
+ await box.getByText("Write a story").tap();
+ await box.getByLabel("Title",{exact:true}).fill("আমার বাড়ি");
+ await box.getByLabel("Written in").selectOption("bn");
+ await box.getByLabel("Your story",{exact:true}).fill("বাগানের পেয়ারা");
+ await box.locator(".bookLanguage select").selectOption("mr");
+ await box.getByRole("checkbox").check();
+ await box.getByText("डेमोमध्ये जोडा").tap();
+ await expect(box.locator(".longStory")).toHaveAttribute("lang","bn");
+ await expect(box.locator(".longStory")).toHaveText("বাগানের পেয়ারা");
+});

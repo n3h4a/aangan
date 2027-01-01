@@ -3,11 +3,15 @@ import { useRef, useEffect, type ReactNode } from "react";
 import { X } from "lucide-react";
 export function Modal({
   blocked,
+  closeLabel,
+  lang,
   title,
   onClose,
   children,
 }: {
   blocked?: ReactNode;
+  closeLabel?:string;
+  lang?:string;
   title: string;
   onClose: () => void;
   children: ReactNode;
@@ -27,6 +31,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      lang={lang}
       aria-label={title}
       onCancel={onClose}
       onClick={(e) => {
@@ -36,7 +41,7 @@ export function Modal({
       <section>
         <div className="row spread">
           <h2>{title}</h2>
-          <button className="icon" aria-label={L("close")} onClick={onClose}>
+          <button className="icon" aria-label={closeLabel??L("close")} onClick={onClose}>
             <X />
           </button>
         </div>

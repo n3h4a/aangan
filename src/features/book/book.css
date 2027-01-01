@@ -1,0 +1,67 @@
+dialog:has(.bookPanel){width:min(620px,96vw);background:#fffdf6}
+dialog:has(.bookPanel)>section{padding:clamp(14px,4vw,28px)}
+dialog:has(.bookPanel) fieldset{min-width:0;width:100%;padding:0;border:0}
+.bookPanel{line-height:1.55;overflow-wrap:anywhere;--cinnamon:#8d4026;--leaf:#184f42}
+.bookPanel:focus{outline:0}
+.bookPanel small{font-size:.87em;font-weight:450;color:#586455}
+.bookPanel button{white-space:normal}
+.bookLanguage,.bookActions,.bookPair,.bookFilter,.cookMeter{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bookLanguage{margin:10px 0 14px}
+.bookLanguage select{width:auto;max-width:100%;min-height:44px;padding:8px 12px;background:transparent;font-size:1em;margin:0}
+.bookLanguage small{flex:1 1 150px}
+.bookPanel input,.bookPanel textarea,.bookPanel select{min-width:0;max-width:100%;font-size:1em}
+.bookPanel textarea{resize:vertical;line-height:1.65}
+.bookCover{border:1px solid #ddc9a0;border-radius:19px;background:#fff2d8;padding:0 14px 14px;box-shadow:0 3px #f0ddbb,0 5px #e5d0aa;margin-bottom:24px}
+.questionLeaf{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;background:#fff2d8;border-radius:16px;padding:16px 12px 6px}
+.bookCover .questionLeaf{padding-inline:2px}
+.questionLeaf p{font:550 clamp(1.23rem,4vw,1.55rem)/1.35 var(--serif);color:#3a4733;margin:5px 0}
+.questionLeaf small,.questionLeaf .link,.bookPanel .bookRemove{color:var(--cinnamon)}
+.questionLeaf small{letter-spacing:.025em;font-weight:650}
+.inkSprig{max-width:100%;height:auto}
+.bookPair{gap:8px}
+.bookPair button{flex:auto;padding:10px 12px;font-size:.98em}
+.bookPair .outline{background:#fffdf6}
+.bookSubtitle{font:520 1.32em/1.4 var(--serif);margin:16px 0 10px}
+.bookSearch{border:1px solid #a5afa1;border-radius:14px;display:flex;gap:4px;align-items:center;padding:0 12px;background:#fff}
+.bookSearch input{border:none;background:transparent;flex:1;padding:10px 6px;min-height:46px;margin:0}
+.bookSearch button{min-width:44px}
+.bookFilter{gap:8px;margin:12px 0}
+.bookFilter button{color:#365546;padding:0 10px;border-radius:18px}
+.bookFilter button[aria-pressed=true]{background:#e3eedf}
+.bookRow{display:grid;width:100%;grid-template-columns:32px minmax(0,1fr) 18px;gap:12px;text-align:left;padding:15px 0;border-top:1px solid #e2dfcf}
+.bookRow>svg:first-child{background:#f7e3cf;color:#813b22;width:34px;height:38px;padding:6px;border-radius:4px 9px 9px 4px;box-shadow:inset 3px 0 #bd643f}
+.bookRow:nth-child(even)>svg:first-child{background:#e5ecdc;color:#3d664e;box-shadow:inset 3px 0 #61855a}
+.bookRow b,.bookRow small{display:block}
+.bookRow b{font:580 1.16em/1.5 var(--serif)}
+.bookRow:hover b{text-decoration:underline}
+.bookSheet{background:#fff9e9;color:#2d4337;border:1px solid #ded0ae;box-shadow:inset 5px 0 #e9dcc0;border-radius:4px 16px 16px 4px;padding:14px clamp(16px,5vw,34px) 26px;margin:12px 0 18px;overflow-wrap:anywhere}
+.bookSignature{display:flex;align-items:center;justify-content:space-between;color:#8b4228;font:italic 510 1.22em var(--serif);border-bottom:1px solid #c7ba99;padding-bottom:6px}
+.bookSignature svg{width:55px}
+.bookSheet h3{font:570 clamp(1.55rem,5vw,2.1rem)/1.25 var(--serif);margin:21px 0 6px}
+.bookSheet h4{margin:18px 0 8px;font:620 1.16em var(--serif)}
+.bookSheet .bookAuthor{color:#6d5639;margin-bottom:20px}
+.bookSheet .longStory{font:430 1.12em/1.85 var(--serif);white-space:pre-wrap;color:inherit;margin:0}
+.bookSheet .bookAside,.bookSheet .bookDedication{margin:18px 0 0;font:italic 480 1.1em/1.7 var(--serif);color:#843d23;white-space:pre-wrap}
+.bookSheet .bookAside{padding-left:14px;border-left:3px solid #bd6a42}
+.bookSheet.souvenir{border:4px double #9b693e;box-shadow:none;border-radius:2px}
+.bookSheet .bookLine{margin:9px 0;line-height:1.7;color:inherit}
+.bookPanel label.bookCheck{display:flex;align-items:flex-start;gap:11px;line-height:1.6;min-height:44px;font-weight:500;margin:8px 0;padding:8px 0}
+.bookPanel .bookCheck input{flex:none;width:22px;height:22px;margin:2px 0;accent-color:#165343}
+.bookSheet .bookCheck input:checked+span{text-decoration:line-through;color:#64665a}
+.bookSheet label.bookCheck{margin:0;border-bottom:1px solid #e5dcc9}
+.cookMeter{border-radius:12px;background:#e4ecd9;padding:8px 12px;justify-content:space-between}
+.cookMeter small{width:100%}
+.bookActions{justify-content:space-between}
+.bookPanel .bookError{padding:12px;background:#ffe5cf;color:#7b361f;border-radius:10px}
+.bookPanel [role=status]{padding:8px 0}
+.bookPrint{display:none}
+.bookPanel :is(h3,h4,p):not(:lang(en)){line-height:1.65}
+@media(max-width:420px){.questionLeaf{grid-template-columns:minmax(0,1fr) 50px}.bookPair button{flex:1 1 150px}.bookLanguage{gap:8px}.bookFilter{gap:4px}.bookFilter button{padding:0 7px}}
+@media print{
+ body:has(.bookPanel)>:not(.bookPrint),body:has(.bookPanel) dialog{display:none!important}
+ body:has(.bookPanel){background:white!important;overflow:visible!important}
+ .bookPrint{display:block;color:#203b31}
+ .bookPrint .bookSheet{margin:0;padding:10mm;background:white;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+ .bookPrint :is(h3,h4,.bookSignature,.bookAuthor){break-after:avoid}
+ .bookPrint p{orphans:3;widows:3}
+}
