@@ -21,6 +21,12 @@ The cache check inspects a populated service worker cache on the signed-in origi
 
 **On shared phones**, signing out clears the current tab immediately. If the server cannot be reached, its session may remain valid until expiry. Close other signed-in tabs separately.
 
+## Five actions on one phone
+
+The [practice tests](../tests/pilot.spec.ts) run in Chromium and WebKit with a 320-pixel touch viewport. They follow a request through a reply, agreement, note and reaction. They also check consent, the Hindi exit, isolation from the usual demo and the two-week worksheet. The [deployment check](../scripts/check-pages.mjs) follows the link from demo settings, clears a Hindi round, checks for empty totals and verifies that the protected app still asks a signed-out visitor to sign in.
+
+See the [facilitator guide](PILOT.md) for the separate two-phone test. Never enter an automated result as a household observation.
+
 ## Phone checks still open
 
 Use fictional names and a fresh invitation for each run. Repeat on the website and installed app. Record the commit, device, OS, browser, text size, result and the first step that failed. Keep invitation links and private data out of reports.
