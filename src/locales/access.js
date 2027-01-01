@@ -86,6 +86,8 @@ const accessCopy = {
     "लिंक या कोड काम नहीं किया। पहले वाला ब्राउज़र इस्तेमाल करें या नया कोड माँगें।",
   ],
   expired: ["Session expired. Please sign in again.", "फिर से साइन इन करें।"],
+  tryCall:["Practise a family call without an account","बिना खाते के फ़ोन का समय तय करना सीखें"],
+  previewMail:["Only project team addresses can receive confirmation and password reset emails in this preview. Use fictional details.","अभी खाता पक्का करने और पासवर्ड बदलने के ईमेल सिर्फ़ प्रोजेक्ट टीम को मिलते हैं। काल्पनिक जानकारी ही भरें।"],
   privacy: [
     "Preview email goes only to project team addresses. For other families, try the demo above. Use fictional household details.",
     "अभी ईमेल सिर्फ़ प्रोजेक्ट टीम को मिलते हैं। बाकी परिवार ऊपर डेमो आज़माएँ। काल्पनिक जानकारी ही भरें।",

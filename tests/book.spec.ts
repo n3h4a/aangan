@@ -193,3 +193,24 @@ test("draft opt-out, deletion, expiry and profile isolation",async({page})=>{
  await expect(box.getByText("Write a story",{exact:true})).toBeEnabled();
  expect(await stored()).toBeNull();
 });
+
+test("blocked recovery storage never reports a saved draft", async({page})=>{
+ await page.addInitScript(()=>{
+ const store=Storage.prototype.setItem;
+ Storage.prototype.setItem=function(key,value){
+  if(key.startsWith("aangan.draft.")) throw new DOMException("No space","QuotaExceededError");
+  return store.call(this,key,value);
+ };
+ });
+ await page.goto("/?start=family#/book");
+ const box=page.getByRole("dialog");
+ await box.getByText("Write a story",{exact:true}).tap();
+ await box.getByLabel("Title",{exact:true}).fill("Rain");
+ await box.getByRole("textbox",{name:"Your story",exact:true}).fill("We waited under the neem tree.");
+ await expect(box.getByRole("alert")).toContainText("No recovery copy");
+ await expect(box.getByText("Keep for later")).toHaveCount(0);
+ await expect(box.getByText(/Draft saved in this tab/)).toHaveCount(0);
+ await box.getByRole("checkbox").check();
+ await box.getByText("Add to demo",{exact:true}).tap();
+ await expect(box.locator(".longStory")).toContainText("neem tree");
+});

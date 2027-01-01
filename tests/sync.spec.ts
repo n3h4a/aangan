@@ -237,6 +237,7 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await expect(inbox.getByText(/left a note/)).toHaveCount(1);
     if (process.env.SYNC_SHOTS)
       await page.screenshot({ path: "docs/shared-inbox.png" });
+    await expect(inbox.locator(".events time").first()).toContainText("Recorded ·");
     await inbox.getByText("Mark all as read").click();
     await expect(inbox.getByText("0 unread")).toBeVisible();
     await page.reload();

@@ -9,7 +9,17 @@ Open **Family book** from Home, Plan or Journal. A parent can open it directly o
 - Choose **Write a story**. Start with the daily question, skip to another one or tell a different story. You never have to answer a prompt. A question stays off the saved page unless you write it there.
 - Choose **Add a recipe**. Put each ingredient and each step on its own line. Use the last field for a detail that might otherwise get lost, like whose glass was filled first.
 - Use the language menu above the book to change its controls and examples. **Written in** labels the language of your own page for readers and assistive technology. Aangan preserves your original text. Language support here is limited to the book. The wider app still has English and a Hindi parent experience.
-- Read the sharing choice before you save. A draft lives only in the open editor. Closing or reloading the tab can lose it. A signed-in household can keep 100 pages. Titles have room for 90 characters, stories or methods for 4,000, ingredients for 1,200 and the final note for 260. Some combined characters use more than one unit of the browser limit.
+- Read the sharing choice before you save. A signed-in household can keep 100 pages. Titles have room for 90 characters, stories or methods for 4,000, ingredients for 1,200 and the final note for 260. Some combined characters use more than one unit of the browser limit.
+
+## Save a draft without sharing it
+
+When you start typing, look for **Draft saved in this tab** and a time. You can choose **Keep for later** or refresh, then open Family book in the same tab and choose **Resume draft**. Review the recovered words before checking the sharing box again. A draft never grants permission to share. You can keep one draft at a time in the current home. Finish or delete it before beginning another.
+
+- On a shared device, choose **Turn off autosave** before typing. Anyone with access to this tab could read its recovery copy. Turning autosave off removes the copy and keeps your current words on screen. Turn it back on to save again. The setting applies to this open book.
+- **Delete draft** removes the copy after confirmation. Confirming discard or successfully saving the page also clears it. Signing out clears the signed-in draft in this tab. Each demo profile has its own copy. Reset demo clears all demo drafts here.
+- Recovery uses browser session storage. It is separate from the household database, normal demo history and the offline cache. The app checks the account, household and membership again before offering a signed-in draft. Switching households can clear it. Avoid opening multiple copies of the same tab.
+- The recovery window ends two hours after the last edit. A suspended browser may only remove the expired copy when the tab wakes or the app next runs. Closing the tab can lose the draft. Browser session restore can also bring tabs back. Delete a private draft explicitly before handing over a device.
+- If storage is unavailable, a warning appears. Keep the page open. The browser may ask before leaving, but phones can close a tab without warning. A draft is temporary and never syncs to another device.
 
 ## Come back to it
 

@@ -32,7 +32,11 @@ function paintAccount() {
   say("returnLogin", "backLogin");
   say("phoneLabel", "phoneLabel");
   say("codeLabel", "code");
-  say("notice", "privacy");
+  const mailStep=signup||step==="recover";
+  say("notice", mailStep?"previewMail":"privacy");
+  el("practicePath").hidden=!mailStep||!el("demo");
+  say("practiceLink","tryCall");
+  el("practiceLink").href="/demo/?pilot=practice"+(hindi?"&lang=hi":"");
   say("pwHint", "newPasswordHint");
   say("welcome", headline);
   say("intro", closed ? "closed" : invitation && login ? "invitation" : hint);
