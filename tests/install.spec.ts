@@ -12,11 +12,12 @@ async function openInstalledShell(page: Page) {
 
 test("browser finds a valid manifest, standalone app and maskable icons", async ({
   request,
+  baseURL,
 }) => {
   // Installation is unavailable in Playwright's default private browsing context.
   const profile = await chromium.launchPersistentContext("", {
     channel: process.env.EDGE ? "msedge" : undefined,
-    baseURL: "http://127.0.0.1:4190",
+    baseURL,
   });
   try {
     const page = await profile.newPage();
