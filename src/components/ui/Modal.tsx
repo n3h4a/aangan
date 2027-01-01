@@ -10,8 +10,8 @@ export function Modal({
   children,
 }: {
   blocked?: ReactNode;
-  closeLabel?:string;
-  lang?:string;
+  closeLabel?: string;
+  lang?: string;
   title: string;
   onClose: () => void;
   children: ReactNode;
@@ -41,7 +41,11 @@ export function Modal({
       <section>
         <div className="row spread">
           <h2>{title}</h2>
-          <button className="icon" aria-label={closeLabel??L("close")} onClick={onClose}>
+          <button
+            className="icon"
+            aria-label={closeLabel ?? L("close")}
+            onClick={onClose}
+          >
             <X />
           </button>
         </div>

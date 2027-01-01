@@ -162,13 +162,28 @@ test(
     assert.equal((await admin.request(home)).viewer, plan.viewer);
     assert.equal((await admin.request(home + "/export")).transfers.length, 2);
     await helper.request(home + "/export", "GET", undefined, 403);
-const book=home+"/book";
- const story={op:"save",id:crypto.randomUUID(),version:0,kind:"story",language:"bn",confirm:true,title:"বৃষ্টির দিন",body:"আমাদের উঠোনে ".repeat(240),ingredients:"",aside:""};
- await helper.request(book,"POST",story);
- const reading={op:"open",id:story.id};
- assert.equal((await admin.request(book,"POST",reading)).body,story.body);
- await admin.request(book,"POST",{...story,version:1},409);
- assert.ok(!JSON.stringify(await admin.request(home+"/export")).includes(story.title));
+    const book = home + "/book";
+    const story = {
+      op: "save",
+      id: crypto.randomUUID(),
+      version: 0,
+      kind: "story",
+      language: "bn",
+      confirm: true,
+      title: "বৃষ্টির দিন",
+      body: "আমাদের উঠোনে ".repeat(240),
+      ingredients: "",
+      aside: "",
+    };
+    await helper.request(book, "POST", story);
+    const reading = { op: "open", id: story.id };
+    assert.equal((await admin.request(book, "POST", reading)).body, story.body);
+    await admin.request(book, "POST", { ...story, version: 1 }, 409);
+    assert.ok(
+      !JSON.stringify(await admin.request(home + "/export")).includes(
+        story.title,
+      ),
+    );
     const days = home + "/days";
     const clip = {
       op: "add",
@@ -199,8 +214,8 @@ const book=home+"/book";
       ),
     );
     await admin.request(home + "/members/" + removed, "DELETE");
-    await helper.request(book,"POST",reading,404);
-    await admin.request(book,"POST",reading,404);
+    await helper.request(book, "POST", reading, 404);
+    await admin.request(book, "POST", reading, 404);
     await helper.request(days, "POST", open, 404);
     await admin.request(days, "POST", { op: "open", id: another.id }, 404);
     await admin.request(days, "POST", {

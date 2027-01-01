@@ -1,4 +1,4 @@
-import type {PageEntry} from "../features/book/content";
+import type { PageEntry,Lang } from "../features/book/content";
 import { useRef } from "react";
 import { DayDoors } from "../features/days/DayDoors";
 import type { DemoShelf } from "../features/days/model";
@@ -49,7 +49,7 @@ import { taskActions } from "../features/tasks/actions";
 import { checkinActions } from "../features/checkins/actions";
 import { callRequest } from "../features/calls/request";
 
-const FamilyBook=lazy(()=>import("../features/book/FamilyBook"));
+const FamilyBook = lazy(() => import("../features/book/FamilyBook"));
 const Days = lazy(() => import("../features/days/Days"));
 const LetterBook = lazy(() =>
   import("../features/memories/LetterBook").then((m) => ({
@@ -298,7 +298,8 @@ export function App({
   const respond = respondToCall(writes, tasks, person, parent, offline, hi);
   const call = callRequest(writes, request, tasks, L);
 
-  const pages=useRef<PageEntry[]>([]);
+  const pages = useRef<PageEntry[]>([]);
+  const bookLanguage=useRef<Lang|null>(null);
   const demoShelf = useRef<DemoShelf>({ items: [], ticks: {} });
   const doors = !Guide && <DayDoors hi={hi} open={setPopup} />;
   const shelf = (
@@ -510,7 +511,16 @@ export function App({
       <div className={parent && large ? "bigPrint" : undefined}>
         <Boundary key={popup}>
           <Suspense fallback={<Loading />}>
-            {popup==="book"&& <FamilyBook live={live} demo={pages.current} hi={hi} person={person} close={close}/>}
+            {popup === "book" && (
+              <FamilyBook
+                live={live}
+                demo={pages.current}
+                preference={bookLanguage}
+                hi={hi}
+                person={person}
+                close={close}
+              />
+            )}
             {(popup === "days" || popup === "album") && (
               <Days
                 initial={popup}
@@ -537,7 +547,8 @@ export function App({
               switchTo={switchTo}
               installButton={installButton}
               reset={() => {
-                pages.current=[];
+                pages.current = [];
+                bookLanguage.current=null;
                 demoShelf.current = { items: [], ticks: {} };
                 setDay(initial);
                 switchTo("Anaya");
