@@ -81,6 +81,13 @@ export function ProfileDialogs({
         <Modal title={L("switchProfile")} onClose={close}>
           <p>{L("profileSwitchHint")}</p>
           {members}
+          {new URLSearchParams(location.search).get("pilot") !== "practice" && (
+            <p>
+              <a href={"./?pilot=practice" + (hi ? "&lang=hi" : "")}>
+                {hi ? "एक फ़ोन पर साथ अभ्यास करें" : "Practise together on one phone"}
+              </a>
+            </p>
+          )}
           <Privacy hi={hi} L={L} />
           {installButton}
         </Modal>

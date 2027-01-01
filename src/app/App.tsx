@@ -79,13 +79,20 @@ export function Shared() {
     );
   return <App live={live} />;
 }
-export function App({ live,guide:Guide }: { live?: Live;guide?: ComponentType<GuideProps> }) {
+export function App({
+  live,
+  guide: Guide,
+}: {
+  live?: Live;
+  guide?: ComponentType<GuideProps>;
+}) {
   const home = live?.home;
-  const { day: demoDay, setDay, warn } = useDemoDay(!!live,!!Guide);
+  const { day: demoDay, setDay, warn } = useDemoDay(!!live, !!Guide);
   const day = home?.day ?? demoDay;
 
   const startParent =
-    !live && (!!Guide || new URLSearchParams(location.search).get("start") === "parent");
+    !live &&
+    (!!Guide || new URLSearchParams(location.search).get("start") === "parent");
   const [demoPerson, setPerson] = useState<Person>(
     !live && location.hash === "#chai" ? "Kabir" : startParent ? "Ma" : "Anaya",
   );
@@ -137,7 +144,11 @@ export function App({ live,guide:Guide }: { live?: Live;guide?: ComponentType<Gu
   const { setView, focusOn } = filter;
   const journal = useJournal(day);
 
-  const { hindi, lang, large, toggleSize } = useParentView(!!live, startParent,!!Guide);
+  const { hindi, lang, large, toggleSize } = useParentView(
+    !!live,
+    startParent,
+    !!Guide,
+  );
 
   const [message, setMessage] = useState("");
 
@@ -337,7 +348,15 @@ export function App({ live,guide:Guide }: { live?: Live;guide?: ComponentType<Gu
           (parent && large ? " bigPrint" : "")
         }
       >
-        {Guide && !live && <Guide day={day} person={person} hi={hi} switchTo={switchTo} onHome={tab==="Home"}/>}
+        {Guide && !live && (
+          <Guide
+            day={day}
+            person={person}
+            hi={hi}
+            switchTo={switchTo}
+            onHome={tab === "Home"}
+          />
+        )}
         {live && home && (
           <section className="syncbar">
             <b>{home.name}</b>

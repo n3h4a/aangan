@@ -1,44 +1,210 @@
-.pilStart{
- margin:0 auto;
- padding:20px 0 60px;
- width:min(92%,540px);
- color:var(--ink);
+.pilStart {
+  margin: 0 auto;
+  padding: 20px 0 60px;
+  width: min(92%, 540px);
+  color: var(--ink);
 }
-.pilTop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.pilTop>a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit;font:600 24px var(--serif)}
-.pilInvite,.pilReview{display:grid;gap:16px;}
-.pilInvite{padding:clamp(20px,6vh,70px) 0;text-align:center;justify-items:center}
-.pilStart h1{font:550 clamp(2.25rem,8vw,3.4rem)/1.18 var(--serif);letter-spacing:-.035em}
-.pilStart:lang(hi) h1{letter-spacing:0;line-height:1.4}
-.pilStart p,.pilGuide p{line-height:1.6}
-.pilInvite>a,.pilStart .link,.pilGuide .pilTop button,.pilReview .pilTop button{color:#953d26;text-decoration:underline;text-underline-offset:4px;min-height:44px}
-.pilStart small,.pilGuide small{color:#853f25;font-weight:750;letter-spacing:.09em;font-size:.8rem}
-.pilStart :lang(hi) small,.pilGuide:lang(hi) small{letter-spacing:0}
-.pilArt{display:flex;align-items:center;justify-content:center;transform:rotate(-5deg);height:78px}
-.pilArt span{background:#f7e2b5;color:#874423;width:66px;height:70px;display:grid;place-items:center;border-radius:45px 45px 7px 7px;border:4px solid white;box-shadow:0 2px 7px #5a301822}
-.pilArt span:last-child{background:#f7d8c7;color:#ad402a;transform:rotate(12deg)}
-.pilArt i{width:65px;border-bottom:3px dotted #ad6137;border-radius:50%;height:25px}
-.pilPaper,.pilGuide,.pilTotals section{background:#fff5e4;border:1px solid #e6cfa9;border-radius:20px;padding:clamp(14px,4vw,24px);text-align:left}
-.pilPaper{display:grid;gap:12px;width:100%}
-.pilPaper label{display:flex;align-items:flex-start;gap:10px;font-weight:600;cursor:pointer;padding:8px 0;flex-wrap:wrap;justify-content:space-between}
-.pilPaper label:has(input[type=checkbox]){flex-wrap:nowrap;justify-content:start}
-.pilPaper input[type=checkbox]{flex:none;width:22px;height:22px;margin:1px 0;accent-color:var(--ink)}
-.pilStart .primary:disabled{background:#e2e3da;color:#535d54}
-.pilStart .primary,.pilGuide .primary{min-height:48px;font-size:1rem;white-space:normal}
-.pilGuide{margin:16px 0;display:grid;gap:10px;padding-block:6px 16px;scroll-margin-top:12px}
-.pilGuide .primary{justify-self:start}
-.pilGuide b{font-size:1.09em;line-height:1.5}
-.pilGuide b svg{color:#ad402a;vertical-align:middle}
-.pilMarks{display:flex;gap:6px}
-.pilMarks i{height:6px;border-radius:6px;background:#e8d9bc;flex:1}
-.pilMarks .filled{background:#24705b}
-.pilMarks .now{background:#c34d28}
-.pilTotals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:10px}
-.pilTotals h2{font:550 2rem var(--serif);margin:10px 0}
-.pilReview select,.pilReview input[type=number]{max-width:100%;min-height:44px;background:white;padding:6px 10px;border:1px solid #827664;border-radius:10px}
-.pilReview label{align-items:center}
-.pilReview summary{min-height:44px;cursor:pointer;font-weight:700}
-.pilReview article{padding:12px 0;border-top:1px solid #e6cfa9}
-.pilReview details.pilPaper{display:block}
-.pilReview details{min-width:0}
-.pilReview p:empty{display:none}
+.pilTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pilTop > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  font: 600 24px var(--serif);
+}
+.pilInvite,
+.pilReview {
+  display: grid;
+  gap: 16px;
+}
+.pilInvite {
+  padding: clamp(20px, 6vh, 70px) 0;
+  text-align: center;
+  justify-items: center;
+}
+.pilStart h1 {
+  font: 550 clamp(2.25rem, 8vw, 3.4rem)/1.18 var(--serif);
+  letter-spacing: -0.035em;
+}
+.pilStart:lang(hi) h1 {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.pilStart p,
+.pilGuide p {
+  line-height: 1.6;
+}
+.pilInvite > a,
+.pilStart .link,
+.pilGuide .pilTop button,
+.pilReview .pilTop button {
+  color: #953d26;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+}
+.pilStart small,
+.pilGuide small {
+  color: #853f25;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  font-size: 0.8rem;
+}
+.pilStart :lang(hi) small,
+.pilGuide:lang(hi) small {
+  letter-spacing: 0;
+}
+.pilArt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-5deg);
+  height: 78px;
+}
+.pilArt span {
+  background: #f7e2b5;
+  color: #874423;
+  width: 66px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+  border-radius: 45px 45px 7px 7px;
+  border: 4px solid white;
+  box-shadow: 0 2px 7px #5a301822;
+}
+.pilArt span:last-child {
+  background: #f7d8c7;
+  color: #ad402a;
+  transform: rotate(12deg);
+}
+.pilArt i {
+  width: 65px;
+  border-bottom: 3px dotted #ad6137;
+  border-radius: 50%;
+  height: 25px;
+}
+.pilPaper,
+.pilGuide,
+.pilTotals section {
+  background: #fff5e4;
+  border: 1px solid #e6cfa9;
+  border-radius: 20px;
+  padding: clamp(14px, 4vw, 24px);
+  text-align: left;
+}
+.pilPaper {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.pilPaper label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 0;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.pilPaper label:has(input[type="checkbox"]) {
+  flex-wrap: nowrap;
+  justify-content: start;
+}
+.pilPaper input[type="checkbox"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0;
+  accent-color: var(--ink);
+}
+.pilStart .primary:disabled {
+  background: #e2e3da;
+  color: #535d54;
+}
+.pilStart .primary,
+.pilGuide .primary {
+  min-height: 48px;
+  font-size: 1rem;
+  white-space: normal;
+}
+.pilGuide {
+  margin: 16px 0;
+  display: grid;
+  gap: 10px;
+  padding-block: 6px 16px;
+  scroll-margin-top: 12px;
+}
+.pilGuide .primary {
+  justify-self: start;
+}
+.pilGuide b {
+  font-size: 1.09em;
+  line-height: 1.5;
+}
+.pilGuide b svg {
+  color: #ad402a;
+  vertical-align: middle;
+}
+.pilMarks {
+  display: flex;
+  gap: 6px;
+}
+.pilMarks i {
+  height: 6px;
+  border-radius: 6px;
+  background: #e8d9bc;
+  flex: 1;
+}
+.pilMarks .filled {
+  background: #24705b;
+}
+.pilMarks .now {
+  background: #c34d28;
+}
+.pilTotals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 10px;
+}
+.pilTotals h2 {
+  font: 550 2rem var(--serif);
+  margin: 10px 0;
+}
+.pilReview select,
+.pilReview input[type="number"] {
+  max-width: 100%;
+  min-height: 44px;
+  background: white;
+  padding: 6px 10px;
+  border: 1px solid #827664;
+  border-radius: 10px;
+}
+.pilReview label {
+  align-items: center;
+}
+.pilReview summary {
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.pilReview article {
+  padding: 12px 0;
+  border-top: 1px solid #e6cfa9;
+}
+.pilReview details.pilPaper {
+  display: block;
+}
+.pilReview details {
+  min-width: 0;
+}
+.pilReview p:empty {
+  display: none;
+}
