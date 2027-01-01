@@ -1,4 +1,4 @@
-import type { PageEntry,Lang } from "../features/book/content";
+import type { PageEntry, Lang } from "../features/book/content";
 import { useRef } from "react";
 import { DayDoors } from "../features/days/DayDoors";
 import type { DemoShelf } from "../features/days/model";
@@ -299,7 +299,7 @@ export function App({
   const call = callRequest(writes, request, tasks, L);
 
   const pages = useRef<PageEntry[]>([]);
-  const bookLanguage=useRef<Lang|null>(null);
+  const bookLanguage = useRef<Lang | null>(null);
   const demoShelf = useRef<DemoShelf>({ items: [], ticks: {} });
   const doors = !Guide && <DayDoors hi={hi} open={setPopup} />;
   const shelf = (
@@ -548,7 +548,7 @@ export function App({
               installButton={installButton}
               reset={() => {
                 pages.current = [];
-                bookLanguage.current=null;
+                bookLanguage.current = null;
                 demoShelf.current = { items: [], ticks: {} };
                 setDay(initial);
                 switchTo("Anaya");

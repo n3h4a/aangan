@@ -38,9 +38,13 @@ test("write, revise, keep and remove a story with no demo API traffic", async ({
   await share.tap();
   await box.getByText("Make a keepsake").tap();
   await box.getByLabel(/Dedication/).fill("For Aai");
-  await expect(box.getByRole("button", {name:"Print this page"})).toBeDisabled();
+  await expect(
+    box.getByRole("button", { name: "Print this page" }),
+  ).toBeDisabled();
   await box.getByRole("checkbox").check();
-  await expect(box.getByRole("button", {name:"Print this page"})).toBeEnabled();
+  await expect(
+    box.getByRole("button", { name: "Print this page" }),
+  ).toBeEnabled();
   if (browserName === "chromium") {
     await page.emulateMedia({ media: "print" });
     await expect(page.locator(".bookPrint")).toBeVisible();
@@ -75,7 +79,9 @@ test("a recipe becomes a checkable guide with local progress", async ({
   await d.getByLabel(/Ingredients/).fill("Cucumber\nLime");
   await d.getByLabel(/Method/).fill("Slice.\nSqueeze.");
   await d.getByLabel(/Method/).blur();
-  await expect(d.getByLabel("Title",{exact:true})).toHaveValue("Cucumber chaat");
+  await expect(d.getByLabel("Title", { exact: true })).toHaveValue(
+    "Cucumber chaat",
+  );
   await expect(d.getByLabel(/Ingredients/)).toHaveValue("Cucumber\nLime");
   await expect(d.getByLabel(/Method/)).toHaveValue("Slice.\nSqueeze.");
   await d.getByRole("checkbox").check();
@@ -115,7 +121,7 @@ test("the book switches languages without translating or losing a draft", async 
   await box.getByText("डेमोमध्ये जोडा").tap();
   await expect(box.locator(".longStory")).toHaveAttribute("lang", "bn");
   await expect(box.locator(".longStory")).toHaveText("বাগানের পেয়ারা");
-  await box.getByLabel("बंद करा",{exact:true}).tap();
-  await page.getByRole("button",{name:/परिवार की किताब/}).tap();
-  await expect(box).toHaveAttribute("lang","mr");
+  await box.getByLabel("बंद करा", { exact: true }).tap();
+  await page.getByRole("button", { name: /परिवार की किताब/ }).tap();
+  await expect(box).toHaveAttribute("lang", "mr");
 });

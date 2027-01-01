@@ -79,10 +79,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: |
-          npx prettier --write src tests api supabase/checks/*.ts
-          npx prettier --write src tests api supabase/checks/*.ts
-          git diff -U0 -- src tests api supabase/checks
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db
@@ -90,6 +86,9 @@ jobs:
       - run: npm run demo:api
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/book.spec.ts
+      - if: failure()
+        run: find test-results -name error-context.md -exec head -70 {} \;
       - run: npm test
       - name: Exercise Cloudflare Pages routing with fictional bindings
         env:

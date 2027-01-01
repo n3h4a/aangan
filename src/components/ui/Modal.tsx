@@ -33,6 +33,16 @@ export function Modal({
       ref={ref}
       lang={lang}
       aria-label={title}
+      onKeyDown={(e) => {
+        if (
+          e.key === "Escape" &&
+          !e.defaultPrevented &&
+          !e.nativeEvent.isComposing
+        ) {
+          e.preventDefault();
+          if (!e.repeat) onClose();
+        }
+      }}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

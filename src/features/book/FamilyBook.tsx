@@ -1,4 +1,10 @@
-import { useRef, useState, useEffect, useLayoutEffect, type FormEvent } from "react";
+import {
+  useRef,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  type FormEvent,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowLeft,
@@ -32,7 +38,7 @@ type Props = {
   live?: Live;
   demo: PageEntry[];
   hi: boolean;
-  preference:{current:Lang|null};
+  preference: { current: Lang | null };
   person: string;
   close: () => void;
 };
@@ -182,8 +188,17 @@ function Reading({
   );
 }
 
-export default function FamilyBook({ live, hi, person, demo, close, preference }: Props) {
-  const [lang, setLang] = useState<Lang>(() => preference.current??language(hi));
+export default function FamilyBook({
+  live,
+  hi,
+  person,
+  demo,
+  close,
+  preference,
+}: Props) {
+  const [lang, setLang] = useState<Lang>(
+    () => preference.current ?? language(hi),
+  );
   const index = Object.keys(languages).indexOf(lang);
   const t: Copy = (k) => words[k][index];
   const [entries, put] = useState<IndexEntry[]>([]);
@@ -204,10 +219,10 @@ export default function FamilyBook({ live, hi, person, demo, close, preference }
   const samples = examples(lang, index);
   const page = entry?.sample ? samples.find((s) => s.id === entry.id) : entry;
   const blocked = busy || !!live?.down;
-  useLayoutEffect(()=>{
-    panel.current?.closest("dialog")?.scrollTo(0,0);
-    panel.current?.focus({preventScroll:true});
-  },[view,issue]);
+  useLayoutEffect(() => {
+    panel.current?.closest("dialog")?.scrollTo(0, 0);
+    panel.current?.focus({ preventScroll: true });
+  }, [view, issue]);
   function go(next: typeof view, value?: PageEntry) {
     setView(next);
     choose(value);
@@ -215,7 +230,6 @@ export default function FamilyBook({ live, hi, person, demo, close, preference }
     dedicate("");
     modified(false);
     say(undefined);
-
   }
   function exit() {
     if (!busy && (!dirty || confirm(t("discard")))) close();
@@ -231,7 +245,6 @@ export default function FamilyBook({ live, hi, person, demo, close, preference }
       if (ticket === seq.current) {
         const code = error instanceof Error ? error.message : "";
         say(code === "changed" ? "changed" : code === "full" ? "full" : "fail");
-
       }
     } finally {
       if (ticket === seq.current) wait(false);
@@ -314,7 +327,7 @@ export default function FamilyBook({ live, hi, person, demo, close, preference }
     if (!page) return;
     modified(true);
     allow(false);
-    choose(previous=>previous?{...previous,...values}:previous);
+    choose((previous) => (previous ? { ...previous, ...values } : previous));
   }
   function save(e: FormEvent) {
     e.preventDefault();
@@ -422,7 +435,7 @@ export default function FamilyBook({ live, hi, person, demo, close, preference }
             aria-label={t("language")}
             value={lang}
             onChange={(e) => {
-              preference.current=e.target.value as Lang;
+              preference.current = e.target.value as Lang;
               setLang(preference.current);
               allow(false);
             }}
