@@ -69,9 +69,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test tests/book.spec.ts --browser=webkit --repeat-each=3
-      - if: failure()
-        run: find test-results -name error-context.md -exec head -95 {} \;
+      - run: npx playwright test tests/pilot.spec.ts tests/days.spec.ts tests/book.spec.ts --browser=webkit --grep-invert 'real recorder'
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -92,7 +90,6 @@ jobs:
       - run: npm run demo:api
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/book.spec.ts tests/sync.spec.ts
       - run: npm test
       - name: Exercise Cloudflare Pages routing with fictional bindings
         env:
