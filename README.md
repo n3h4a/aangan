@@ -15,6 +15,12 @@
 
 **Changed your mind about a note?** In a signed-in home, open **Household settings → Privacy & sharing**. Parents can remove their own notes and check-ins. Anyone can stop reminders for that home across their devices. [See what stays shared](docs/PRIVACY.md) · [Try the English demo](https://aangan-d38.pages.dev/demo/?start=family#/settings) · [हिन्दी में देखें](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#/settings).
 
+### One phone, two roles
+
+[Ma, free for chai?](https://aangan-d38.pages.dev/demo/?pilot=practice) · [हिन्दी में अभ्यास](https://aangan-d38.pages.dev/demo/?pilot=practice&lang=hi)
+
+Pass the phone between Ma and Anaya. Agree on a call, leave a fictional note and send a little love back. Five steps, no account. Stop or reload to clear the round. [How the two-week pilot will work](docs/PILOT.md).
+
 ### “Mumma, I’ll call after chai.”
 
 1. [Start as Ma](https://aangan-d38.pages.dev/demo/?start=parent) and choose **Please call me**. Switch profiles on the same device to play Anaya.

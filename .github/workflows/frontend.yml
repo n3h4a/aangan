@@ -57,6 +57,21 @@ jobs:
             docker exec -i "$DATABASE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d recovery_test < "$file"
           done
           echo "Restored both households, checked relationships, consent and revoked access"
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit
+      - run: xvfb-run -a npx playwright test tests/pilot.spec.ts --browser=webkit --headed
+        env:
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
   verify:
     runs-on: ubuntu-latest
     steps:

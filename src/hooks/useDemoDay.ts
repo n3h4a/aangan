@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { initial, expire, read, write } from "../family";
 
 // A signed-in session must never read, write or fall back to a demo snapshot.
-export function useDemoDay(shared: boolean) {
-  const [day, setDay] = useState(() => (shared ? initial : read()));
+export function useDemoDay(shared: boolean, practice = false) {
+  const [day, setDay] = useState(() => (shared || practice ? initial : read()));
   const [warn, setWarn] = useState(false);
   const [, refreshDate] = useState(0);
   useEffect(() => {
@@ -15,13 +15,13 @@ export function useDemoDay(shared: boolean) {
     return () => clearInterval(timer);
   }, [shared]);
   useEffect(() => {
-    if (shared) return;
+    if (shared || practice) return;
     try {
       write(day);
       setWarn(false);
     } catch {
       setWarn(true);
     }
-  }, [day, shared]);
+  }, [day, shared, practice]);
   return { day, setDay, warn };
 }
