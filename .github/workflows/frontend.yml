@@ -91,6 +91,8 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test tests/days.spec.ts tests/sync.spec.ts
+      - if: failure()
+        run: find test-results -name error-context.md -exec head -55 {} \;
       - run: npm test
       - name: Exercise Cloudflare Pages routing with fictional bindings
         env:

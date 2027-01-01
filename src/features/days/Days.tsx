@@ -55,6 +55,7 @@ export default function Days({
   const [time, at] = useState("17:00");
   const [when, setWhen] = useState(date);
   const [file, attach] = useState<Attachment>();
+  const draftKey=useRef("");
   const [permission, allow] = useState(false);
   const [busy, wait] = useState(false);
   const [loaded, loadedFor] = useState("");
@@ -128,6 +129,7 @@ export default function Days({
   }
   function start(kind?: Kind) {
     show(undefined);
+    draftKey.current=kind?crypto.randomUUID():"";
     edit(kind);
     say("");
     write("");
@@ -171,7 +173,7 @@ export default function Days({
   function save(e: FormEvent) {
     e.preventDefault();
     if (!draft || !title.trim() || !permission || (album && !file)) return;
-    const id = crypto.randomUUID();
+    const id = draftKey.current;
     const info = {
       kind: draft,
       title: title.trim(),
@@ -336,7 +338,7 @@ export default function Days({
             )}
           </p>
         )}
-        <fieldset disabled={busy || !!live?.down}>
+        <fieldset disabled={busy}>
           {draft ? (
             <form onSubmit={save}>
               <div className="row spread">
@@ -489,7 +491,7 @@ export default function Days({
               </label>
               <button
                 className="primary"
-                disabled={!permission || !title.trim() || (album && !file)}
+                disabled={!!live?.down || !permission || !title.trim() || (album && !file)}
               >
                 {live
                   ? t("Share with family", "परिवार से साझा करें")
