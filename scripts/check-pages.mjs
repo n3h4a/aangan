@@ -67,12 +67,17 @@ assert.equal((await get("/.env")).status, 404);
 if (currentBuild) {
   const app = await get("/app/");
   assert.match(app.headers.get("content-security-policy") || "", /frame-ancestors 'none'/);
-  assert.match(app.headers.get("permissions-policy") || "", /microphone=\(\)/);
+  assert.match(app.headers.get("permissions-policy") || "", /microphone=\(self\)/);
   assert.equal(app.headers.get("cross-origin-resource-policy"), "same-origin");
   const privacy = await get("/api/v1/households/10000000-0000-4000-8000-000000000001/privacy", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: '{"op":"review"}'
   });
   assert.equal(privacy.status, 401);
+  const days = await get("/api/v1/households/10000000-0000-4000-8000-000000000001/days", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: '{"op":"list","date":"2027-01-01"}'
+  });
+  assert.equal(days.status, 401);
+  assert.equal(days.headers.get("cache-control"), "no-store");
   assert.equal(privacy.headers.get("cache-control"), "no-store");
 }
 const health = await get("/api/v1/health");
