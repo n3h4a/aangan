@@ -20,6 +20,13 @@ test("write, revise, keep and remove a story with no demo API traffic", async ({
   await box.getByLabel("Title", { exact: true }).fill("The last bus home");
   const prose = "We rode past the old cinema. ".repeat(120);
   await box.getByLabel("Your story", { exact: true }).fill(prose);
+  if (browserName === "chromium") {
+    page.once("dialog", (d) => d.dismiss());
+    await page.keyboard.press("Escape");
+    await expect(box.getByLabel("Your story", { exact: true })).toHaveValue(
+      prose,
+    );
+  }
   const share = box.getByText("Add to demo", { exact: true });
   await expect(share).toBeDisabled();
   await box.getByRole("checkbox").check();
@@ -67,7 +74,13 @@ test("a recipe becomes a checkable guide with local progress", async ({
   await d.getByLabel("Title", { exact: true }).fill("Cucumber chaat");
   await d.getByLabel(/Ingredients/).fill("Cucumber\nLime");
   await d.getByLabel(/Method/).fill("Slice.\nSqueeze.");
+  await d.getByLabel(/Method/).blur();
+  await expect(d.getByLabel("Title",{exact:true})).toHaveValue("Cucumber chaat");
+  await expect(d.getByLabel(/Ingredients/)).toHaveValue("Cucumber\nLime");
+  await expect(d.getByLabel(/Method/)).toHaveValue("Slice.\nSqueeze.");
   await d.getByRole("checkbox").check();
+  await expect(d.getByRole("checkbox")).toBeChecked();
+  await expect(d.getByText("Add to demo")).toBeEnabled();
   await d.getByText("Add to demo").tap();
   await d.getByRole("checkbox").first().check();
   await expect(d).toContainText("1 / 4");

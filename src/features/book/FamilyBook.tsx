@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, type FormEvent } from "react";
+import { useRef, useState, useEffect, useLayoutEffect, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowLeft,
@@ -204,12 +204,10 @@ export default function FamilyBook({ live, hi, person, demo, close, preference }
   const samples = examples(lang, index);
   const page = entry?.sample ? samples.find((s) => s.id === entry.id) : entry;
   const blocked = busy || !!live?.down;
-  function focus() {
-    requestAnimationFrame(() => {
-      panel.current?.closest("dialog")?.scrollTo(0, 0);
-      panel.current?.focus({ preventScroll: true });
-    });
-  }
+  useLayoutEffect(()=>{
+    panel.current?.closest("dialog")?.scrollTo(0,0);
+    panel.current?.focus({preventScroll:true});
+  },[view,issue]);
   function go(next: typeof view, value?: PageEntry) {
     setView(next);
     choose(value);
@@ -217,7 +215,7 @@ export default function FamilyBook({ live, hi, person, demo, close, preference }
     dedicate("");
     modified(false);
     say(undefined);
-    focus();
+
   }
   function exit() {
     if (!busy && (!dirty || confirm(t("discard")))) close();
@@ -233,7 +231,7 @@ export default function FamilyBook({ live, hi, person, demo, close, preference }
       if (ticket === seq.current) {
         const code = error instanceof Error ? error.message : "";
         say(code === "changed" ? "changed" : code === "full" ? "full" : "fail");
-        focus();
+
       }
     } finally {
       if (ticket === seq.current) wait(false);
@@ -316,7 +314,7 @@ export default function FamilyBook({ live, hi, person, demo, close, preference }
     if (!page) return;
     modified(true);
     allow(false);
-    choose({ ...page, ...values });
+    choose(previous=>previous?{...previous,...values}:previous);
   }
   function save(e: FormEvent) {
     e.preventDefault();
