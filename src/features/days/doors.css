@@ -65,3 +65,30 @@
     display: none;
   }
 }
+
+.dayDoors .bookDoor {
+  background: #efe6f0;
+  color: #633a5e;
+}
+@media (min-width: 720px) {
+  .dayDoors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 719px) {
+  .dayDoors .bookDoor {
+    grid-column: 1/-1;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+}
+@media (min-width: 720px) and (max-width: 920px) {
+  .dayDoors button {
+    padding: 11px;
+    gap: 8px;
+  }
+  .dayDoors button > svg:last-child {
+    display: none;
+  }
+}

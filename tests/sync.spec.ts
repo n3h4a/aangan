@@ -111,6 +111,26 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await sharedDay.getByText("Remove", { exact: true }).click();
     await expect(sharedDay.getByText("Paper lanterns")).toHaveCount(0);
     await sharedDay.getByLabel("Close", { exact: true }).click();
+    await parent.getByRole("button", { name: /Family book/ }).click();
+    await sharedDay.getByText("Write a story", { exact: true }).click();
+    await sharedDay
+      .getByLabel("Title", { exact: true })
+      .fill("Our old terrace");
+    await sharedDay
+      .getByLabel("Your story", { exact: true })
+      .fill("The mango tree grew beside the blue gate.");
+    await sharedDay.getByRole("checkbox").check();
+    await sharedDay.getByText("Share with family", { exact: true }).click();
+    await expect(sharedDay.locator(".longStory")).toContainText("blue gate");
+    await page.getByRole("button", { name: /Family book/ }).click();
+    await planDialog.getByText("Our old terrace").click();
+    await expect(planDialog.locator(".longStory")).toContainText("blue gate");
+    await expect(planDialog.getByText("Edit page")).toHaveCount(0);
+    await planDialog.getByLabel("Close", { exact: true }).click();
+    parent.once("dialog", (d) => d.accept());
+    await sharedDay.getByText("Remove page").click();
+    await expect(sharedDay.getByText("Our old terrace")).toHaveCount(0);
+    await sharedDay.getByLabel("Close", { exact: true }).click();
     await parent.getByText("Install Aangan").click();
     const guide = parent.getByRole("dialog");
     await expect(guide).toContainText("Shared family space");
@@ -389,6 +409,8 @@ async function auditCache(page: Page) {
       "First rain in Jaipur",
       "Bring the jasmine",
       "Tea on Sunday",
+      "Our old terrace",
+      "The mango tree grew beside the blue gate.",
       "Paper lanterns",
       "Chai on the terrace",
     ];

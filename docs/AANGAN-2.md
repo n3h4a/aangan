@@ -28,7 +28,7 @@ Keep the courtyard, opening doors, Mishti, Ma’s chai, Indian illustrations, Hi
 | 07 | [Verify household access](PRIVACY.md), private storage, consent, deletion, backups, performance and monitoring | A removed member loses access and a backup can be restored. |
 | 08 | [Test real devices](PILOT.md), measure meaningful household actions and run a consent-based pilot | Ten households try five tasks over two weeks, after privacy and reliability checks. |
 | 09 | [Expand everyday routines](FAMILY-DAYS.md), the shared calendar, voice, photo memories and practical guidance | Families voluntarily return to use these features. |
-| 10 | Evaluate regional languages, longer family stories, recipe books, optional keepsakes, native apps and paid extras | Demand and repeat use justify each investment. Keep essential coordination free. |
+| 10 | [Evaluate regional languages](FAMILY-BOOK.md#decisions-for-the-pilot), longer family stories, recipe books, optional keepsakes, native apps and paid extras | Demand and repeat use justify each investment. Keep essential coordination free. |
 
 ## What counts as progress?
 

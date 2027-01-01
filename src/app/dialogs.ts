@@ -1,4 +1,5 @@
 export type Popup =
+  | "book"
   | "days"
   | "album"
   | "ask"
@@ -24,6 +25,7 @@ export function initialPopup(
 ): Popup {
   if (hash === "#/settings") return "profile";
   if (hash === "#/notifications") return "notifications";
+  if (hash === "#/book") return "book";
   if (hash === "#/calendar") return "days";
   if (hash === "#/album") return "album";
   if (shared) return null;

@@ -77,6 +77,11 @@ if (currentBuild) {
     method: "POST", headers: { "Content-Type": "application/json" }, body: '{"op":"list","date":"2027-01-01"}'
   });
   assert.equal(days.status, 401);
+  const bookCheck = await get("/api/v1/households/10000000-0000-4000-8000-000000000001/book", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: '{"op":"list"}'
+  });
+  assert.equal(bookCheck.status, 401);
+  assert.equal(bookCheck.headers.get("cache-control"), "no-store");
   assert.equal(days.headers.get("cache-control"), "no-store");
   assert.equal(privacy.headers.get("cache-control"), "no-store");
 }
@@ -315,6 +320,15 @@ console.log("Pages routing, assets and private API checks passed");
       await album.getByText("आवाज़ रिकॉर्ड करें").waitFor();
       assert.ok(await album.getByText("डेमो में जोड़ें").isDisabled());
       console.log("Calendar suggestion, privacy controls and Hindi voice preview verified");
+      await guest.goto(origin + "/demo/?start=parent&bookLang=mr#/book");
+      const book = guest.getByRole("dialog", {name: "घरची वही"});
+      await book.getByText("आजीचं लिंबू सरबत").click();
+      assert.equal(await book.getByRole("checkbox").count(), 6);
+      await book.getByRole("checkbox").first().check();
+      await book.getByText(/1 \/ 6/).waitFor();
+      await book.locator(".bookLanguage select").selectOption("bn");
+      await guest.getByRole("dialog", {name:"বাড়ির খাতা"}).getByText("দিদার লেবুর শরবত").waitFor();
+      console.log("Marathi cook-along and Bengali family book verified on a narrow viewport");
       await guest.close();
       console.log("Callback promise and Hindi agreement verified at 320px");
     }

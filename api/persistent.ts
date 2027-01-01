@@ -44,7 +44,12 @@ export function persistentApi(store: Storage) {
       const cardPath = /^\/api\/v1\/households\/[0-9a-f-]{36}\/days$/i.test(
         path,
       );
-      const body = post ? await parse(request, cardPath ? 270000 : 8192) : {};
+      const bookPath = /^\/api\/v1\/households\/[0-9a-f-]{36}\/book$/i.test(
+        path,
+      );
+      const body = post
+        ? await parse(request, cardPath ? 270000 : bookPath ? 40000 : 8192)
+        : {};
       if (post && path === "/api/v1/session")
         return reply(await store.login(body), 201);
       const { user, call, signOut } = await store.authorize(request);
@@ -122,6 +127,41 @@ export function persistentApi(store: Storage) {
           }),
           201,
         );
+      }
+      if (n === 3 && group === "book" && post && bookPath) {
+        fields(
+          body,
+          "op",
+          "id",
+          "kind",
+          "version",
+          "title",
+          "language",
+          "ingredients",
+          "body",
+          "aside",
+          "confirm",
+        );
+        const { op, ...data } = body;
+        requireThat(
+          op === "list" || op === "save" || op === "open" || op === "delete",
+          400,
+          "invalid_operation",
+        );
+        if (op !== "list")
+          requireThat(
+            typeof data.id === "string" &&
+              /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(data.id),
+            400,
+            "invalid_id",
+          );
+        if (op === "save" || op === "delete")
+          requireThat(
+            Number.isSafeInteger(data.version) && data.confirm === true,
+            400,
+            "invalid_page",
+          );
+        return reply(await call("aangan_book", { h, op, data }));
       }
       if (n === 3 && group === "days" && post && cardPath) {
         fields(

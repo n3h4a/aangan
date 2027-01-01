@@ -163,7 +163,10 @@ export function useLive() {
         : "/join/",
     );
   }
-  async function settings(path: "alerts" | "privacy" | "days", data: object) {
+  async function settings(
+    path: "alerts" | "privacy" | "days" | "book",
+    data: object,
+  ) {
     const before = credentials;
     if (!before || !navigator.onLine) throw Error("offline");
     const res = await fetch(base + "/" + path, {
@@ -178,6 +181,10 @@ export function useLive() {
       (await res.json()).error === "shelf_full"
     )
       throw Error("full");
+    if (path === "book" && res.status === 409)
+      throw Error(
+        (await res.json()).error === "book_full" ? "full" : "changed",
+      );
     if (!res.ok || before !== credentials) throw Error("unavailable");
     return res.json();
   }
@@ -466,6 +473,7 @@ export function useLive() {
     save,
     alerts,
     privacy,
+    book: (data: object) => settings("book", data),
     days: (data: object) => settings("days", data),
     pending: !!retry.current,
     signOut,

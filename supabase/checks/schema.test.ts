@@ -22,6 +22,7 @@ for (const attempt of [1, 2]) {
       await db.exec(await sql("checks/access.sql"));
       await db.exec(await sql("checks/privacy.sql"));
       await db.exec(await sql("checks/days.sql"));
+      await db.exec(await sql("checks/book.sql"));
       const { rows } = await db.query(
         'select name from aangan.households order by name collate "C"',
       );

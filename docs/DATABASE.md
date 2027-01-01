@@ -90,7 +90,7 @@ The [client](../src/supabase.ts) signs in with email and password and verifies t
 
 ### Read and write access
 
-The [access migration](../supabase/migrations/20261227000400_access.sql) enables [row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) on the original ten tables. The device migration adds two tables and [family days](FAMILY-DAYS.md) adds two more, all with row security. Only `public` is exposed to the Data API. The public handoff functions run as the caller. Private functions pin their search path and derive the user from `auth.uid()`. Active membership is checked even for an existing signed-in session.
+The [access migration](../supabase/migrations/20261227000400_access.sql) enables [row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) on the original ten tables. The device migration adds two tables and [family days](FAMILY-DAYS.md) adds two more. The [book](FAMILY-BOOK.md) brings the total to fifteen, all with row security. Only `public` is exposed to the Data API. The public handoff functions run as the caller. Private functions pin their search path and derive the user from `auth.uid()`. Active membership is checked even for an existing signed-in session.
 
 | Operation | Who can use it |
 | --- | --- |
@@ -117,7 +117,7 @@ The server forwards the user's access token to the Supabase Data API. It needs n
 
 ### Data lifecycle
 
-- **Export.** Administrators can download household JSON in Manage household. It includes names, tasks, handoffs, check-ins, reactions, recent events and the administrator’s own read status. It omits calendar and album data, credentials, account IDs, invitation links, other members’ read flags and retry bodies. Treat downloads as private.
+- **Export.** Administrators can download household JSON in Manage household. It includes names, tasks, handoffs, check-ins, reactions, recent events and the administrator’s own read status. It omits calendar, book and album data, credentials, account IDs, invitation links, other members’ read flags and retry bodies. Treat downloads as private.
 - **Retention.** The inbox keeps 100 events per household. The dashboard reads up to 100 check-ins. Authors can withdraw their own notes and check-ins under [Privacy & sharing](PRIVACY.md). Tasks, handoffs and remaining entries persist until household deletion. Receipts are replayable for 24 hours. Expired receipts are collected on the member’s next eligible write. Removing a member discards their receipts and ends access while preserving shared history.
 - **Deletion.** Administrators must type the household name to delete it. The last member leaving also deletes the household. This cascades through the household tables. Other households, Auth accounts, previous exports and separate backups are unaffected.
 - **Recovery.** The JSON export is for people. For a database recovery drill, `npm run test:storage` creates a compressed PGlite backup from synthetic records, deletes the test household and restores into a new directory. It verifies the accepted handoff and journal. The backup stays in memory during the drill. CI also [restores two households on PostgreSQL 17](PRIVACY.md#recovery-drill). Neither test schedules hosted backups. Recover into an isolated environment and reconcile deletions before making any restored data available.

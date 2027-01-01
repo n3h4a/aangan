@@ -15,6 +15,14 @@
 
 **Changed your mind about a note?** In a signed-in home, open **Household settings → Privacy & sharing**. Parents can remove their own notes and check-ins. Anyone can stop reminders for that home across their devices. [See what stays shared](docs/PRIVACY.md) · [Try the English demo](https://aangan-d38.pages.dev/demo/?start=family#/settings) · [हिन्दी में देखें](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#/settings).
 
+### The blue biscuit tin
+
+Two biscuits on Dadu’s saucer, one on mine. Years later, what was still inside the tin?
+
+[Read the story](https://aangan-d38.pages.dev/demo/?start=family#/book) · [हिन्दी](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#/book) · [मराठी](https://aangan-d38.pages.dev/demo/?start=parent&bookLang=mr#/book) · [বাংলা](https://aangan-d38.pages.dev/demo/?start=parent&bookLang=bn#/book)
+
+Open **Family book** to tell a longer story, cook from a recipe together or make a keepsake for someone. The book has four language options. New demo pages clear on reload. [Sharing, printing and plans for the pilot](docs/FAMILY-BOOK.md).
+
 ### “What did your school friends call you?”
 
 [Keep a voice or photo](https://aangan-d38.pages.dev/demo/?start=parent#/album) · [Plan the week](https://aangan-d38.pages.dev/demo/?start=family#/calendar) · [माँ का कैलेंडर](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#/calendar)
