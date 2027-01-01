@@ -1,5 +1,6 @@
 -- Hosted Supabase only. Replace the project URL for a different deployment.
-create extension if not exists pg_net;
+-- This placement applies only on first install. Review provider grants separately.
+create extension if not exists pg_net with schema extensions;
 create extension if not exists pg_cron;
 create or replace function aangan.dispatch_alerts() returns void
 language plpgsql security definer set search_path='' as $$

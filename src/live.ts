@@ -163,10 +163,10 @@ export function useLive() {
         : "/join/",
     );
   }
-  async function alerts(data: object) {
+  async function settings(path: "alerts" | "privacy", data: object) {
     const before = credentials;
     if (!before || !navigator.onLine) throw Error("offline");
-    const res = await fetch(base + "/alerts", {
+    const res = await fetch(base + "/" + path, {
       method: "POST",
       headers: { ...auth(), "Content-Type": "application/json" },
       signal: AbortSignal.timeout(8000),
@@ -174,6 +174,20 @@ export function useLive() {
     });
     if (!res.ok || before !== credentials) throw Error("unavailable");
     return res.json();
+  }
+  const alerts = (data: object) => settings("alerts", data);
+  async function privacy(data: {
+    op: "review" | "remove" | "stop";
+    id?: string;
+    confirm?: boolean;
+  }) {
+    const result = await settings("privacy", data);
+    if (data.op !== "review") {
+      stopRead();
+      changes.current?.postMessage("refresh");
+      await sync();
+    }
+    return result;
   }
   const changes = useRef<BroadcastChannel | null>(null);
   const renewing = useRef(false);
@@ -445,6 +459,7 @@ export function useLive() {
     notice,
     save,
     alerts,
+    privacy,
     pending: !!retry.current,
     signOut,
     signedOut,

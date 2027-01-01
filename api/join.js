@@ -281,6 +281,12 @@ async function house(id) {
     el("data").hidden = false;
     el("export").onclick = () =>
       run(async () => {
+        if (
+          !confirm(
+            "Download family notes and tasks to this device? This copy will remain even if entries are removed later.",
+          )
+        )
+          return;
         const data = await api(path + "/export");
         const a = document.createElement("a");
         a.href = URL.createObjectURL(
@@ -353,12 +359,23 @@ async function house(id) {
     : "Your open tasks will be unassigned. Shared history will remain.";
   el("leave").onsubmit = (e) => {
     e.preventDefault();
-    if (!confirm("Leave this household?")) return;
+    if (admin && !transfer) {
+      const typed = prompt(
+        "Leaving will permanently delete this household. Type its exact name to continue.",
+      );
+      if (typed !== home.name) return;
+    } else if (
+      !confirm(
+        "Leave this household? Your access and reminders will stop. Shared entries will remain.",
+      )
+    )
+      return;
     const body = transfer
       ? { successor: e.target.elements.successor.value }
       : {};
     run(async () => {
       await api(path + "/leave", "POST", body);
+      sessionStorage.removeItem("aangan.live");
       await homes();
     });
   };

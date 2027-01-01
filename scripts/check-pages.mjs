@@ -64,6 +64,17 @@ for (const path of ["/demo/", "/demo/sw.js", "/app/", "/app/sw.js", "/app/manife
   assert.equal((await get(path)).status, 200, path);
 assert.equal((await get("/private/storage.ts")).status, 404);
 assert.equal((await get("/.env")).status, 404);
+if (currentBuild) {
+  const app = await get("/app/");
+  assert.match(app.headers.get("content-security-policy") || "", /frame-ancestors 'none'/);
+  assert.match(app.headers.get("permissions-policy") || "", /microphone=\(\)/);
+  assert.equal(app.headers.get("cross-origin-resource-policy"), "same-origin");
+  const privacy = await get("/api/v1/households/10000000-0000-4000-8000-000000000001/privacy", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: '{"op":"review"}'
+  });
+  assert.equal(privacy.status, 401);
+  assert.equal(privacy.headers.get("cache-control"), "no-store");
+}
 const health = await get("/api/v1/health");
 assert.equal(health.status, 200);
 assert.equal((await health.json()).mode, "supabase");

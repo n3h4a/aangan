@@ -13,6 +13,8 @@
 
 **Joining someone you know?** From Your households, choose **Ask to join**. Share the personal link privately with the person running your home. They choose your role and send back an invitation for you to review. Pick the name your family knows, then leave a note or plan a call together. [Follow the steps](docs/ACCOUNTS.md#from-an-email-to-a-household).
 
+**Changed your mind about a note?** In a signed-in home, open **Household settings → Privacy & sharing**. Parents can remove their own notes and check-ins. Anyone can stop reminders for that home across their devices. [See what stays shared](docs/PRIVACY.md) · [Try the English demo](https://aangan-d38.pages.dev/demo/?start=family#/settings) · [हिन्दी में देखें](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#/settings).
+
 ### “Mumma, I’ll call after chai.”
 
 1. [Start as Ma](https://aangan-d38.pages.dev/demo/?start=parent) and choose **Please call me**. Switch profiles on the same device to play Anaya.
