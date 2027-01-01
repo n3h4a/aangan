@@ -1,11 +1,16 @@
 import { useState } from "react";
 
 // Only an explicit preference is saved. Keep the sample family separate.
-export function useParentView(shared: boolean, startParent: boolean) {
+export function useParentView(
+  shared: boolean,
+  startParent: boolean,
+  practice = false,
+) {
   const key = shared ? "aangan.reading" : "aangan.demo.reading";
   const query = new URLSearchParams(location.search);
   const [stored] = useState(() => {
     try {
+      if (practice) return "";
       return localStorage.getItem(key) || "";
     } catch {
       return "";
@@ -18,6 +23,7 @@ export function useParentView(shared: boolean, startParent: boolean) {
   );
   const [large, resize] = useState(stored.includes("large"));
   function remember(hi: boolean, big: boolean) {
+    if (practice) return;
     try {
       if (!hi && !big) localStorage.removeItem(key);
       else
