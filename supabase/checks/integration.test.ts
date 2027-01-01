@@ -164,6 +164,9 @@ test(
     await helper.request(home + "/export", "GET", undefined, 403);
     await admin.request(home + "/members/" + removed, "DELETE");
     await helper.request(home, "GET", undefined, 404);
+    await helper.request(home+"/privacy","POST",{op:"review"},404);
+    await helper.request(home+"/alerts","POST",{op:"status"},403);
+    await helper.request(home+"/export","GET",undefined,404);
     const extra = await admin.request(
       "households",
       "POST",
@@ -177,6 +180,8 @@ test(
       { role: "parent", recipient: helper.user },
       201,
     );
+    await helper.request("invitations/"+invite.id+"/accept","POST",{display:"K",consent:false},400);
+    await helper.request(second+"/privacy","POST",{op:"review"},404);
     await helper.request("invitations/" + invite.id + "/accept", "POST", {
       display: "K",
       consent: true,
@@ -324,6 +329,29 @@ test(
       ).enabled,
       false,
     );
+    const privacy=second+"/privacy";
+    const retryNote=crypto.randomUUID();
+    const secretNote={kind:"note",note:"Rain at the private terrace"};
+    const own=await helper.request(second+"/check-ins","POST",secretNote,201,undefined,retryNote);
+    await admin.request(second+"/check-ins/"+own.id+"/love","POST",{});
+    const remove={op:"remove",id:own.id,confirm:true};
+    assert.equal((await admin.request(privacy,"POST",{op:"review"})).items.length,0);
+    assert.equal((await helper.request(privacy,"POST",{op:"review"})).items[0].id,own.id);
+    await helper.request(privacy,"POST",{...remove,confirm:false},400);
+    await helper.request(privacy,"POST",{...remove,id:requestCall.id},404);
+    await admin.request(privacy,"POST",remove,404);
+    await helper.request(privacy,"POST",remove);
+    await helper.request(second+"/check-ins","POST",secretNote,409,undefined,retryNote);
+    assert.ok(!JSON.stringify(await admin.request(second+"/export")).includes(secretNote.note));
+    const [residue]=await db`select (select count(*)::int from aangan.reactions where check_in_id=${own.id}) as reactions,
+      (select count(*)::int from aangan.write_receipts where retry_key=${retryNote} and
+        (request_signature like '%private terrace%' or response_body::text like '%private terrace%')) as copies`;
+    assert.equal(residue.reactions+residue.copies,0);
+    await admin.request(alerts,"POST",activate);
+    await helper.request(privacy,"POST",{op:"stop",confirm:true});
+    assert.equal((await admin.request(privacy,"POST",{op:"review"})).devices,1);
+    await admin.request(privacy,"POST",{op:"stop",confirm:true});
+    assert.equal((await admin.request(privacy,"POST",{op:"review"})).devices,0);
     const ended = (await helper.request(second)).tasks[0];
     assert.equal(ended.completionNote, "Chai tomorrow");
     assert.ok(ended.done);

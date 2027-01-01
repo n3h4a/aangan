@@ -120,6 +120,13 @@ export function persistentApi(store: Storage) {
           201,
         );
       }
+      if(n===3 && group==="privacy" && post) {
+        fields(body,"op","id","confirm");
+        const {op,...data}=body;
+        requireThat(op==="review"||op==="remove"||op==="stop",400,"invalid_action");
+        requireThat(data.id===undefined || (typeof data.id==="string"&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.id)),400,"invalid_id");
+        return reply(await call("aangan_privacy",{h,op,data}));
+      }
       if (n === 3 && group === "alerts" && post) {
         fields(
           body,
