@@ -85,13 +85,11 @@ test("three signed-in dashboards converge after offline use and a lost write res
       }
       return c.toDataURL().split(",")[1];
     });
-    await sharedDay
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "sample.png",
-        mimeType: "image/png",
-        buffer: Buffer.from(photo, "base64"),
-      });
+    await sharedDay.locator("input[type=file]").setInputFiles({
+      name: "sample.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(photo, "base64"),
+    });
     await expect(sharedDay.locator(".dayPhoto")).toBeVisible();
     await sharedDay
       .getByLabel("Caption or short transcript")

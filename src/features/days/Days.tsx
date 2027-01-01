@@ -55,7 +55,7 @@ export default function Days({
   const [time, at] = useState("17:00");
   const [when, setWhen] = useState(date);
   const [file, attach] = useState<Attachment>();
-  const draftKey=useRef("");
+  const draftKey = useRef("");
   const [permission, allow] = useState(false);
   const [busy, wait] = useState(false);
   const [loaded, loadedFor] = useState("");
@@ -129,7 +129,7 @@ export default function Days({
   }
   function start(kind?: Kind) {
     show(undefined);
-    draftKey.current=kind?crypto.randomUUID():"";
+    draftKey.current = kind ? crypto.randomUUID() : "";
     edit(kind);
     say("");
     write("");
@@ -491,7 +491,12 @@ export default function Days({
               </label>
               <button
                 className="primary"
-                disabled={!!live?.down || !permission || !title.trim() || (album && !file)}
+                disabled={
+                  !!live?.down ||
+                  !permission ||
+                  !title.trim() ||
+                  (album && !file)
+                }
               >
                 {live
                   ? t("Share with family", "परिवार से साझा करें")

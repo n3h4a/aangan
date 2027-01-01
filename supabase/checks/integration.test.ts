@@ -162,20 +162,44 @@ test(
     assert.equal((await admin.request(home)).viewer, plan.viewer);
     assert.equal((await admin.request(home + "/export")).transfers.length, 2);
     await helper.request(home + "/export", "GET", undefined, 403);
-    const days=home+"/days";
-    const clip={op:"add",id:crypto.randomUUID(),date:"2000-01-01",kind:"voice",title:"Fictional clip",mime:"audio/webm",bytes:Buffer.from("1a45dfa3"+"00".repeat(14000),"hex").toString("base64"),confirm:true};
-    const another={...clip,id:crypto.randomUUID()};
-    await admin.request(days,"POST",clip);
-    await helper.request(days,"POST",another);
-    const open={op:"open",id:clip.id};
-    assert.equal((await helper.request(days,"POST",open)).bytes,clip.bytes);
-    await helper.request(days,"POST",{op:"delete",id:clip.id,confirm:true},404);
-    assert.ok(!JSON.stringify(await admin.request(home+"/export")).includes("Fictional clip"));
+    const days = home + "/days";
+    const clip = {
+      op: "add",
+      id: crypto.randomUUID(),
+      date: "2000-01-01",
+      kind: "voice",
+      title: "Fictional clip",
+      mime: "audio/webm",
+      bytes: Buffer.from("1a45dfa3" + "00".repeat(14000), "hex").toString(
+        "base64",
+      ),
+      confirm: true,
+    };
+    const another = { ...clip, id: crypto.randomUUID() };
+    await admin.request(days, "POST", clip);
+    await helper.request(days, "POST", another);
+    const open = { op: "open", id: clip.id };
+    assert.equal((await helper.request(days, "POST", open)).bytes, clip.bytes);
+    await helper.request(
+      days,
+      "POST",
+      { op: "delete", id: clip.id, confirm: true },
+      404,
+    );
+    assert.ok(
+      !JSON.stringify(await admin.request(home + "/export")).includes(
+        "Fictional clip",
+      ),
+    );
     await admin.request(home + "/members/" + removed, "DELETE");
-    await helper.request(days,"POST",open,404);
-    await admin.request(days,"POST",{op:"open",id:another.id},404);
-    await admin.request(days,"POST",{op:"delete",id:clip.id,confirm:true});
-    await admin.request(days,"POST",open,404);
+    await helper.request(days, "POST", open, 404);
+    await admin.request(days, "POST", { op: "open", id: another.id }, 404);
+    await admin.request(days, "POST", {
+      op: "delete",
+      id: clip.id,
+      confirm: true,
+    });
+    await admin.request(days, "POST", open, 404);
     await helper.request(home, "GET", undefined, 404);
     await helper.request(home + "/privacy", "POST", { op: "review" }, 404);
     await helper.request(home + "/alerts", "POST", { op: "status" }, 403);
@@ -495,10 +519,14 @@ test(
     await relative.locator("#enter").click();
     await relative.getByLabel("Your name in this household").fill("Riya");
     await relative.getByRole("checkbox").check();
-    const accepting=relative.waitForResponse(res=>res.url().endsWith("/accept")&&res.request().method()==="POST",{timeout:15000});
+    const accepting = relative.waitForResponse(
+      (res) =>
+        res.url().endsWith("/accept") && res.request().method() === "POST",
+      { timeout: 15000 },
+    );
     await relative.getByText("Accept invitation").click();
-    assert.equal((await accepting).status(),200,"The invited person joined");
-    await relative.getByText("Open dashboard").waitFor({timeout:15000});
+    assert.equal((await accepting).status(), 200, "The invited person joined");
+    await relative.getByText("Open dashboard").waitFor({ timeout: 15000 });
     await relative.getByText("Plan my first call").click();
     await relative.getByLabel("Today’s time in India").fill("19:00");
     await relative.getByText("Add to my plan").click();

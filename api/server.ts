@@ -62,7 +62,7 @@ async function dashboard(url: string, res: import("node:http").ServerResponse) {
         "Cache-Control": "no-cache",
         "Referrer-Policy": "no-referrer",
         "Content-Security-Policy":
-          "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+          "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'; img-src 'self' blob:; media-src 'self' blob:",
       })
       .end(content);
   } catch {

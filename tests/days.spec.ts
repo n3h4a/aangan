@@ -51,13 +51,11 @@ test("album re-encodes a photo, hides its source, and clears on reload", async (
   const pixel = await page.evaluate(
     () => document.createElement("canvas").toDataURL().split(",")[1],
   );
-  await dialog
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "private.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(pixel, "base64"),
-    });
+  await dialog.locator("input[type=file]").setInputFiles({
+    name: "private.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(pixel, "base64"),
+  });
   await expect(dialog.locator(".dayPhoto")).toBeVisible();
   await fits(page);
   await dialog.getByLabel("Caption or short transcript").fill("The neem tree");
