@@ -1,0 +1,17 @@
+.privacy{border:1px solid #d4dfd3;border-radius:18px;padding:0 15px;margin:16px 0;background:#f5f6ee;overflow-wrap:anywhere}
+.privacy[open]{padding-bottom:16px}
+.privacy summary,.privacy .deviceCount{display:flex;align-items:center;gap:10px;font-weight:650;min-height:52px}
+.privacy summary{cursor:pointer}
+.privacy summary::-webkit-details-marker{display:none}
+.privacy summary svg:last-child{margin-left:auto}
+.privacy[open] summary svg:last-child{transform:rotate(180deg)}
+.privacy p{color:#39544b;margin:6px 0 12px}
+.privacy h3{font-size:22px;margin:15px 0}
+.privacy li,.privacy .deviceCount{border-top:1px solid #d3dcca;padding:12px 0 4px}
+.privacy li>div[dir]{margin-top:5px;white-space:pre-wrap;font-size:18px}
+.privacy .link{color:#85361f;text-align:left}
+.privacy [role=status]:not(:empty){padding:10px 0;font-weight:650}
+.privacyConfirm{background:#fff1df;border-radius:14px;padding:12px;margin:10px 0}
+.privacyConfirm p{color:#693922}
+.privacyConfirm button{width:100%;background:white}
+.privacyConfirm .privacyDanger{margin-top:12px;color:white;background:#922f1f;border-radius:22px;padding:9px}

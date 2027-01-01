@@ -1,3 +1,4 @@
+import { Privacy } from "./Privacy";
 import { type ReactNode } from "react";
 import { Check, ChevronRight } from "lucide-react";
 import { family, helpers } from "../../family";
@@ -63,6 +64,7 @@ export function ProfileDialogs({
     <>
       {popup === "profile" && live && (
         <Modal title={home?.name ?? "Family"} onClose={close}>
+          <Privacy live={live} hi={hi} L={L}/>
           {members}
           <p>
             <a href="/join/">{L("manageHousehold")}</a>
@@ -79,6 +81,7 @@ export function ProfileDialogs({
         <Modal title={L("switchProfile")} onClose={close}>
           <p>{L("profileSwitchHint")}</p>
           {members}
+          <Privacy hi={hi} L={L}/>
           {installButton}
         </Modal>
       )}

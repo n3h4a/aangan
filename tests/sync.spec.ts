@@ -259,6 +259,28 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await page.locator(".helpBoard").getByText("My task").click();
     await page.getByRole("dialog").getByText("Mark done").click();
     await expect(parent.locator(".helpBoard")).toContainText("Done");
+    // Privacy controls only fetch after opening, and never erase on a first tap.
+    await parent.getByRole("button",{name:"Household settings"}).click();
+    const controls=parent.locator("dialog .privacy");
+    await controls.locator("summary").click();
+    const rain=controls.locator("li").filter({hasText:"First rain in Jaipur"});
+    await rain.getByText("Remove this entry").click();
+    await rain.getByText("Go back").click();
+    await expect(rain).toBeVisible();
+    await rain.getByText("Remove this entry").click();
+    await rain.getByText("Yes, remove it").click();
+    await expect(controls.getByText("Entry removed from this household.")).toBeVisible();
+    await expect(rain).toHaveCount(0);
+    await expect(controls.getByText(/The jasmine is blooming/)).toBeVisible();
+    expect(await parent.locator("dialog").evaluate(d=>d.scrollWidth<=d.clientWidth+1)).toBeTruthy();
+    await parent.getByLabel("Close",{exact:true}).click();
+    await parent.reload();
+    await expect(parent.getByText(/Last sync/)).toBeVisible();
+    await parent.getByRole("button",{name:"Household settings"}).click();
+    await controls.locator("summary").click();
+    await expect(controls.getByText(/The jasmine is blooming/)).toBeVisible();
+    await expect(rain).toHaveCount(0);
+    await parent.getByLabel("Close",{exact:true}).click();
     const snapshot = parent.waitForResponse((response) =>
       /\/api\/v1\/households\/[\da-f-]+$/.test(response.url()),
     );
