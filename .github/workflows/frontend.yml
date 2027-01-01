@@ -53,7 +53,7 @@ jobs:
           docker exec "$DATABASE_CONTAINER" pg_dump -U postgres -Fc --exclude-table-data=aangan.devices --exclude-table-data=aangan.push_config --exclude-table-data=aangan.write_receipts aangan_test |
             docker exec -i "$DATABASE_CONTAINER" pg_restore -U postgres -d recovery_test --exit-on-error --single-transaction
           docker exec -i "$DATABASE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d recovery_test -c "insert into aangan.push_config default values"
-          for file in supabase/checks/{schema,access,privacy,history}.sql; do
+          for file in supabase/checks/{schema,access,privacy,history,days}.sql; do
             docker exec -i "$DATABASE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d recovery_test < "$file"
           done
           echo "Restored both households, checked relationships, consent and revoked access"
@@ -69,7 +69,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps webkit
-      - run: npx playwright test tests/pilot.spec.ts --browser=webkit
+      - run: npx playwright test tests/pilot.spec.ts tests/days.spec.ts --browser=webkit --grep-invert 'real recorder'
   verify:
     runs-on: ubuntu-latest
     steps:

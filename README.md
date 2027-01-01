@@ -15,6 +15,12 @@
 
 **Changed your mind about a note?** In a signed-in home, open **Household settings → Privacy & sharing**. Parents can remove their own notes and check-ins. Anyone can stop reminders for that home across their devices. [See what stays shared](docs/PRIVACY.md) · [Try the English demo](https://aangan-d38.pages.dev/demo/?start=family#/settings) · [हिन्दी में देखें](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#/settings).
 
+### “What did your school friends call you?”
+
+[Keep a voice or photo](https://aangan-d38.pages.dev/demo/?start=parent#/album) · [Plan the week](https://aangan-d38.pages.dev/demo/?start=family#/calendar) · [माँ का कैलेंडर](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#/calendar)
+
+Save a short answer in a familiar voice, or tell the story behind an old photo. Pick a day for the next conversation. Each Sunday starts with its own check mark to fill. Use fictional details in the preview. The demo clears its calendar and album on reload. [Sharing, limits and removal](docs/FAMILY-DAYS.md).
+
 ### One phone, two roles
 
 [Ma, free for chai?](https://aangan-d38.pages.dev/demo/?pilot=practice) · [हिन्दी में अभ्यास](https://aangan-d38.pages.dev/demo/?pilot=practice&lang=hi)

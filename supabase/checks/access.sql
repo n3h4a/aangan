@@ -11,7 +11,7 @@ begin
   perform set_config('fixture.call', (select id::text from aangan.tasks where title = 'Call Ma'), true);
   perform set_config('fixture.offer', (select id::text from aangan.transfers where status = 'pending'), true);
   if (select count(*) from pg_class where relnamespace = 'aangan'::regnamespace
-      and relkind = 'r' and relrowsecurity) <> 12 or exists(select 1 from pg_class
+      and relkind = 'r' and relrowsecurity) <> 14 or exists(select 1 from pg_class
       where relnamespace='aangan'::regnamespace and relkind='r' and not relrowsecurity)
     then raise exception 'RLS missing'; end if;
   if has_table_privilege('authenticated','aangan.devices','select')

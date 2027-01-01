@@ -249,7 +249,7 @@ async function house(id) {
           !confirm(
             "Remove " +
               nameOf(member) +
-              "? Their open tasks will need a new owner.",
+              "? Their photos and voice notes will be deleted. Their open tasks will need a new owner.",
           )
         )
           return;
@@ -283,7 +283,7 @@ async function house(id) {
       run(async () => {
         if (
           !confirm(
-            "Download family notes and tasks to this device? This copy will remain even if entries are removed later.",
+            "Download notes and tasks to this device? This excludes the calendar and album. Copies can remain after entries are removed.",
           )
         )
           return;
@@ -356,7 +356,7 @@ async function house(id) {
     ? transfer
       ? "Your successor will manage the household. Pending links will close."
       : "Leaving as the last member deletes this household."
-    : "Your open tasks will be unassigned. Shared history will remain.";
+    : "Your open tasks will be unassigned. Your photos and voice notes will be deleted. Written history stays.";
   el("leave").onsubmit = (e) => {
     e.preventDefault();
     if (admin && !transfer) {
@@ -366,7 +366,7 @@ async function house(id) {
       if (typed !== home.name) return;
     } else if (
       !confirm(
-        "Leave this household? Your access and reminders will stop. Shared entries will remain.",
+        "Leave this household? Your photos and voice notes will be deleted. Access and reminders will stop. Shared plans and text history remain.",
       )
     )
       return;

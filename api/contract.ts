@@ -47,7 +47,7 @@ export function memberId(value: unknown) {
   return value;
 }
 
-export async function parse(request: Request): Promise<Body> {
+export async function parse(request: Request, limit = 8192): Promise<Body> {
   requireThat(
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ===
       "application/json",
@@ -63,7 +63,7 @@ export async function parse(request: Request): Promise<Body> {
     const part = await reader.read();
     if (part.done) break;
     size += part.value.length;
-    if (size > 8192) {
+    if (size > limit) {
       void reader.cancel();
       throw new Problem(413, "body_too_large");
     }

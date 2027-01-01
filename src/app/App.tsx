@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import { DayDoors } from "../features/days/DayDoors";
+import type { DemoShelf } from "../features/days/model";
 import type { ComponentType } from "react";
 import type { GuideProps } from "../features/pilot/Guide";
 import { useParentView } from "../features/dashboard/parentView";
@@ -45,6 +48,7 @@ import { taskActions } from "../features/tasks/actions";
 import { checkinActions } from "../features/checkins/actions";
 import { callRequest } from "../features/calls/request";
 
+const Days = lazy(() => import("../features/days/Days"));
 const LetterBook = lazy(() =>
   import("../features/memories/LetterBook").then((m) => ({
     default: m.LetterBook,
@@ -292,6 +296,8 @@ export function App({
   const respond = respondToCall(writes, tasks, person, parent, offline, hi);
   const call = callRequest(writes, request, tasks, L);
 
+  const demoShelf = useRef<DemoShelf>({ items: [], ticks: {} });
+  const doors = !Guide && <DayDoors hi={hi} open={setPopup} />;
   const shelf = (
     <LetterDoor L={L} count={letters.length} open={() => setPopup("letters")} />
   );
@@ -398,6 +404,7 @@ export function App({
                       </h1>
                       <div className="todayDate">{date}</div>
                     </div>
+                    {doors}
                     <FamilyHome
                       home={home}
                       day={day}
@@ -435,24 +442,32 @@ export function App({
                     respond={respond}
                     writeDraft={writeDraft}
                     setPopup={setPopup}
-                    helpBoard={helpBoard}
+                    helpBoard={
+                      <>
+                        {doors}
+                        {helpBoard}
+                      </>
+                    }
                     shelf={shelf}
                     reflect={reflect}
                     plan={plan}
                     displayTask={displayTask}
                   />
                 ) : tab === "Plan" ? (
-                  <PlanPage
-                    offline={offline}
-                    setPopup={setPopup}
-                    chatBar={chatBar}
-                    reminder={reminder}
-                    available={available}
-                    person={person}
-                    plan={plan}
-                    filter={filter}
-                    taskRow={taskRow}
-                  />
+                  <>
+                    {doors}
+                    <PlanPage
+                      offline={offline}
+                      setPopup={setPopup}
+                      chatBar={chatBar}
+                      reminder={reminder}
+                      available={available}
+                      person={person}
+                      plan={plan}
+                      filter={filter}
+                      taskRow={taskRow}
+                    />
+                  </>
                 ) : null}
               </>
             )}
@@ -470,6 +485,7 @@ export function App({
                 setTab={setTab}
               />
             )}
+            {tab === "Journal" && doors}
             {tab === "Journal" && (
               <JournalPage
                 day={day}
@@ -491,6 +507,17 @@ export function App({
       <div className={parent && large ? "bigPrint" : undefined}>
         <Boundary key={popup}>
           <Suspense fallback={<Loading />}>
+            {(popup === "days" || popup === "album") && (
+              <Days
+                initial={popup}
+                live={live}
+                demo={demoShelf.current}
+                tasks={tasks}
+                person={person}
+                hi={hi}
+                close={close}
+              />
+            )}
             {popup === "install" && (
               <Modal title={L("installAangan")} onClose={close}>
                 <InstallGuide L={L} app={app} shared={!!live} />
@@ -506,6 +533,7 @@ export function App({
               switchTo={switchTo}
               installButton={installButton}
               reset={() => {
+                demoShelf.current = { items: [], ticks: {} };
                 setDay(initial);
                 switchTo("Anaya");
                 lang(false);

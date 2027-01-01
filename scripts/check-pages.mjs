@@ -67,12 +67,17 @@ assert.equal((await get("/.env")).status, 404);
 if (currentBuild) {
   const app = await get("/app/");
   assert.match(app.headers.get("content-security-policy") || "", /frame-ancestors 'none'/);
-  assert.match(app.headers.get("permissions-policy") || "", /microphone=\(\)/);
+  assert.match(app.headers.get("permissions-policy") || "", /microphone=\(self\)/);
   assert.equal(app.headers.get("cross-origin-resource-policy"), "same-origin");
   const privacy = await get("/api/v1/households/10000000-0000-4000-8000-000000000001/privacy", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: '{"op":"review"}'
   });
   assert.equal(privacy.status, 401);
+  const days = await get("/api/v1/households/10000000-0000-4000-8000-000000000001/days", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: '{"op":"list","date":"2027-01-01"}'
+  });
+  assert.equal(days.status, 401);
+  assert.equal(days.headers.get("cache-control"), "no-store");
   assert.equal(privacy.headers.get("cache-control"), "no-store");
 }
 const health = await get("/api/v1/health");
@@ -298,6 +303,18 @@ console.log("Pages routing, assets and private API checks passed");
       await guest.getByRole("heading", { name: "Two weeks together" }).waitFor();
       assert.deepEqual(await guest.locator(".pilTotals h2").allTextContents(), ["0 / 0", "0 / 0"]);
       console.log("Practice, Hindi role handover, consent reset and empty worksheet verified");
+      await guest.goto(origin + "/demo/?start=family#/calendar");
+      const planner = guest.getByRole("dialog", { name: "Family calendar" });
+      await planner.getByText("Add a plan").click();
+      await planner.getByText("Evening walk", { exact: true }).click();
+      assert.equal(await planner.getByLabel("Repeat").inputValue(), "daily");
+      assert.ok(await planner.getByText("Add to demo").isDisabled());
+      await guest.goto(origin + "/demo/?start=parent&lang=hi#/album");
+      const album = guest.getByRole("dialog", { name: "यादों का ऐल्बम" });
+      await album.getByText("आवाज़ भेजें").click();
+      await album.getByText("आवाज़ रिकॉर्ड करें").waitFor();
+      assert.ok(await album.getByText("डेमो में जोड़ें").isDisabled());
+      console.log("Calendar suggestion, privacy controls and Hindi voice preview verified");
       await guest.close();
       console.log("Callback promise and Hindi agreement verified at 320px");
     }

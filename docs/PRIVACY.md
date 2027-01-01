@@ -10,7 +10,7 @@ Open **Household settings → Privacy & sharing** in a signed-in home. [English 
 
 - **Remove a note or check-in.** In the parent view, find your own entry, choose **Remove this entry** and confirm. Use **Show older entries** to go back further. The entry and reactions are removed for the household. Other screens may need to reconnect or refresh. Call requests have their own cancellation flow.
 - **Stop reminders everywhere for this home.** Check the number of registered devices and confirm removal. This leaves other people and other homes alone. An alert already in transit can still arrive. Browser permissions are separate.
-- **Before leaving**, remove anything you want withdrawn. Leaving stops access and future reminders for this membership. Shared history stays. A new membership cannot manage an old membership's entries.
+- **Before leaving**, remove anything you want withdrawn. Leaving stops access and future reminders for this membership. Shared text history and calendar entries stay. Your album items are removed. A new membership cannot manage an old membership's entries.
 - **Before downloading**, ask the people whose words are included. An administrator must confirm before the app saves a household export. Deleting a home or entry cannot recall a download, screenshot, backup or message someone copied elsewhere.
 
 ## What changes on the server
@@ -25,7 +25,7 @@ The [privacy endpoint](../api/persistent.ts) accepts authenticated POST requests
 
 Related tasks and general activity notices may remain. Deleting a household removes its shared records. Account closure is a separate action. See [retention and deletion](DATABASE.md#data-lifecycle).
 
-Row security covers all twelve household tables. Device addresses, push configuration and retry records have no direct client policies. The preview has no household media upload feature or public storage buckets. Before adding photos or audio, test private storage with two separate households, revoked membership, URL expiry and deletion of both originals and derivatives.
+Row security covers fourteen household tables. Devices, push configuration, retry records, calendar entries, ticks and album data have no direct client access. [Family days](FAMILY-DAYS.md) explains membership-checked playback, removal and storage limits. The administrator download excludes the calendar and album.
 
 ## Check a release
 

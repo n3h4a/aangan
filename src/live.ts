@@ -163,7 +163,7 @@ export function useLive() {
         : "/join/",
     );
   }
-  async function settings(path: "alerts" | "privacy", data: object) {
+  async function settings(path: "alerts" | "privacy" | "days", data: object) {
     const before = credentials;
     if (!before || !navigator.onLine) throw Error("offline");
     const res = await fetch(base + "/" + path, {
@@ -172,6 +172,12 @@ export function useLive() {
       signal: AbortSignal.timeout(8000),
       body: JSON.stringify(data),
     });
+    if (
+      path === "days" &&
+      res.status === 409 &&
+      (await res.json()).error === "shelf_full"
+    )
+      throw Error("full");
     if (!res.ok || before !== credentials) throw Error("unavailable");
     return res.json();
   }
@@ -460,6 +466,7 @@ export function useLive() {
     save,
     alerts,
     privacy,
+    days: (data: object) => settings("days", data),
     pending: !!retry.current,
     signOut,
     signedOut,
