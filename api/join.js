@@ -283,7 +283,7 @@ async function house(id) {
       run(async () => {
         if (
           !confirm(
-            "Download family notes and tasks to this device? This copy will remain even if entries are removed later.",
+            "Download notes and tasks to this device? This excludes the calendar and album. Copies can remain after entries are removed.",
           )
         )
           return;
@@ -366,7 +366,7 @@ async function house(id) {
       if (typed !== home.name) return;
     } else if (
       !confirm(
-        "Leave this household? Your access and reminders will stop. Shared entries will remain.",
+        "Leave this household? Your photos and voice notes will be deleted. Access and reminders will stop. Shared plans and text history remain.",
       )
     )
       return;

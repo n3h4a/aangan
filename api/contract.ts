@@ -47,7 +47,7 @@ export function memberId(value: unknown) {
   return value;
 }
 
-export async function parse(request: Request,limit=8192): Promise<Body> {
+export async function parse(request: Request, limit = 8192): Promise<Body> {
   requireThat(
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ===
       "application/json",

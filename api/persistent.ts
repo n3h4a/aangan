@@ -41,8 +41,10 @@ export function persistentApi(store: Storage) {
         return reply({ status: "ok", storage: "postgres", mode: store.mode });
       if (path.startsWith("/api/v1/account/") && store.account)
         return store.account(request).catch(failure);
-      const cardPath=/^\/api\/v1\/households\/[0-9a-f-]{36}\/days$/i.test(path);
- const body=post?await parse(request,cardPath?270000:8192):{};
+      const cardPath = /^\/api\/v1\/households\/[0-9a-f-]{36}\/days$/i.test(
+        path,
+      );
+      const body = post ? await parse(request, cardPath ? 270000 : 8192) : {};
       if (post && path === "/api/v1/session")
         return reply(await store.login(body), 201);
       const { user, call, signOut } = await store.authorize(request);
@@ -121,14 +123,43 @@ export function persistentApi(store: Storage) {
           201,
         );
       }
-if (n===3&&group==="days"&&post&&cardPath){
- fields(body,"op","id","title","time","date","kind","mime","bytes","done","confirm");
- const {op,...data}=body;
- requireThat(typeof op==="string"&&["list","add","open","delete","tick"].includes(op),400,"invalid_action");
- if(op!=="list") requireThat(typeof data.id==="string"&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(data.id),400,"invalid_id");
- if(op==="add"||op==="list"||op==="tick")requireThat(typeof data.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(data.date),400,"invalid_date");
- return reply(await call("aangan_days",{h,op,data}));
-}
+      if (n === 3 && group === "days" && post && cardPath) {
+        fields(
+          body,
+          "op",
+          "id",
+          "title",
+          "time",
+          "date",
+          "kind",
+          "mime",
+          "bytes",
+          "done",
+          "confirm",
+        );
+        const { op, ...data } = body;
+        requireThat(
+          typeof op === "string" &&
+            ["list", "add", "open", "delete", "tick"].includes(op),
+          400,
+          "invalid_action",
+        );
+        if (op !== "list")
+          requireThat(
+            typeof data.id === "string" &&
+              /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(data.id),
+            400,
+            "invalid_id",
+          );
+        if (op === "add" || op === "list" || op === "tick")
+          requireThat(
+            typeof data.date === "string" &&
+              /^\d{4}-\d{2}-\d{2}$/.test(data.date),
+            400,
+            "invalid_date",
+          );
+        return reply(await call("aangan_days", { h, op, data }));
+      }
       if (n === 3 && group === "privacy" && post) {
         fields(body, "op", "id", "confirm");
         const { op, ...data } = body;

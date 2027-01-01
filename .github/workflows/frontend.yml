@@ -80,8 +80,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: |
-          npx prettier --write src tests api
-          git diff -U0 -- src tests api
+          npx prettier --write src tests api supabase/checks/*.ts
+          npx prettier --write src tests api supabase/checks/*.ts
+          git diff -U0 -- src tests api supabase/checks
       - run: npm run lint
       - run: npm run test:api
       - run: npm run test:db

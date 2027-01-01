@@ -54,39 +54,65 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await page.getByText("Open dashboard").click();
     await expect(page.getByText(/Last sync/)).toBeVisible();
     await expect(page.getByText("Pick up the prescriptions")).toHaveCount(0);
-    await page.getByRole("button",{name:/Family calendar/}).first().click();
-    const planDialog=page.getByRole("dialog");
+    await page
+      .getByRole("button", { name: /Family calendar/ })
+      .first()
+      .click();
+    const planDialog = page.getByRole("dialog");
     await planDialog.getByText("Add a plan").click();
     await planDialog.getByLabel("What’s planned?").fill("Chai on the terrace");
     await planDialog.getByLabel("Repeat").selectOption("daily");
     await planDialog.getByRole("checkbox").check();
     await planDialog.getByText("Share with family").click();
     await expect(planDialog.getByText("Chai on the terrace")).toBeVisible();
-    await planDialog.getByLabel("Close",{exact:true}).click();
-    await parent.getByRole("button",{name:/Family calendar/}).click();
-    const sharedDay=parent.getByRole("dialog");
+    await planDialog.getByLabel("Close", { exact: true }).click();
+    await parent.getByRole("button", { name: /Family calendar/ }).click();
+    const sharedDay = parent.getByRole("dialog");
     await expect(sharedDay).toContainText("Chai on the terrace");
     await sharedDay.getByText("Mark done").click();
     await expect(sharedDay).toContainText("Done by");
-    await sharedDay.getByLabel("Close",{exact:true}).click();
-    await parent.getByRole("button",{name:/Memory album/}).click();
+    await sharedDay.getByLabel("Close", { exact: true }).click();
+    await parent.getByRole("button", { name: /Memory album/ }).click();
     await sharedDay.getByText("Add photo").click();
-    const photo=await parent.evaluate(()=>{const c=document.createElement("canvas");c.width=700;c.height=600;const ctx=c.getContext("2d")!;for(let i=0;i<800;i++){ctx.fillStyle=i%2?"#fbba84":"#215c49";ctx.fillRect(i,0,1,600)}return c.toDataURL().split(",")[1]});
-    await sharedDay.locator("input[type=file]").setInputFiles({name:"sample.png",mimeType:"image/png",buffer:Buffer.from(photo,"base64")});
+    const photo = await parent.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 700;
+      c.height = 600;
+      const ctx = c.getContext("2d")!;
+      for (let i = 0; i < 800; i++) {
+        ctx.fillStyle = i % 2 ? "#fbba84" : "#215c49";
+        ctx.fillRect(i, 0, 1, 600);
+      }
+      return c.toDataURL().split(",")[1];
+    });
+    await sharedDay
+      .locator("input[type=file]")
+      .setInputFiles({
+        name: "sample.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(photo, "base64"),
+      });
     await expect(sharedDay.locator(".dayPhoto")).toBeVisible();
-    await sharedDay.getByLabel("Caption or short transcript").fill("Paper lanterns");
+    await sharedDay
+      .getByLabel("Caption or short transcript")
+      .fill("Paper lanterns");
     await sharedDay.getByRole("checkbox").check();
     await sharedDay.getByText("Share with family").click();
     await expect(sharedDay).toContainText("Paper lanterns");
-    await page.getByRole("button",{name:/Memory album/}).first().click();
+    await page
+      .getByRole("button", { name: /Memory album/ })
+      .first()
+      .click();
     await planDialog.getByText("View photo").click();
     await expect(planDialog.getByAltText("Paper lanterns")).toBeVisible();
-    await expect(planDialog.getByText("Remove",{exact:true})).toHaveCount(0);
-    await planDialog.getByLabel("Close",{exact:true}).click();
-    parent.once("dialog",d=>d.accept());
-    await sharedDay.getByText("Remove",{exact:true}).click();
+    await expect(planDialog.getByText("Remove", { exact: true })).toHaveCount(
+      0,
+    );
+    await planDialog.getByLabel("Close", { exact: true }).click();
+    parent.once("dialog", (d) => d.accept());
+    await sharedDay.getByText("Remove", { exact: true }).click();
     await expect(sharedDay.getByText("Paper lanterns")).toHaveCount(0);
-    await sharedDay.getByLabel("Close",{exact:true}).click();
+    await sharedDay.getByLabel("Close", { exact: true }).click();
     await parent.getByText("Install Aangan").click();
     const guide = parent.getByRole("dialog");
     await expect(guide).toContainText("Shared family space");
