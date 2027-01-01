@@ -108,9 +108,19 @@ console.log("Pages routing, assets and private API checks passed");
       await page.getByRole("heading", { name: "A place for your family" }).waitFor();
       await page.goto(origin + "/signup");
       await page.getByRole("heading", { name: "A place for your family" }).waitFor();
+      const practice = page.locator("#practiceLink");
+      await practice.waitFor();
+      assert.equal(await practice.getAttribute("href"), "/demo/?pilot=practice");
+      assert.ok(await page.locator("#notice").evaluate(el =>
+        Boolean(el.compareDocumentPosition(document.querySelector("#emailRow")) & Node.DOCUMENT_POSITION_FOLLOWING)
+      ), "Explain restricted mail before asking for an email");
+      await page.locator("#language").click();
+      assert.equal(await practice.getAttribute("href"), "/demo/?pilot=practice&lang=hi");
+      await page.locator("#language").click();
       await page.locator("#existing").click();
       await page.getByRole("button", { name: "Forgot password?" }).click();
       await page.getByRole("button", { name: "Send reset link" }).waitFor();
+      await practice.waitFor();
       assert.equal(await page.locator("input[name=password]").isVisible(), false);
       if (origin.startsWith("https:")) {
         const result = await get("/api/v1/account/options", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body:"{}" });
@@ -329,6 +339,24 @@ console.log("Pages routing, assets and private API checks passed");
       await book.locator(".bookLanguage select").selectOption("bn");
       await guest.getByRole("dialog", {name:"বাড়ির খাতা"}).getByText("দিদার লেবুর শরবত").waitFor();
       console.log("Marathi cook-along and Bengali family book verified on a narrow viewport");
+      await guest.goto(origin + "/demo/?start=family#/book");
+      const editor = guest.getByRole("dialog");
+      await editor.getByText("Write a story", {exact:true}).click();
+      await editor.getByLabel("Title",{exact:true}).fill("A fictional afternoon");
+      const words = editor.getByRole("textbox", { name:"Your story",exact:true });
+      await words.fill("A kite landed on the roof.");
+      await editor.getByRole("checkbox").check();
+      await editor.getByText(/Draft saved in this tab/).waitFor();
+      await guest.reload();
+      await guest.getByRole("button",{name:/Family book/}).first().click();
+      await editor.getByText("Resume draft").click();
+      assert.equal(await words.inputValue(), "A kite landed on the roof.");
+      assert.equal(await editor.getByRole("checkbox").isChecked(), false);
+      await editor.getByText("Keep for later").click();
+      guest.once("dialog", d => d.accept());
+      await editor.getByText("Delete draft").click();
+      await editor.getByText("Resume draft").waitFor({state:"hidden"});
+      console.log("Draft restored after reload, consent reset and recovery copy removed");
       await guest.close();
       console.log("Callback promise and Hindi agreement verified at 320px");
     }

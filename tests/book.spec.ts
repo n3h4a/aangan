@@ -132,3 +132,105 @@ test("the book switches languages without translating or losing a draft", async 
   await page.getByRole("button", { name: /परिवार की किताब/ }).tap();
   await expect(box).toHaveAttribute("lang", "mr");
 });
+
+test("recover after refresh without restoring consent or sharing a draft", async ({
+  page,
+}) => {
+  await page.goto("/?start=family#/book");
+  const box = page.getByRole("dialog");
+  await box.getByText("Write a story", { exact: true }).tap();
+  await box.getByLabel("Title", { exact: true }).fill("The mango tree");
+  const story = box.getByRole("textbox", { name: "Your story", exact: true });
+  await story.fill("Under the mango tree we read our letters.");
+  await box.getByRole("checkbox").check();
+  await expect(box.getByText(/Draft saved in this tab/)).toBeVisible();
+  await page.reload();
+  await page
+    .getByRole("button", { name: /Family book/ })
+    .first()
+    .tap();
+  await expect(box.getByText("Write a story", { exact: true })).toBeDisabled();
+  await expect(box).not.toContainText("The mango tree");
+  await box.getByText("Resume draft").tap();
+  await expect(story).toHaveValue("Under the mango tree we read our letters.");
+  await expect(box.getByRole("checkbox")).not.toBeChecked();
+  await box.getByText("Keep for later").tap();
+  await box.getByText("Resume draft").tap();
+  await box.getByRole("checkbox").check();
+  await box.getByText("Add to demo", { exact: true }).tap();
+  await expect(box.locator(".longStory")).toContainText("Under the mango tree");
+  expect(
+    await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])),
+  ).not.toContain("Under the mango tree");
+});
+test("draft opt-out, deletion, expiry and profile isolation", async ({
+  page,
+}) => {
+  const open = "/?start=family#/book";
+  await page.goto(open);
+  const box = page.getByRole("dialog");
+  const stored = () =>
+    page.evaluate(() => sessionStorage.getItem("aangan.draft.demo.Anaya"));
+  await box.getByText("Add a recipe", { exact: true }).tap();
+  await box.getByText("Turn off autosave").tap();
+  await box.getByLabel("Title", { exact: true }).fill("Aloo paratha");
+  await expect(box.getByRole("alert")).toContainText("No recovery copy");
+  expect(await stored()).toBeNull();
+  await box.getByText("Turn on autosave").tap();
+  await box.getByText("Keep for later").tap();
+  await page.goto("/?start=parent#/book");
+  await expect(box.getByText("Write a story", { exact: true })).toBeVisible();
+  await expect(box.getByText("Resume draft")).toHaveCount(0);
+  await page.goto(open);
+  await box.getByText("Resume draft").tap();
+  await expect(box.getByLabel("Title", { exact: true })).toHaveValue(
+    "Aloo paratha",
+  );
+  await box.getByText("Keep for later").tap();
+  page.once("dialog", (d) => d.accept());
+  await box.getByText("Delete draft").tap();
+  await expect(box.getByText("Resume draft")).toHaveCount(0);
+  expect(await stored()).toBeNull();
+  await box.getByText("Write a story", { exact: true }).tap();
+  await box.getByLabel("Title", { exact: true }).fill("Old draft");
+  await box.getByText("Keep for later").tap();
+  await page.evaluate(() => {
+    const k = "aangan.draft.demo.Anaya";
+    const saved = JSON.parse(sessionStorage.getItem(k)!);
+    saved.saved -= 7200001;
+    sessionStorage.setItem(k, JSON.stringify(saved));
+  });
+  await page.reload();
+  await page
+    .getByRole("button", { name: /Family book/ })
+    .first()
+    .tap();
+  await expect(box.getByText("Write a story", { exact: true })).toBeEnabled();
+  expect(await stored()).toBeNull();
+});
+
+test("blocked recovery storage never reports a saved draft", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const store = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith("aangan.draft."))
+        throw new DOMException("No space", "QuotaExceededError");
+      return store.call(this, key, value);
+    };
+  });
+  await page.goto("/?start=family#/book");
+  const box = page.getByRole("dialog");
+  await box.getByText("Write a story", { exact: true }).tap();
+  await box.getByLabel("Title", { exact: true }).fill("Rain");
+  await box
+    .getByRole("textbox", { name: "Your story", exact: true })
+    .fill("We waited under the neem tree.");
+  await expect(box.getByRole("alert")).toContainText("No recovery copy");
+  await expect(box.getByText("Keep for later")).toHaveCount(0);
+  await expect(box.getByText(/Draft saved in this tab/)).toHaveCount(0);
+  await box.getByRole("checkbox").check();
+  await box.getByText("Add to demo", { exact: true }).tap();
+  await expect(box.locator(".longStory")).toContainText("neem tree");
+});

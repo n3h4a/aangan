@@ -4,6 +4,8 @@
 
 Email registration is enabled with confirmation required. The preview uses the default Supabase sender, which delivers only to project team addresses. Google and phone sign-in are currently off. Try fictional household details. Use a login you control. The [demo](https://aangan-d38.pages.dev/demo/?start=family) needs no account.
 
+Signup and password recovery explain the email restriction before asking for an address. Use [call practice](https://aangan-d38.pages.dev/demo/?pilot=practice) or [हिन्दी में अभ्यास](https://aangan-d38.pages.dev/demo/?pilot=practice&lang=hi) to try both roles without registering. This does not create a household or send an invitation.
+
 ## From an email to a household
 
 1. Choose **Create account**. Use a password between 10 and 128 characters. If prompted, open the confirmation link on the same device and in the same browser that requested it. If the service pauses registrations the page explains that before asking you to submit.

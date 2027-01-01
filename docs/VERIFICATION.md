@@ -21,6 +21,11 @@ The cache check inspects a populated service worker cache on the signed-in origi
 
 **On shared phones**, signing out clears the current tab immediately. If the server cannot be reached, its session may remain valid until expiry. Close other signed-in tabs separately.
 
+## Dates and unfinished pages
+
+- [Activity dates](../tests/timeline.spec.ts) use India time for the day and clock, including around midnight and New Year. The recorded time belongs to the action. A promised time may be different. Older demo entries without a timestamp deliberately say “Date unavailable”.
+- [Draft recovery](../tests/book.spec.ts) covers a reload, fresh sharing consent, expiry, deletion, different demo profiles and opting out. The [separate signed-in test](../tests/sync.spec.ts) checks recovery after reload and clearing the session on offline sign-out. Use fictional details only.
+
 ## Five actions on one phone
 
 The [practice tests](../tests/pilot.spec.ts) run in Chromium and WebKit with a 320-pixel touch viewport. They follow a request through a reply, agreement, note and reaction. They also check consent, the Hindi exit, isolation from the usual demo and the two-week worksheet. The [deployment check](../scripts/check-pages.mjs) follows the link from demo settings, clears a Hindi round, checks for empty totals and verifies that the protected app still asks a signed-out visitor to sign in.

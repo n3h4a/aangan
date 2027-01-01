@@ -118,6 +118,7 @@ function showAccess() {
 el("jump").onclick = showAccess;
 function login(start = "login") {
   clearTimeout(expiryTimer);
+  sessionStorage.removeItem("aangan.draft.live");
   sessionStorage.removeItem("aangan.live");
   session = undefined;
   view(mode === "supabase" ? "account" : "signin");
@@ -307,6 +308,7 @@ async function house(id) {
         if (confirm !== home.name)
           throw Error("The name didn’t match. Nothing was deleted.");
         await api(path + "/delete", "POST", { confirm });
+        sessionStorage.removeItem("aangan.draft.live");
         sessionStorage.removeItem("aangan.live");
         await homes();
       });
@@ -375,6 +377,7 @@ async function house(id) {
       : {};
     run(async () => {
       await api(path + "/leave", "POST", body);
+      sessionStorage.removeItem("aangan.draft.live");
       sessionStorage.removeItem("aangan.live");
       await homes();
     });

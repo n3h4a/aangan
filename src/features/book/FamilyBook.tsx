@@ -1,3 +1,4 @@
+import { readDraft, writeDraft, clearDraft, lifetime } from "./draft";
 import {
   useRef,
   useState,
@@ -205,6 +206,64 @@ export default function FamilyBook({
   const [view, setView] = useState<"list" | "read" | "write" | "print">("list");
   const [entry, choose] = useState<PageEntry>();
   const [dirty, modified] = useState(false);
+  const shelf = live ? "live" : (`demo.${person}` as const);
+  const scope = live?.home?.draftScope ?? person;
+  const [copy, setCopy] = useState(() => readDraft(shelf, scope));
+  const [auto, setAuto] = useState(true);
+  const saved = copy?.saved;
+  useEffect(() => {
+    if (!saved) return;
+    const expire = () => {
+      if (Date.now() - saved >= lifetime) {
+        clearDraft(shelf);
+        setCopy(undefined);
+      }
+    };
+    const timer = window.setTimeout(
+      expire,
+      Math.max(0, saved + lifetime - Date.now()) + 1,
+    );
+    document.addEventListener("visibilitychange", expire);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", expire);
+    };
+  }, [saved, shelf]);
+  useEffect(() => {
+    if (!dirty || saved) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, saved]);
+  function forget() {
+    clearDraft(shelf);
+    setCopy(undefined);
+  }
+  function backup(page: PageEntry) {
+    const at = writeDraft(shelf, scope, page);
+    setCopy(at ? { page, saved: at, scope } : undefined);
+  }
+  function resume() {
+    const draft = readDraft(shelf, scope);
+    if (!draft) {
+      setCopy(undefined);
+      say("unsafe");
+      return;
+    }
+    setAuto(true);
+    go("write", { ...draft.page, by: person });
+    modified(true);
+  }
+  const timeLabel = saved
+    ? new Date(saved).toLocaleTimeString(lang + "-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      })
+    : "";
   const [permission, allow] = useState(false);
   const [query, search] = useState("");
   const [filter, setFilter] = useState<Kind | "all">("all");
@@ -232,7 +291,9 @@ export default function FamilyBook({
     say(undefined);
   }
   function exit() {
-    if (!busy && (!dirty || confirm(t("discard")))) close();
+    if (busy || (dirty && !confirm(t("discard")))) return;
+    if (dirty) forget();
+    close();
   }
   async function run(job: () => Promise<() => void>) {
     const ticket = ++seq.current;
@@ -266,6 +327,7 @@ export default function FamilyBook({
   }, []);
   function back() {
     if (dirty && !confirm(t("discard"))) return;
+    if (dirty) forget();
     go("list");
     refresh();
   }
@@ -327,7 +389,9 @@ export default function FamilyBook({
     if (!page) return;
     modified(true);
     allow(false);
-    choose((previous) => (previous ? { ...previous, ...values } : previous));
+    const next = { ...page, ...values };
+    choose(next);
+    if (auto) backup(next);
   }
   function save(e: FormEvent) {
     e.preventDefault();
@@ -365,6 +429,7 @@ export default function FamilyBook({
           if (i >= 0) demo.splice(i, 1);
           demo.unshift(result);
         }
+        forget();
         search("");
         setFilter("all");
         go("read", result);
@@ -386,6 +451,7 @@ export default function FamilyBook({
           const i = demo.findIndex((x) => x.id === page.id);
           if (i >= 0) demo.splice(i, 1);
         }
+        if (copy?.page.id === page.id) forget();
         go("list");
         put([]);
         refresh();
@@ -457,12 +523,35 @@ export default function FamilyBook({
         <fieldset disabled={busy}>
           {view === "list" && (
             <>
+              {copy && (
+                <div className="draftCard">
+                  <strong>
+                    {t("draftTime")} · {timeLabel}
+                  </strong>
+                  <small>{t("clearHint")}</small>
+                  <small>{t("tabHint")}</small>
+                  <div className="bookActions">
+                    <button type="button" className="primary" onClick={resume}>
+                      {t("resume")}
+                    </button>
+                    <button
+                      type="button"
+                      className="bookRemove"
+                      onClick={() => {
+                        if (confirm(t("discard"))) forget();
+                      }}
+                    >
+                      {t("forget")}
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="bookCover">
                 {promptCard}
                 <div className="bookPair">
                   <button
                     className="primary"
-                    disabled={blocked}
+                    disabled={blocked || !!copy}
                     onClick={() => create("story")}
                   >
                     <Feather size={19} />
@@ -470,7 +559,7 @@ export default function FamilyBook({
                   </button>
                   <button
                     className="outline"
-                    disabled={blocked}
+                    disabled={blocked || !!copy}
                     onClick={() => create("recipe")}
                   >
                     <ChefHat size={20} />
@@ -549,6 +638,38 @@ export default function FamilyBook({
                   {t("cancel")}
                 </button>
                 <b>{t(page.kind)}</b>
+              </div>
+              <div className="draftCard">
+                {auto && <small>{t("tabHint")}</small>}
+                {saved ? (
+                  <strong>
+                    {t("draftTime")} · {timeLabel}
+                  </strong>
+                ) : (
+                  (!auto || dirty) && <small role="alert">{t("unsafe")}</small>
+                )}
+                <div className="bookActions">
+                  {copy && (
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => go("list")}
+                    >
+                      {t("later")}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => {
+                      if (auto) forget();
+                      else if (dirty) backup(page);
+                      setAuto(!auto);
+                    }}
+                  >
+                    {t(auto ? "pause" : "enable")}
+                  </button>
+                </div>
               </div>
               {page.kind === "story" && promptCard}
               <label>
@@ -644,7 +765,7 @@ export default function FamilyBook({
                   <>
                     <button
                       className="link"
-                      disabled={blocked}
+                      disabled={blocked || !!copy}
                       onClick={() => go("write", page)}
                     >
                       <PenLine size={16} />

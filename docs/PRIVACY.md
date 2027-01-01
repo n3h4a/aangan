@@ -4,6 +4,10 @@
 
 A note is shared with the whole household, including people who join later. The administrator can save a copy. Ask before sharing someone else's news. Use fictional details during the preview.
 
+## Before writing on a shared phone
+
+The Family book keeps an unfinished story or recipe in this tab for up to two hours of inactivity. Select **Turn off autosave** before typing to skip this. A draft is never shared until you review and submit it. [Recovery, expiry and removal](FAMILY-BOOK.md#save-a-draft-without-sharing-it).
+
 ## Change your mind
 
 Open **Household settings → Privacy & sharing** in a signed-in home. [English demo](https://aangan-d38.pages.dev/demo/?start=family#/settings) and [हिन्दी डेमो](https://aangan-d38.pages.dev/demo/?start=parent&lang=hi#/settings) explain what stays in the demo browser. They never send sample notes to the household service.

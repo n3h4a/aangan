@@ -119,6 +119,12 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await sharedDay
       .getByLabel("Your story", { exact: true })
       .fill("The mango tree grew beside the blue gate.");
+    await parent.reload();
+    await parent.getByRole("button", { name: /Family book/ }).click();
+    await sharedDay.getByText("Resume draft").click();
+    await expect(
+      sharedDay.getByRole("textbox", { name: "Your story", exact: true }),
+    ).toHaveValue("The mango tree grew beside the blue gate.");
     await sharedDay.getByRole("checkbox").check();
     await sharedDay.getByText("Share with family", { exact: true }).click();
     await expect(sharedDay.locator(".longStory")).toContainText("blue gate");
@@ -233,6 +239,9 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await expect(inbox.getByText(/left a note/)).toHaveCount(1);
     if (process.env.SYNC_SHOTS)
       await page.screenshot({ path: "docs/shared-inbox.png" });
+    await expect(inbox.locator(".events time").first()).toContainText(
+      "Recorded ·",
+    );
     await inbox.getByText("Mark all as read").click();
     await expect(inbox.getByText("0 unread")).toBeVisible();
     await page.reload();
@@ -372,6 +381,16 @@ test("three signed-in dashboards converge after offline use and a lost write res
     await parent.getByRole("button", { name: "Refresh" }).click();
     expect((await snapshot).headers()["cache-control"]).toContain("no-store");
     await auditCache(parent);
+    await parent.getByRole("button", { name: /Family book/ }).click();
+    await sharedDay.getByText("Write a story", { exact: true }).click();
+    await sharedDay
+      .getByLabel("Title", { exact: true })
+      .fill("Only on this tab");
+    await sharedDay.getByText("Keep for later").click();
+    await sharedDay.getByLabel("Close", { exact: true }).click();
+    expect(
+      await parent.evaluate(() => sessionStorage.getItem("aangan.draft.live")),
+    ).toContain("Only on this tab");
     await parent.context().setOffline(true);
     await expect(parent.getByText("Please call me")).toBeDisabled();
     await parent.getByRole("button", { name: "Household settings" }).click();

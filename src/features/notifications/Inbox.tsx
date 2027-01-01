@@ -50,7 +50,7 @@ export function Inbox({
           {!home.ids.length && <p>{L("noUpdatesYet")}</p>}
           {home.ids.map((id, i) => (
             <div className="line" key={id}>
-              <Updates items={[day.entries[i]]} />
+              <Updates hi={hi} items={[day.entries[i]]} />
               {home.unread.includes(id) && (
                 <button
                   className="link"
@@ -81,7 +81,7 @@ export function Inbox({
               Ma asked for a call
             </button>
           )}
-          <Updates items={day.entries.slice(0, 3)} />
+          <Updates hi={hi} items={day.entries.slice(0, 3)} />
         </>
       )}
     </Modal>
