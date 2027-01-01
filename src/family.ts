@@ -26,7 +26,7 @@ export type Task<Member extends string = Helper> = {
   completionNote?: string | null;
   finishedAt?: string | null;
 };
-export type Entry = { who: Person; text: string; time: string };
+export type Entry = { who: Person; text: string; time: string; at?: number };
 export type Letter = {
   id: string;
   author: string;
@@ -142,8 +142,8 @@ export const initial: Day = {
   stamp: "08:45",
   hearts: [],
 };
-export function clock() {
-  return new Date().toLocaleTimeString("en-GB", {
+export function clock(at=Date.now()) {
+  return new Date(at).toLocaleTimeString("en-GB", {
     timeZone: "Asia/Kolkata",
     hour: "2-digit",
     minute: "2-digit",
@@ -228,7 +228,8 @@ export function expire(day: Day) {
       ...expired.map((t) => ({
         who: t.owner!,
         text: "still owns “" + t.title + "”. The handoff expired.",
-        time: clock(),
+        at: t.offer!.expires,
+        time: clock(t.offer!.expires),
       })),
       ...day.entries,
     ],

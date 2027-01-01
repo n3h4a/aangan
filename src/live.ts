@@ -1,3 +1,4 @@
+import {clearDraft} from "./features/book/draft";
 import { useEffect, useState, useRef } from "react";
 import { type Task, type Day } from "./family";
 
@@ -97,6 +98,7 @@ function project(s: Snapshot) {
     entries: s.events.map((e) => ({
       who: display(e.actor),
       text: e.text,
+      at:e.at,
       time: time(e.at),
     })),
     note: note?.kind === "okay" ? "I’m doing well today." : (note?.note ?? ""),
@@ -105,6 +107,7 @@ function project(s: Snapshot) {
   };
   return {
     day,
+    draftScope: JSON.stringify([credentials?.session.user, credentials?.id, s.viewer]),
     idOf: (name: string) => identifiers.get(name),
     parent,
     roster,
@@ -150,6 +153,7 @@ export function useLive() {
     authorization: "Bearer " + credentials?.session.token,
   });
   function exit() {
+    clearDraft("live");
     sessionStorage.removeItem("aangan.live");
     credentials = null;
     setHome(undefined);
@@ -444,6 +448,7 @@ export function useLive() {
         });
     };
     const headers = auth();
+    clearDraft("live");
     sessionStorage.removeItem("aangan.live");
     credentials = null;
     stopRead();

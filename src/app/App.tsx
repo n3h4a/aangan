@@ -1,3 +1,4 @@
+import {demoDrafts, pruneDrafts} from "../features/book/draft";
 import type { PageEntry, Lang } from "../features/book/content";
 import { useRef } from "react";
 import { DayDoors } from "../features/days/DayDoors";
@@ -93,6 +94,11 @@ export function App({
   guide?: ComponentType<GuideProps>;
 }) {
   const home = live?.home;
+  useEffect(()=>{
+    pruneDrafts(home?.draftScope);
+    const timer=window.setInterval(()=>pruneDrafts(home?.draftScope),60000);
+    return ()=>window.clearInterval(timer);
+  },[home?.draftScope]);
   const { day: demoDay, setDay, warn } = useDemoDay(!!live, !!Guide);
   const day = home?.day ?? demoDay;
 
@@ -227,7 +233,8 @@ export function App({
   }
   function log(patch: Partial<Day>, text: string, feedback: string) {
     if (!navigator.onLine) return;
-    const entry = { who: person, text, time: clock() };
+    const at= Date.now();
+    const entry = { who: person, text, time: clock(at),at };
     setDay({ ...day, ...patch, entries: [entry, ...day.entries].slice(0, 80) });
     setMessage(feedback);
     close();
@@ -547,6 +554,7 @@ export function App({
               switchTo={switchTo}
               installButton={installButton}
               reset={() => {
+                demoDrafts(true);
                 pages.current = [];
                 bookLanguage.current = null;
                 demoShelf.current = { items: [], ticks: {} };
