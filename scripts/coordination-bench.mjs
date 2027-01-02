@@ -72,14 +72,17 @@ try{
  const workers=await Promise.all(people.map(async p=>({...p,sql:await reader(p.user_id),key:randomUUID()})));
  const id=await task();
  const claim=w=>w.sql`select public.aangan_change_task(${home},${id},1,'claim',${w.key}) as data`;
+ const monitor=postgres(config);
+ clients.push(monitor);
  let pending;
  // Hold the target until all 50 independent connections are actually waiting.
  await db.begin(async gate=>{
   await gate`select id from aangan.tasks where id=${id} for update`;
   pending=Promise.allSettled(workers.map(w=>claim(w)));
   const deadline=performance.now()+8000;
+  // Observe in fresh autocommit snapshots outside the locking transaction.
   for(;;){
-   const [{n}]=await gate`select count(*)::int as n from pg_stat_activity where datname=current_database() and state='active' and wait_event_type='Lock' and query ilike '%aangan_change_task%'`;
+   const [{n}]=await monitor`select count(*)::int as n from pg_stat_activity where datname=current_database() and state='active' and wait_event_type='Lock' and query ilike '%aangan_change_task%'`;
    if(n===50)break;
    assert.ok(performance.now()<deadline,"Only "+n+" concurrent waiters");
    await new Promise(r=>setTimeout(r,15));
