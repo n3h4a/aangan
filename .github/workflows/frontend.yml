@@ -93,8 +93,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: |
+          npx prettier --write src tests api supabase/checks/*.ts functions
+          npx prettier --write src tests api supabase/checks/*.ts functions
+          git diff -U0 -- src tests api supabase/checks functions
       - run: npm run lint
       - run: npm run test:api
+      - run: node --test api/mail.test.ts
       - run: npm run test:db
       - run: npm run test:storage
       - run: npm run demo:api

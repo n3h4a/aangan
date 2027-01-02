@@ -492,6 +492,14 @@ test(
     await account.locator("#enter").click();
     await account.getByText(/check your inbox/i).waitFor();
     assert.equal(await account.getByText("Your households").isVisible(), false);
+    assert.equal(await account.locator("#emailRow").isVisible(),false);
+    assert.equal(await account.locator("#secret").inputValue(),"");
+    await account.locator("#language").click();
+    await account.getByRole("heading",{name:"अपना इनबॉक्स देखें"}).waitFor();
+    await account.locator("#language").click();
+    await account.locator("#retryEmail").click();
+    assert.equal(await account.getByLabel("Email",{exact:true}).inputValue(),"founder@aangan.test");
+    assert.equal(await account.locator("#secret").inputValue(),"");
     await account.goto(await mailLink("founder@aangan.test", "signup"));
     await account.getByText("Your households").waitFor();
     assert.ok(
@@ -611,6 +619,8 @@ test(
     await account.getByLabel("Email", { exact: true }).fill("mira@aangan.test");
     await account.locator("#enter").click();
     await account.getByText(/check your inbox/i).waitFor();
+    await account.getByText(/Check address or request a new link/).waitFor();
+    assert.equal(await account.locator("#enter").isVisible(),false);
     await account.goto(await mailLink("mira@aangan.test", "recovery"));
     await account
       .getByRole("heading", { name: "Choose a new password" })

@@ -2,7 +2,7 @@ import { accounts, needsFactor } from "./accounts.ts";
 import { fields, Problem, requireThat, type Body } from "./contract.ts";
 import type { Storage } from "./storage.ts";
 
-export function supabase(url: string, key: string): Storage {
+export function supabase(url: string, key: string, externalMail = false): Storage {
   const endpoint = new URL(url);
   if (
     !key?.startsWith("sb_publishable_") ||
@@ -34,7 +34,7 @@ export function supabase(url: string, key: string): Storage {
   };
   return {
     mode: "supabase",
-    account: accounts(url, key),
+    account: accounts(url, key, externalMail),
     recipient: (value) => {
       requireThat(
         typeof value === "string" && /^[a-f0-9-]{36}$/i.test(value),

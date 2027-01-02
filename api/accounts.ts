@@ -48,7 +48,7 @@ export function needsFactor(user: any, token: string) {
   return payload.aal !== "aal2";
 }
 
-export function accounts(url: string, key: string) {
+export function accounts(url: string, key: string, externalMail = false) {
   return async (req: Request) => {
     const { origin, pathname } = new URL(req.url);
     const op = pathname.slice("/api/v1/account/".length);
@@ -90,7 +90,9 @@ export function accounts(url: string, key: string) {
         if (code === "weak_password" || code === "same_password")
           throw new Problem(400, "newPasswordHint");
         if (code === "user_already_exists" && op === "signup") return {};
-        if (code === "email_address_not_authorized" || response.status >= 500)
+        if (code === "email_address_not_authorized")
+          throw new Problem(503, "mailRestricted");
+        if (response.status >= 500)
           throw new Problem(503, "providerUnavailable");
         throw new Problem(
           400,
@@ -145,6 +147,7 @@ export function accounts(url: string, key: string) {
         phone: !!settings.external?.phone,
         signup: !settings.disable_signup && settings.external?.email !== false,
         confirm: !settings.mailer_autoconfirm,
+        externalMail: externalMail && settings.external?.email === true && settings.mailer_autoconfirm===false,
       });
     }
     if (op === "renew") {

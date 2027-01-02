@@ -8,6 +8,8 @@ const labels = {
   login: ["welcome", "signInPrompt", "signIn"],
   signup: ["startHome", "signupHint", "signup"],
   recover: ["recover", "recoverHint", "sendLink"],
+  verifyMail: ["inboxTitle", "confirmHelp", "signIn"],
+  resetMail: ["inboxTitle", "resetHelp", "signIn"],
   reset: ["newPassword", "newPasswordHint", "savePassword"],
   phone: ["phone", "phoneHint", "sendCode"],
   sms: ["code", "smsHint", "verify"],
@@ -33,7 +35,11 @@ function paintAccount() {
   say("phoneLabel", "phoneLabel");
   say("codeLabel", "code");
   const mailStep = signup || step === "recover";
-  say("notice", mailStep ? "previewMail" : "privacy");
+  const inbox = step === "verifyMail" || step === "resetMail";
+  say("notice", options.externalMail ? "mailReady" : mailStep ? "previewMail" : "privacy");
+  el("notice").hidden=inbox;
+  el("retryEmail").hidden=!inbox;
+  say("retryEmail",step==="verifyMail"?"retrySignup":"retryRecovery");
   el("practicePath").hidden = !mailStep || !el("demo");
   say("practiceLink", "tryCall");
   el("practiceLink").href = "/demo/?pilot=practice" + (hindi ? "&lang=hi" : "");
@@ -49,7 +55,8 @@ function paintAccount() {
   el("google").hidden = !options.google || !(login || signup);
   el("sms").hidden = !options.phone || !(login || signup);
   el("pwHint").hidden = !signup || closed;
-  el("enter").hidden = closed;
+  el("enter").hidden = closed||inbox;
+  el("enter").disabled = closed||inbox;
   el("emailRow").hidden = !email || closed;
   el("secretLabel").hidden = el("secret").parentElement.hidden =
     !password || closed;
@@ -107,6 +114,7 @@ async function account(action, values = {}, identity) {
   return result;
 }
 function bindAccount() {
+  el("retryEmail").onclick=()=>changeStep(step==="verifyMail"?"signup":"recover");
   el("existing").onclick = () => changeStep("login");
   el("newAccount").onclick = () => changeStep("signup");
   el("forgot").onclick = () => changeStep("recover");
@@ -170,6 +178,7 @@ async function signedIn(result) {
 }
 async function submitAccount(values) {
   const action = step;
+  if(action==="verifyMail"||action==="resetMail")return;
   el("secret").value = "";
   el("secret").type = "password";
   el("login").elements.code.value = "";
@@ -199,8 +208,10 @@ async function submitAccount(values) {
   const result = await account(action, values);
   if (action === "phone") return changeStep("sms");
   if (result.sent) {
-    changeStep("login");
-    announce(accessText("emailSent"));
+    changeStep(action==="signup"?"verifyMail":"resetMail");
+    const heading=el("welcome");
+    heading.tabIndex=-1;
+    heading.focus();
     return;
   }
   await signedIn(result);

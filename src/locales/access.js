@@ -57,10 +57,13 @@ const accessCopy = {
     "पासवर्ड बदल गया है। नए पासवर्ड से साइन इन करें।",
   ],
   backLogin: ["Back to sign in", "साइन इन पर वापस जाएँ"],
-  emailSent: [
-    "If this email is eligible, check your inbox and spam folder. Open the link in this browser on this device.",
-    "अगर ईमेल मान्य है तो इनबॉक्स और स्पैम देखें। लिंक इसी ब्राउज़र में खोलें।",
-  ],
+  inboxTitle:["Check your inbox","अपना इनबॉक्स देखें"],
+  confirmHelp:["If this address can register, open the latest confirmation email in this browser on this device. Check spam too. Already confirmed? Sign in below.","अगर इस पते से खाता बन सकता है तो सबसे नया ईमेल इसी डिवाइस के इसी ब्राउज़र में खोलें। स्पैम फ़ोल्डर भी देखें। पुष्टि हो गई है तो साइन इन करें।"],
+  resetHelp:["If this address has an account, open the latest password reset email in this browser on this device. Check spam before requesting another link.","अगर इस पते से खाता जुड़ा है तो पासवर्ड बदलने वाला सबसे नया ईमेल इसी डिवाइस के इसी ब्राउज़र में खोलें। नया लिंक माँगने से पहले स्पैम देखें।"],
+  retrySignup:["Check address or try signup again","ईमेल जाँचें या फिर से खाता बनाएँ"],
+  retryRecovery:["Check address or request a new link","ईमेल जाँचें या नया लिंक माँगें"],
+  mailRestricted:["This sender cannot reach that address. Try the family demo while email access is limited.","अभी इस पते पर ईमेल नहीं भेज सकते। तब तक परिवार का डेमो आज़माएँ।"],
+  mailReady:["Use an email you control. Open links on this device in the same browser. Use fictional family details during the preview.","अपने ईमेल का इस्तेमाल करें। लिंक इसी डिवाइस के इसी ब्राउज़र में खोलें। प्रीव्यू में काल्पनिक जानकारी ही भरें।"],
   closed: [
     "New accounts are paused for this preview. Existing members can still sign in.",
     "अभी नए खाते नहीं बन सकते। मौजूदा सदस्य साइन इन कर सकते हैं।",

@@ -125,8 +125,11 @@ console.log("Pages routing, assets and private API checks passed");
       if (origin.startsWith("https:")) {
         const result = await get("/api/v1/account/options", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body:"{}" });
         assert.equal(result.status, 200);
-        const { signup, google, phone, confirm } = await result.json();
-        console.log("Login options", { signup, google, phone, confirm });
+        const { signup, google, phone, confirm, externalMail } = await result.json();
+        assert.equal(confirm, true, "Email confirmation must remain enabled");
+        assert.equal(typeof externalMail, "boolean");
+        await page.getByText(externalMail ? /Use an email you control/ : /Only project team addresses/).waitFor();
+        console.log("Login options", { signup, google, phone, confirm, externalMail });
       }
       await page.goto(origin + "/app/?pilot=review");
       await page.getByLabel("Email").waitFor();

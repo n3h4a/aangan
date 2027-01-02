@@ -3,6 +3,7 @@ import { supabase } from "../../api/hosted.ts";
 import { reply } from "../../api/contract.ts";
 
 type Bindings = {
+  AANGAN_EMAIL_DELIVERY?: string;
   PREVIEW_SUPABASE_URL?: string;
   PREVIEW_SUPABASE_PUBLISHABLE_KEY?: string;
 };
@@ -28,7 +29,7 @@ export async function onRequest({
   if (origin && origin !== new URL(request.url).origin)
     return reply({ error: "forbidden" }, 403);
   try {
-    const result = await persistentApi(supabase(url, key))(request);
+    const result = await persistentApi(supabase(url, key, env.AANGAN_EMAIL_DELIVERY === "verified"))(request);
     if (result.status >= 500) console.error("preview_upstream_error");
     return result;
   } catch {
