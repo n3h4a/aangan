@@ -21,6 +21,14 @@ The cache check inspects a populated service worker cache on the signed-in origi
 
 **On shared phones**, signing out clears the current tab immediately. If the server cannot be reached, its session may remain valid until expiry. Close other signed-in tabs separately.
 
+## When the person responsible changes
+
+The [handoff reminder check](../supabase/checks/reminder_handoff.sql) runs against the restored fictional database. It sets two helper devices to zero lead time, no family updates and no quiet hours. It compares the same 8 pm India-time deadline in two ownership states. Anaya receives the selection while the offer is pending. Kabir alone qualifies after he accepts. The test also checks a minute before the deadline, a repeated acceptance, expiry and a simulated successful-send watermark. All fixture changes roll back.
+
+This exercises selection before dispatch. If a provider request has already left the worker, the test cannot guarantee cancellation. The device checks still need to cover a handoff during delivery, network loss, provider response, actual lock screen display and the household opened on tap. No alerts are sent by this database test.
+
+[Reproduce the performance measurements](PERFORMANCE.md) · [Read the refresh policy](ADR-003.md)
+
 ## Dates and unfinished pages
 
 - [Activity dates](../tests/timeline.spec.ts) use India time for the day and clock, including around midnight and New Year. The recorded time belongs to the action. A promised time may be different. Older demo entries without a timestamp deliberately say “Date unavailable”.

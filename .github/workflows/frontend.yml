@@ -53,10 +53,24 @@ jobs:
           docker exec "$DATABASE_CONTAINER" pg_dump -U postgres -Fc --exclude-table-data=aangan.devices --exclude-table-data=aangan.push_config --exclude-table-data=aangan.write_receipts aangan_test |
             docker exec -i "$DATABASE_CONTAINER" pg_restore -U postgres -d recovery_test --exit-on-error --single-transaction
           docker exec -i "$DATABASE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d recovery_test -c "insert into aangan.push_config default values"
-          for file in supabase/checks/{schema,access,privacy,history,days,book}.sql; do
+          for file in supabase/checks/{schema,access,privacy,history,days,book,reminder_handoff}.sql; do
             docker exec -i "$DATABASE_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d recovery_test < "$file"
           done
           echo "Restored both households, checked relationships, consent and revoked access"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Measure snapshots and handoffs, then race 50 claims
+        env:
+          DATABASE_CONTAINER: ${{ job.services.database.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$DATABASE_CONTAINER" createdb -U postgres -T aangan_test coordination_bench
+          docker run --rm --network "container:$DATABASE_CONTAINER" --mount "type=bind,src=$PWD,dst=/work,readonly" -w /work node:24-alpine node scripts/coordination-bench.mjs | tee "$RUNNER_TEMP/timing.txt"
+          echo '### Fictional household on this runner' >> "$GITHUB_STEP_SUMMARY"
+          grep '^BENCH ' "$RUNNER_TEMP/timing.txt" | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
   mobile:
     runs-on: ubuntu-latest
     timeout-minutes: 12

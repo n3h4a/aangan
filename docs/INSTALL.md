@@ -45,7 +45,7 @@ Visit [the local preview](http://127.0.0.1:4190/) in a standard Chrome or Edge p
 
 ## When the network drops
 
-**Shared home** — Keep the tab open. The last plan stays visible in read-only mode. A change that was sent but lost its reply is marked unconfirmed. The tab retries with the same request ID when the connection returns. Closing the tab discards that retry. Reopen online and check the plan before trying again. Other open dashboards refresh every two seconds while visible and check again on focus or reconnect.
+**Shared home** — Keep the tab open. The last plan stays visible in read-only mode. A change that was sent but lost its reply is marked unconfirmed. The tab retries with the same request ID when the connection returns. Closing the tab discards that retry. Reopen online and check the plan before trying again. Visible dashboards check about every two seconds during a call or handoff. Quiet dashboards gradually slow to twelve seconds. Focus and reconnection trigger a fresh check. [Refresh timing](ADR-003.md).
 
 **Demo** — After setup, the sample household can be reopened offline. Editing requires a connection. Demo changes stay on this device.
 

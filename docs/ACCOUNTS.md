@@ -6,6 +6,8 @@ Email registration is enabled with confirmation required. The preview uses the d
 
 Signup and password recovery explain the email restriction before asking for an address. Use [call practice](https://aangan-d38.pages.dev/demo/?pilot=practice) or [हिन्दी में अभ्यास](https://aangan-d38.pages.dev/demo/?pilot=practice&lang=hi) to try both roles without registering. This does not create a household or send an invitation.
 
+An invitation link opens the invitation review directly after sign-in. Check the household, inviter, role and expiry before giving consent. For an expired link, ask the administrator for a new one. If the review fails while you are signed in, Aangan returns you to your households and displays the error.
+
 ## From an email to a household
 
 1. Choose **Create account**. Use a password between 10 and 128 characters. If prompted, open the confirmation link on the same device and in the same browser that requested it. If the service pauses registrations the page explains that before asking you to submit.

@@ -1,3 +1,4 @@
+import { refreshPolicy } from "./services/refreshPolicy";
 import { clearDraft } from "./features/book/draft";
 import { useEffect, useState, useRef } from "react";
 import { type Task, type Day } from "./family";
@@ -152,11 +153,15 @@ export function useLive() {
   const running = useRef(false);
   const read = useRef<AbortController | null>(null);
   const retry = useRef<Write | null>(null);
+  const pace = useRef(refreshPolicy());
+  const last = useRef("");
+  const schedule = useRef<() => void>(() => {});
   const base = "/api/v1/households/" + credentials?.id;
   const auth = () => ({
     authorization: "Bearer " + credentials?.session.token,
   });
   function exit() {
+    last.current = "";
     clearDraft("live");
     sessionStorage.removeItem("aangan.live");
     credentials = null;
@@ -234,7 +239,10 @@ export function useLive() {
       if (credentials !== before) return;
       if (!result.ok) {
         if (result.status === 401 || result.status === 400) exit();
-        else setDown(true);
+        else {
+          pace.current.failed();
+          setDown(true);
+        }
         return;
       }
       const session = await result.json();
@@ -251,10 +259,14 @@ export function useLive() {
       setDown(false);
       setStamp("");
     } catch {
-      if (credentials === before) setDown(true);
+      if (credentials === before) {
+        pace.current.failed();
+        setDown(true);
+      }
     } finally {
       renewing.current = false;
       setBusy(false);
+      schedule.current();
     }
   }
   async function sync() {
@@ -281,18 +293,34 @@ export function useLive() {
         return;
       }
       if (!res.ok) throw Error();
-      const data = await res.json();
+      const raw = await res.text();
       if (ctrl !== read.current) return;
-      setHome(project(data));
+      const changed = raw !== last.current;
+      const data: Snapshot = JSON.parse(raw);
+      if (changed) {
+        setHome(project(data));
+        last.current = raw;
+      }
+      if (!retry.current)
+        pace.current.received(
+          changed,
+          data.tasks.some((t) => !t.done && (t.call || t.offer)),
+        );
       setStamp(
         new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata" }),
       );
       setDown(false);
     } catch {
-      if (read.current === ctrl) setDown(true);
+      if (read.current === ctrl) {
+        if (!retry.current) pace.current.failed();
+        setDown(true);
+      }
     } finally {
       clearTimeout(timeout);
-      if (read.current === ctrl) read.current = null;
+      if (read.current === ctrl) {
+        read.current = null;
+        schedule.current();
+      }
     }
   }
   function stopRead() {
@@ -302,6 +330,7 @@ export function useLive() {
   async function commit(job: Write) {
     if (!credentials || running.current || !navigator.onLine) return;
     running.current = true;
+    pace.current.wake();
     setBusy(true);
     stopRead();
     try {
@@ -341,6 +370,7 @@ export function useLive() {
       return res.ok;
     } catch {
       if (!credentials) return;
+      pace.current.failed();
       retry.current = job;
       setDown(true);
       setNotice("unconfirmed");
@@ -376,7 +406,19 @@ export function useLive() {
     const expiry = credentials.session.handle
       ? undefined
       : setTimeout(exit, Math.max(0, credentials.session.expires - Date.now()));
-    const refresh = () => {
+    let tick: number;
+    // Keep a fallback timer during hung requests. Guards above prevent overlap.
+    const arm = () => {
+      window.clearTimeout(tick);
+      if (!credentials || !navigator.onLine) return;
+      tick = window.setTimeout(
+        poll,
+        pace.current.delay(document.hidden, !!retry.current),
+      );
+    };
+    schedule.current = arm;
+    function poll() {
+      arm();
       if (!navigator.onLine) {
         stopRead();
         setDown(true);
@@ -391,10 +433,14 @@ export function useLive() {
       }
       if (retry.current) void commit(retry.current);
       else void sync();
+    }
+    const refresh = () => {
+      pace.current.wake();
+      poll();
     };
     let channel: BroadcastChannel | undefined;
     try {
-      channel = new BroadcastChannel("aangan-household");
+      channel = new BroadcastChannel("aangan-household-" + credentials.id);
       channel.onmessage = () => {
         if (!document.hidden) refresh();
       };
@@ -402,16 +448,9 @@ export function useLive() {
     } catch {
       /* Polling also works when storage is restricted. */
     }
-    let lastBackground = 0;
-    const tick = setInterval(() => {
-      if (document.hidden && !retry.current) {
-        if (Date.now() - lastBackground < 20000) return;
-        lastBackground = Date.now();
-      }
-      refresh();
-    }, 2000);
     const visible = () => {
-      if (!document.hidden) refresh();
+      if (document.hidden) arm();
+      else refresh();
     };
     document.addEventListener("visibilitychange", visible);
     const restore = (e: PageTransitionEvent) => {
@@ -425,7 +464,8 @@ export function useLive() {
     return () => {
       stopRead();
       clearTimeout(expiry);
-      clearInterval(tick);
+      schedule.current = () => {};
+      window.clearTimeout(tick);
       channel?.close();
       changes.current = null;
       document.removeEventListener("visibilitychange", visible);
@@ -437,6 +477,7 @@ export function useLive() {
   }, [signedOut]);
   async function signOut() {
     // Hide the plan before waiting for a device that may be offline.
+    const onlineAtSignOut = navigator.onLine;
     const handle = credentials?.session.handle;
     const stopAlerts = async () => {
       const reg = await navigator.serviceWorker?.getRegistration("./");
@@ -452,6 +493,7 @@ export function useLive() {
         });
     };
     const headers = auth();
+    last.current = "";
     clearDraft("live");
     sessionStorage.removeItem("aangan.live");
     credentials = null;
@@ -460,7 +502,7 @@ export function useLive() {
     setHome(undefined);
     setSignedOut(true);
     await stopAlerts().catch(() => {});
-    if (!navigator.onLine) return;
+    if (!onlineAtSignOut || !navigator.onLine) return;
     try {
       await fetch(handle ? "/api/v1/account/logout" : "/api/v1/session", {
         method: handle ? "POST" : "DELETE",
@@ -487,7 +529,10 @@ export function useLive() {
     pending: !!retry.current,
     signOut,
     signedOut,
-    sync,
+    sync: () => {
+      pace.current.wake();
+      return sync();
+    },
     locked: busy || down || !!retry.current,
   };
 }

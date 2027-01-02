@@ -35,7 +35,7 @@ The invitation ID comes from the URL fragment and is cleared from the address ba
 
 ## Staying in sync
 
-The [dashboard](../src/live.ts) fetches the household every two seconds, when the window regains focus and when the browser reconnects. **Last sync** shows the latest successful read in IST. Expired sessions or lost membership send the viewer back to sign-in.
+The [dashboard](../src/live.ts) checks the household after a [two to twelve second foreground delay](ADR-003.md), on focus and on reconnect. The default hidden delay is thirty seconds. **Last sync** shows the latest successful read in IST. Expired sessions or lost membership send the viewer back to sign-in.
 
 The open tab keeps the latest plan in memory and disables editing during an outage. If the server may have saved a change but the browser lost the response, the tab retries the same request with the original key and version. Refreshing or closing the tab discards that pending retry. Check the plan before repeating an action. The [browser test](../tests/sync.spec.ts) simulates both an offline tab and a lost response.
 

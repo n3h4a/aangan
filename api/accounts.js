@@ -166,8 +166,7 @@ async function signedIn(result) {
   pendingSession = undefined;
   session = result;
   schedule();
-  await homes();
-  if (invitation && /^[0-9a-f-]{36}$/.test(invitation)) await review();
+  await openHomeOrInvitation();
 }
 async function submitAccount(values) {
   const action = step;
