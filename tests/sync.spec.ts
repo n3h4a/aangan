@@ -153,10 +153,13 @@ test("three signed-in dashboards converge after offline use and a lost write res
       sibling.getByText("Bring the jasmine", { exact: true }),
     ).toBeVisible();
     await expect(parent.getByText("Bring the jasmine")).toHaveCount(0);
-    const reconnect=performance.now();
+    const reconnect = performance.now();
     await parent.context().setOffline(false);
     await expect(parent.getByText("Bring the jasmine")).toBeVisible();
-    console.log("SYNC reconnect to visible change (ms)", Math.round(performance.now()-reconnect));
+    console.log(
+      "SYNC reconnect to visible change (ms)",
+      Math.round(performance.now() - reconnect),
+    );
     await parent.setViewportSize({ width: 320, height: 640 });
     await parent.getByRole("button", { name: "हिन्दी" }).click();
     await expect(parent.locator("html")).toHaveAttribute("lang", "hi");

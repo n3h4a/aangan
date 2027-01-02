@@ -427,7 +427,12 @@ export function App({
                       setPopup={setPopup}
                       suggest={suggest}
                       reflect={reflect}
-                      shelf={<>{doors}{shelf}</>}
+                      shelf={
+                        <>
+                          {doors}
+                          {shelf}
+                        </>
+                      }
                       chatBar={chatBar}
                       reminder={reminder}
                       taskRow={taskRow}

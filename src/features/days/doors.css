@@ -93,14 +93,46 @@
   }
 }
 
-.homeStories .dayDoors {margin:0;grid-template-columns: repeat(3,minmax(0,1fr));gap:8px;}
-.homeStories .dayDoors button {padding:12px;flex-direction:column;align-items:flex-start;gap:7px;border-radius:15px;font-size:0.96rem;}
-.homeStories .dayDoors button>svg:first-child{width:32px;height:32px;padding:5px;}
-.homeStories .dayDoors button>svg:last-child{display:none;}
-.homeStories .dayDoors .bookDoor{grid-column:auto;}
-@media(max-width:450px){
-.homeStories .dayDoors{grid-template-columns:1fr;gap:6px;}
-.homeStories .dayDoors button{flex-direction:row;align-items:center;text-align:left;gap:10px;padding:9px 12px;}
-.homeStories .dayDoors button>svg:last-child{display:block;}
-.homeStories .dayDoors small{display:none;}
+.homeStories .dayDoors {
+  margin: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.homeStories .dayDoors button {
+  padding: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  border-radius: 15px;
+  font-size: 0.96rem;
+}
+.homeStories .dayDoors button > svg:first-child {
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+}
+.homeStories .dayDoors button > svg:last-child {
+  display: none;
+}
+.homeStories .dayDoors .bookDoor {
+  grid-column: auto;
+}
+@media (max-width: 450px) {
+  .homeStories .dayDoors {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .homeStories .dayDoors button {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 10px;
+    padding: 9px 12px;
+  }
+  .homeStories .dayDoors button > svg:last-child {
+    display: block;
+  }
+  .homeStories .dayDoors small {
+    display: none;
+  }
 }

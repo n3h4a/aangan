@@ -535,13 +535,20 @@ test(
     );
     await account.getByText("Create invitation").click();
     const familyLink = await account.locator("#links input").inputValue();
+    const homesAfterInvite:string[]=[];
+    relative.on("request",req=>{
+      if(req.method()==="GET"&&new URL(req.url()).pathname==="/api/v1/households")homesAfterInvite.push("households");
+    });
     await relative.goto(familyLink);
     await relative
       .getByLabel("Email", { exact: true })
       .fill("riya@aangan.test");
     await relative.getByLabel("Password", { exact: true }).fill(password);
     await relative.locator("#enter").click();
-    await relative.getByLabel("Your name in this household").fill("Riya");
+    const consent=relative.locator("#consent");
+    await consent.getByLabel("Your name in this household").fill("Riya");
+    assert.deepEqual(homesAfterInvite,[],"Go straight to the invitation instead of showing the create form");
+    assert.equal(await relative.locator("#create").count(),0);
     await relative.getByRole("checkbox").check();
     const accepting = relative.waitForResponse(
       (res) =>

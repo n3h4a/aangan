@@ -202,6 +202,14 @@ async function homes() {
   for (const item of items)
     button(line("list", item.name), "Manage", () => house(item.id));
 }
+async function openHomeOrInvitation(){
+ if(!invitation)return homes();
+ // Never expose a competing create-household form while resolving an invite.
+ try{await review()}catch(error){
+  if(session) await homes();
+  throw error;
+ }
+}
 async function review() {
   const preview = await api("invitations/" + invitation);
   view("review");
@@ -475,10 +483,7 @@ async function start() {
   if (live?.session?.expires > Date.now()) {
     session = live.session;
     schedule();
-    run(async () => {
-      await homes();
-      if (invitation) await review();
-    });
+    run(openHomeOrInvitation);
   } else {
     login(entryRoute);
     if (mode === "supabase") {
