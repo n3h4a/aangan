@@ -418,7 +418,6 @@ export function App({
                       </h1>
                       <div className="todayDate">{date}</div>
                     </div>
-                    {doors}
                     <FamilyHome
                       home={home}
                       day={day}
@@ -428,7 +427,7 @@ export function App({
                       setPopup={setPopup}
                       suggest={suggest}
                       reflect={reflect}
-                      shelf={shelf}
+                      shelf={<>{doors}{shelf}</>}
                       chatBar={chatBar}
                       reminder={reminder}
                       taskRow={taskRow}
